@@ -473,6 +473,18 @@ function _getSourceMeta(src) {
 // Full 110-source trusted feed list (all valid RSS URLs).
 // Ordered by signal priority for Dell security ops.
 const ROTATING_SOURCES = [
+  // Americas domestic news (United States, Canada, Texas and Austin near Dell headquarters, Latin America)
+  "https://www.cbsnews.com/latest/rss/us",
+  "https://feeds.nbcnews.com/nbcnews/public/news",
+  "https://abcnews.go.com/abcnews/usheadlines",
+  "https://rss.nytimes.com/services/xml/rss/nyt/US.xml",
+  "https://feeds.washingtonpost.com/rss/national",
+  "https://www.kxan.com/feed/",
+  "https://www.texastribune.org/feeds/main/",
+  "https://www.cbc.ca/webfeed/rss/rss-canada",
+  "https://globalnews.ca/canada/feed/",
+  "https://en.mercopress.com/rss/",
+  "https://agenciabrasil.ebc.com.br/en/rss/ultimasnoticias/feed.xml",
   // ── Global Tier-1 News ─────────────────────────────────────────────────────
   "https://feeds.reuters.com/reuters/worldNews",
   "https://feeds.reuters.com/reuters/businessNews",
@@ -3802,9 +3814,9 @@ async function runIngestion(env, options = {}, ctx = null) {
     const existingIds = new Set(existing.map(e => String(e && e.id || '')).filter(Boolean));
     let fresh = [];
     const proximityList = [];
-    // Cloudflare's free plan stops a run after 50 outside requests. Read the feeds in turns so all of them get read.
+    // Read the feeds in turns so all of them get read. On Cloudflare's free plan (50 outside requests a run) set FEEDS_PER_RUN to 24.
     const allSources = [...new Set([...DETERMINISTIC_SOURCES, ...ROTATING_SOURCES])];
-    const perRun = Math.max(1, Number(env.FEEDS_PER_RUN) || 24);
+    const perRun = Math.max(1, Number(env.FEEDS_PER_RUN) || 60);
     const slot = Math.floor(Date.now() / INGEST_EVERY_MS);
     const turns = Math.ceil(allSources.length / perRun);
     const toFetch = allSources.slice((slot % turns) * perRun, (slot % turns) * perRun + perRun);

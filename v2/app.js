@@ -2,11 +2,14 @@
 (function () {
   'use strict';
   var API = 'https://osinfohub.vssmaximus.workers.dev/api', C = window.InfoHubCore, SITES = window.INFOHUB_SITES;
-  var REGIONS = [['ALL', 'Global', 'UTC', 'UTC'], ['AMER', 'AMER', 'Austin', 'America/Chicago'], ['EMEA', 'EMEA', 'Dublin', 'Europe/Dublin'], ['APJC', 'APJC', 'Sydney', 'Australia/Sydney'], ['LATAM', 'LATAM', 'São Paulo', 'America/Sao_Paulo']];
+  var REGIONS = [['ALL', 'Global'], ['AMER', 'AMER'], ['EMEA', 'EMEA'], ['APJC', 'APJC'], ['LATAM', 'LATAM']];
+  var CLOCKS = [['Austin', 'America/Chicago'], ['S\u00e3o Paulo', 'America/Sao_Paulo'], ['Ireland', 'Europe/Dublin'], ['India', 'Asia/Kolkata'], ['Singapore', 'Asia/Singapore'], ['Tokyo', 'Asia/Tokyo'], ['Sydney', 'Australia/Sydney'], ['UTC', 'UTC']];
+  // Parts of APJC: name, countries, map view
+  var SUBS = { ANZ: ['ANZ', 'AU NZ PG FJ TO', [[-47, 111], [-8, 179]]], CN: ['Greater China', 'CN HK TW', [[17, 74], [53, 135]]], IN: ['India', 'IN', [[6, 67], [36, 98]]], JP: ['Japan', 'JP', [[29, 127], [46, 147]]], KR: ['South Korea', 'KR', [[32.5, 123], [40, 132]]], MS: ['Malaysia and Singapore', 'MY SG', [[-1, 98], [8, 120]]], EM: ['South Asia and emerging', 'BD PK LK NP MM VN TH PH ID KH AF KP', [[-11, 60], [38, 142]]] };
   var SEV = { 5: 'Critical', 4: 'High', 3: 'Medium', 2: 'Low' };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
-  var S = { region: store.get('ih2_region', 'ALL'), view: 'overview', q: '', cat: '', sort: 'rel', sel: null, data: { shown: [], hidden: [], raw: 0 }, loaded: false, err: null, hiddenOpen: false, src: {}, brief: '' };
+  var S = { region: store.get('ih2_region', 'ALL'), view: 'overview', q: '', cat: '', sub: '', win: '', heat: false, nature: false, sort: 'rel', sel: null, data: { shown: [], hidden: [], raw: 0 }, loaded: false, err: null, hiddenOpen: false, src: {}, brief: '' };
   var map, layer, cache = {}, rawFeed = [];
 
   // Every value from the network goes through h() before it reaches the page.
@@ -28,20 +31,21 @@
 
   function load() {
     return get('/incidents').then(function (d) { rawFeed = Array.isArray(d) ? d : []; S.err = null; S.loaded = true; rebuild(); }, function (e) { S.err = e; S.loaded = true; })
-      .then(function () { status(); regions(); if (S.view === 'overview') { list(); pins(); } });
+      .then(function () { status(); regions(); if (S.view === 'overview') { list(); pins(); } ticker(); });
   }
   function rebuild() { S.data = S.hist ? C.process(S.hist, SITES, { disliked: dislikes(), now: Date.parse(S.day + 'T23:59:59Z') }) : C.process(rawFeed, SITES, { disliked: dislikes() }); }
   function newest() { return rawFeed.reduce(function (m, i) { var t = Date.parse(i.time); return t > m && t < Date.now() + 36e5 ? t : m; }, 0); }
   function pickDay(d) {
-    S.day = d; S.sel = null; if (!d) { S.hist = null; rebuild(); regions(); list(); pins(); detail(); return; }
+    S.sel = null; S.win = /^w/.test(d) ? d : ''; if (S.win) d = ''; S.day = d; if (!d) { S.hist = null; rebuild(); regions(); list(); pins(); detail(); return; }
     $('#list').innerHTML = '<li class="empty"><b>Loading ' + h(d) + '</b></li>';
     cached('/dailybrief?date=' + d).then(function (r) { if (S.day !== d) return; S.hist = r.incidents || []; rebuild(); regions(); list(); pins(); detail(); }, function () { toast('That day did not load'); S.day = ''; $('#hday').value = ''; list(); });
   }
-  function days(sel, value) { cached('/archive').then(function (a) { var s = $(sel); if (!s || !Array.isArray(a) || s.options.length > 1) return; a.slice().sort().reverse().forEach(function (d) { if (/^\d{4}-\d\d-\d\d$/.test(d)) { var o = document.createElement('option'); o.value = d; o.textContent = d; s.appendChild(o); } }); s.value = value || ''; }).catch(function () { toast('Past days could not be listed'); }); }
-  function physical() { return S.data.shown.filter(function (i) { return i.cat !== 'cyber'; }); }
-  function inRegion(i) { return S.region === 'ALL' || i.loc.region === S.region; }
-  function filtered() {
-    var q = S.q.toLowerCase(), a = physical().filter(function (i) { return inRegion(i) && (!S.cat || i.cat === S.cat) && (!q || (i.title + ' ' + i.source + ' ' + (i.loc.country || '') + ' ' + i.loc.sites.map(function (s) { return s.name; }).join(' ')).toLowerCase().indexOf(q) >= 0); });
+  function days(sel, value) { cached('/archive').then(function (a) { var s = $(sel); if (!s || !Array.isArray(a) || s.dataset.done) return; s.dataset.done = 1; a.slice().sort().reverse().forEach(function (d) { if (/^\d{4}-\d\d-\d\d$/.test(d)) { var o = document.createElement('option'); o.value = d; o.textContent = d; s.appendChild(o); } }); s.value = value || ''; }).catch(function () { toast('Past days could not be listed'); }); }
+  function physical() { var from = S.hist ? 0 : Date.now() - ({ w1: 1, w6: 6, w24: 24, w168: 168 }[S.win] || 48) * 36e5; return S.data.shown.filter(function (i) { return i.ts >= from; }); }
+  function inSub(iso) { return S.region !== 'APJC' || !S.sub || SUBS[S.sub][1].split(' ').indexOf(iso) >= 0; }
+  function inRegion(i) { return S.region === 'ALL' || i.loc.region === S.region && inSub(i.loc.iso); }
+  function filtered(any) {
+    var q = S.q.toLowerCase(), a = physical().filter(function (i) { return inRegion(i) && (any || !S.cat || i.cat === S.cat) && (!q || (i.title + ' ' + i.source + ' ' + (i.loc.country || '') + ' ' + i.loc.sites.map(function (s) { return s.name; }).join(' ')).toLowerCase().indexOf(q) >= 0); });
     return S.sort === 'new' ? a.sort(function (x, y) { return y.ts - x.ts; }) : a;
   }
 
@@ -54,10 +58,29 @@
     var p = physical();
     $('#regions').innerHTML = REGIONS.map(function (r) {
       var n = p.filter(function (i) { return r[0] === 'ALL' || i.loc.region === r[0]; }).length;
-      return '<button type="button" data-r="' + r[0] + '" aria-pressed="' + (S.region === r[0]) + '"><b>' + r[1] + '</b><small data-tz="' + r[3] + '" data-c="' + r[2] + '"></small><em aria-label="' + n + ' incidents">' + (S.loaded && !S.err ? n : '') + '</em></button>';
-    }).join(''); clocks();
+      return '<button type="button" data-r="' + r[0] + '" aria-pressed="' + (S.region === r[0]) + '"><b>' + r[1] + '</b><em aria-label="' + n + ' incidents">' + (S.loaded && !S.err ? n : '') + '</em></button>';
+    }).join('');
+    var sb = $('#subs'); sb.hidden = S.region !== 'APJC';
+    sb.innerHTML = '<button type="button" data-sub="" aria-pressed="' + !S.sub + '">All APJC</button>' + Object.keys(SUBS).map(function (k) { return '<button type="button" data-sub="' + k + '" aria-pressed="' + (S.sub === k) + '">' + SUBS[k][0] + '</button>'; }).join('');
+    breaking(); clocks();
   }
-  function clocks() { document.querySelectorAll('[data-tz]').forEach(function (e) { e.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: e.dataset.tz }) + ' ' + e.dataset.c; }); }
+  // The running lines. The text is repeated once so the loop has no gap; the copy is hidden from screen readers.
+  function run(id, html) { var e = document.getElementById(id); if (!e || e.dataset.v === html) return; e.dataset.v = html; e.innerHTML = '<span>' + html + '</span><span aria-hidden="true">' + html.replace(/<(button|a) /g, '<$1 tabindex="-1" ') + '</span>'; e.style.animationDuration = Math.max(30, Math.round(e.scrollWidth / 2 / 55)) + 's'; }
+  function breaking() {
+    var a = S.data.shown.filter(function (i) { return i.sev >= 4 && i.cat !== 'cyber' && Date.now() - i.ts < 24 * 36e5; }).sort(function (x, y) { return y.ts - x.ts; }).slice(0, 25);
+    run('brun', a.length ? a.map(function (i) { return '<button type="button" class="tick sev' + i.sev + '" data-go="' + h(i.id) + '"><i class="dot"></i>' + h(i.title) + '<small>' + h(i.loc.country || '') + '</small></button>'; }).join('') : '<span class="tick">' + (S.loaded ? 'No high or critical reports in the last 24 hours' : 'Loading') + '</span>');
+  }
+  var MONEY = /\b(shares|stocks?|wall street|nasdaq|earnings|quarterly|profits?|interest rates?|inflation|central bank|layoffs?|job cuts|ipo|acquisition|merger|tariffs?|chipmakers?|nvidia|dell technologies)\b/i;
+  function ticker() {
+    var cats = ['global', 'shares', 'currencies', 'commodities'];
+    Promise.all(cats.map(function (c) { return cached('/markets?cat=' + c).then(function (d) { return d.tiles || []; }, function () { return []; }); })).then(function (r) {
+      var t = [].concat.apply([], r).filter(function (x) { return x.price != null && !/^(CL|NG|BZ|RB|HO)=F$/.test(x.symbol); });
+      var news = rawFeed.filter(function (i) { return MONEY.test(i.title) && !/\b(oil|fuel|gas|petrol)\b/i.test(i.title) && Date.now() - Date.parse(i.time) < 48 * 36e5; }).slice(0, 12);
+      if (!t.length && !news.length) { run('mrun', '<span class="tick">' + (S.loaded ? 'Prices are not available right now' : 'Loading') + '</span>'); return; }
+      run('mrun', t.map(function (x) { var p = Number(x.changePct), up = p >= 0; return '<span class="tick"><b>' + h(x.name) + '</b> ' + Number(x.price).toLocaleString('en-AU', { maximumFractionDigits: x.price < 10 ? 4 : 2 }) + (isFinite(p) ? ' <span class="' + (up ? 'up' : 'down') + '">' + (up ? '\u25b2 ' : '\u25bc ') + Math.abs(p).toFixed(2) + '%</span>' : '') + '</span>'; }).join('') + news.map(function (i) { return '<span class="tick">' + link(i.link, i.title) + '</span>'; }).join(''));
+    });
+  }
+  function clocks() { document.querySelectorAll('[data-tz]').forEach(function (e) { e.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: e.dataset.tz }); }); }
 
   function where(i) {
     if (i.loc.basis === 'exact') return i.loc.km + ' km from ' + i.loc.sites.map(function (s) { return s.name; }).join('') ;
@@ -72,40 +95,88 @@
     var el = $('#list'); if (!el) return; var top = el.scrollTop;
     if (!S.loaded) { el.innerHTML = '<li class="empty"><b>Loading incidents</b>The feed is large, so this can take a few seconds.</li>'; return; }
     if (S.err) { el.innerHTML = '<li class="empty"><b>The incident feed did not load</b>Check your connection, then select Refresh.</li>'; return; }
-    var a = filtered(), near = a.filter(function (i) { return i.loc.sites.length; }), rest = a.filter(function (i) { return !i.loc.sites.length; }), out = '';
+    var a = filtered(), site = function (i) { return i.loc.sites.length && i.cat !== 'cyber'; }, near = a.filter(site), rest = a.filter(function (i) { return !site(i) && i.loc.region; }), none = a.filter(function (i) { return !i.loc.region; }), out = '';
     out += '<li class="group">In a city with a Dell site <span>' + near.length + '</span></li>' + (near.length ? near.map(row).join('') : '<li class="empty">Nothing reported in a site city for this selection.</li>');
     out += '<li class="group">Elsewhere <span>' + rest.length + '</span></li>' + (rest.length ? rest.slice(0, 150).map(row).join('') : '<li class="empty">No other incidents match. Clear the search or choose another region.</li>');
-    var hid = S.data.hidden;
+    if (none.length) out += '<li class="group">No single country <span>' + none.length + '</span></li>' + none.map(row).join('');
+    chips(); var hid = S.data.hidden;
     out += '<li class="group">Filtered out <span><button class="btn" type="button" id="tog" aria-expanded="' + S.hiddenOpen + '">' + (S.hiddenOpen ? 'Hide' : 'Show') + ' ' + hid.length + '</button></span></li>';
     if (S.hiddenOpen) out += hid.slice(0, 200).map(function (i) { return '<li class="item" style="cursor:default"><span></span><span>' + link(i.link, i.title) + '<span class="meta" style="display:block">' + h(i.why) + '. ' + h(i.source) + '</span></span></li>'; }).join('');
     el.innerHTML = out; el.scrollTop = top;
   }
 
+  function chips() {
+    var e = $('#chips'); if (!e) return; var a = filtered(true), n = {}; a.forEach(function (i) { n[i.cat] = (n[i.cat] || 0) + 1; });
+    e.innerHTML = '<button type="button" data-cat="" aria-pressed="' + !S.cat + '">All <em>' + a.length + '</em></button>' + Object.keys(C.CATEGORIES).map(function (k) { return '<button type="button" data-cat="' + k + '" aria-pressed="' + (S.cat === k) + '">' + C.CATEGORIES[k] + ' <em>' + (n[k] || 0) + '</em></button>'; }).join('');
+  }
   function overview() {
-    $('#main').innerHTML = '<div class="desk"><section class="col" aria-label="Incidents"><div class="bar"><input id="q" type="search" placeholder="Search incidents, places or sources" aria-label="Search incidents" value="' + h(S.q) + '"><select id="cat" aria-label="Type"><option value="">All types</option>' +
-      Object.keys(C.CATEGORIES).filter(function (k) { return k !== 'cyber'; }).map(function (k) { return '<option value="' + k + '"' + (S.cat === k ? ' selected' : '') + '>' + C.CATEGORIES[k] + '</option>'; }).join('') +
-      '</select><select id="sort" aria-label="Order"><option value="rel">Most relevant</option><option value="new"' + (S.sort === 'new' ? ' selected' : '') + '>Newest</option></select><select id="hday" aria-label="Day"><option value="">Latest 48 hours</option></select></div><ul class="list" id="list"></ul></section><section class="stage" aria-label="Map"><div id="map"></div><div class="key">' +
-      [5, 4, 3, 2].map(function (s) { return '<span class="sev' + s + '"><i class="dot"></i>' + SEV[s] + '</span>'; }).join('') + '<span><i class="sq"></i>Dell site</span></div><div id="detail"></div></section></div>';
-    mapInit(); list(); pins(); detail(); days('#hday', S.day);
+    $('#main').innerHTML = '<div class="over"><div class="chips" id="chips" role="group" aria-label="Type of incident"></div><div class="desk"><section class="col" aria-label="Incidents"><div class="bar"><input id="q" type="search" placeholder="Search incidents, places or sources" aria-label="Search incidents" value="' + h(S.q) + '"><select id="sort" aria-label="Order"><option value="rel">Most relevant</option><option value="new"' + (S.sort === 'new' ? ' selected' : '') + '>Newest</option></select><select id="hday" aria-label="Period">' + [['w1', 'Last hour'], ['w6', 'Last 6 hours'], ['w24', 'Last 24 hours'], ['', 'Latest 48 hours'], ['w168', 'Last 7 days']].map(function (o) { return '<option value="' + o[0] + '"' + (S.win === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div><ul class="list" id="list"></ul></section><section class="stage" aria-label="Map"><div id="map"></div><div class="layers"><button class="btn" type="button" data-layer="heat" aria-pressed="' + S.heat + '">Heatmap</button><button class="btn" type="button" data-layer="nature" aria-pressed="' + S.nature + '">Nature events</button></div><div class="key">' +
+      [5, 4, 3, 2].map(function (s) { return '<span class="sev' + s + '"><i class="dot"></i>' + SEV[s] + '</span>'; }).join('') + '<span><i class="sq"></i>Dell site</span></div><div id="detail"></div></section></div></div>';
+    mapInit(); list(); pins(); detail(); days('#hday', S.day || S.win);
   }
   function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
   function mapInit() {
     map = null; if (!window.L) { $('#map').innerHTML = '<p class="empty"><b>The map did not load</b>Incidents are still listed.</p>'; return; }
-    map = L.map('map', { center: [22, 20], zoom: 2, minZoom: 2, worldCopyJump: true, zoomControl: false }); L.control.zoom({ position: 'bottomright' }).addTo(map);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_' + (document.documentElement.dataset.theme === 'light' ? 'Light' : 'Dark') + '_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors', maxZoom: 12 }).addTo(map);
-    layer = L.layerGroup().addTo(map);
+    map = worldMap('map', { position: 'bottomright', region: place() }); layer = L.layerGroup().addTo(map);
+  }
+  // One world at any screen width, with country names. Used by Overview and Cyber attacks.
+  var VIEW = { ALL: [[-56, -170], [74, 178]], AMER: [[24, -130], [60, -60]], EMEA: [[-35, -18], [66, 62]], APJC: [[-45, 62], [50, 179]], LATAM: [[-55, -112], [31, -36]] };
+  Object.keys(SUBS).forEach(function (k) { VIEW[k] = SUBS[k][2]; });
+  function place() { return S.region === 'APJC' && S.sub || S.region; }
+  function worldMap(id, o) {
+    var m = L.map(id, { minZoom: 0, maxZoom: 12, zoomSnap: .25, zoomControl: false, maxBounds: [[-85, -180], [85, 180]], maxBoundsViscosity: 1, scrollWheelZoom: o.wheel !== false, center: [25, 10], zoom: 2 });
+    L.control.zoom({ position: o.position }).addTo(m);
+    var base = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_' + (document.documentElement.dataset.theme === 'light' ? 'Light' : 'Dark') + '_Gray_', world = [[-85.06, -180], [85.06, 180]];
+    L.tileLayer(base + 'Base/MapServer/tile/{z}/{y}/{x}', { attribution: 'Natural Earth, Esri, HERE, Garmin, OpenStreetMap contributors', noWrap: true, bounds: world, minZoom: 7, maxZoom: 12 }).addTo(m);
+    // World and region views use a built-in outline, sharp at any size. Esri street maps take over close up.
+    var W = window.INFOHUB_WORLD, pane = m.createPane('land'); pane.style.zIndex = 210; pane.style.pointerEvents = 'none';
+    var ink = L.canvas({ pane: 'land', padding: .4 }), shape = function (x, st, line) { L[line ? 'polyline' : 'polygon'](x, Object.assign({ renderer: ink, interactive: false, smoothFactor: .6, weight: 0 }, st)).addTo(m); };
+    shape(W.land, { fillColor: css('--land'), fillOpacity: 1 }); shape(W.lakes, { fillColor: css('--sea'), fillOpacity: 1 });
+    shape(W.lines, { color: css('--border'), weight: .9 }, true); shape(W.open, { color: css('--border'), weight: .9, dashArray: '3 3' }, true);
+    function near() { var close = m.getZoom() >= 7; pane.style.display = close ? 'none' : ''; m.getPane('tilePane').style.display = close ? '' : 'none'; } m.on('zoomend', near);
+    // Leaflet can try to redraw a canvas after its map has gone.
+    m.on('unload', function () { ink._redraw = ink._draw = ink._clear = function () {}; });
+    // City and road names from Esri once zoomed in; country names are drawn here so they stay sharp.
+    L.tileLayer(base + 'Reference/MapServer/tile/{z}/{y}/{x}', { noWrap: true, bounds: world, minZoom: 7, maxZoom: 12 }).addTo(m);
+    m.createPane('names').style.zIndex = 350; m.getPane('names').style.pointerEvents = 'none';
+    var names = L.layerGroup().addTo(m), taken = [], pen = document.createElement('canvas').getContext('2d');
+    function draw() {
+      names.clearLayers(); var z = m.getZoom(); if (z >= 7) return;
+      var size = z < 2.5 ? 11 : z < 4 ? 12 : 13, boxes = [], pinned = {}; pen.font = '500 ' + size + 'px Archivo, "Segoe UI", sans-serif';
+      taken.forEach(function (t) { var p = m.project([t.lat, t.lon]); boxes.push([p.x - t.r, p.y - t.r, p.x + t.r, p.y + t.r, t.r <= 5]); });
+      window.INFOHUB_NAMES.map(function (n, k) { return { n: n, k: k }; }).filter(function (x) { return x.k < 45 || z >= 2.6 && x.k < 100 || z >= 3.4; }).forEach(function (x) {
+        var n = x.n, c = m.project([n[1], n[2]]), w = pen.measureText(n[0]).width / 2 + 3, hh = size / 2 + 2;
+        // Try the centre first, then below and above any incident marker. Large countries may sit over a site square.
+        [0, 1, -1, 1.8, -1.8].concat(x.k < 60 ? [100, 101, 99, 101.8, 98.2] : []).some(function (s) {
+          var over = s > 50; if (over) s -= 100;
+          var y = c.y + s * 20, b = [c.x - w, y - hh, c.x + w, y + hh];
+          if (boxes.some(function (o) { return !(over && o[4]) && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; })) return false;
+          boxes.push(b); L.marker(m.unproject([c.x, y]), { pane: 'names', interactive: false, keyboard: false, icon: L.divIcon({ className: 'cname', iconSize: [w * 2, hh * 2], html: '<span style="font-size:' + size + 'px">' + h(n[0]) + '</span>' }) }).addTo(names); return true;
+        });
+      });
+    }
+    m.setTaken = function (t) { taken = t; draw(); };
+    m.show = function (r) { m.fitBounds(VIEW[r] || VIEW.ALL, { animate: false }); if (!VIEW[r] || r === 'ALL') m.setView([o.lat || 24, 8], m.getMinZoom(), { animate: false }); };
+    function fit() { var s = m.getSize(); if (!s.x) return; var z = Math.max(1, Math.ceil(Math.log2(Math.max(s.x, s.y) / 256) * 100) / 100), atMin = m.getZoom() <= m.getMinZoom() + .01; m.setMinZoom(z); if (atMin && m._ready) m.setView(m.getCenter(), z, { animate: false }); }
+    fit(); m._ready = true; m.show(o.region); m.on('resize', fit); m.on('zoomend', draw); near(); draw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (m.getContainer().isConnected) draw(); });
+    return m;
   }
   function pins() {
-    if (!map) return; layer.clearLayers(); var ac = css('--accent'), groups = {};
-    SITES.filter(function (s) { return S.region === 'ALL' || s.region === S.region; }).forEach(function (s) {
+    if (!map) return; layer.clearLayers(); var ac = css('--accent'), groups = {}, taken = [];
+    if (!map.getPane('heat')) { map.createPane('heat').style.zIndex = 340; map.getPane('heat').style.filter = 'blur(12px)'; map.getPane('heat').style.pointerEvents = 'none'; map.hot = L.svg({ pane: 'heat', padding: .4 }); }
+    SITES.filter(function (s) { return S.region === 'ALL' || s.region === S.region && inSub(s.country); }).forEach(function (s) {
+      taken.push({ lat: s.lat, lon: s.lon, r: 5 });
       L.marker([s.lat, s.lon], { keyboard: false, icon: L.divIcon({ className: '', iconSize: [9, 9], html: '<div style="width:9px;height:9px;border:2px solid ' + ac + '"></div>' }) }).bindTooltip(h(s.name) + (s.n > 1 ? ', ' + s.n + ' buildings' : '')).addTo(layer);
     });
     filtered().forEach(function (i) { if (i.loc.lat === null) return; var k = i.loc.lat + ',' + i.loc.lon; (groups[k] = groups[k] || []).push(i); });
     Object.keys(groups).forEach(function (k) {
-      var g = groups[k], mx = g.reduce(function (m, i) { return Math.max(m, i.sev); }, 0), first = g.filter(function (i) { return i.sev === mx; })[0], country = first.loc.basis === 'country';
+      var g = groups[k], mx = g.reduce(function (m, i) { return Math.max(m, i.sev); }, 0), first = g.filter(function (i) { return i.sev === mx; })[0], country = first.loc.basis === 'country'; taken.push({ lat: first.loc.lat, lon: first.loc.lon, r: Math.min(22, 7 + Math.sqrt(g.length) * 2.4) });
       var m = L.circleMarker([first.loc.lat, first.loc.lon], { radius: Math.min(22, 7 + Math.sqrt(g.length) * 2.4), color: css('--s' + mx), weight: 2, dashArray: country ? '4 4' : null, fillColor: css('--s' + mx), fillOpacity: country ? .22 : .65 });
       m.bindTooltip('<b>' + h(country ? first.loc.country + ' (country level)' : where(first)) + '</b><br>' + (g.length > 1 ? g.length + ' incidents. Most severe: ' : '') + h(first.title)).on('click', function () { pick(first.id); }).addTo(layer);
-    });
+      if (S.heat) L.circleMarker([first.loc.lat, first.loc.lon], { pane: 'heat', renderer: map.hot, interactive: false, stroke: false, radius: 26 + Math.sqrt(g.length) * 11, fillColor: css('--s' + mx), fillOpacity: .5 }).addTo(layer);
+    }); map.setTaken(taken);
+    if (S.nature) cached('/weather/disasters').then(function (d) { if (!map || S.view !== 'overview') return; (d.events || []).filter(function (e) { return e.lat != null && Date.now() - Date.parse(e.time) < 10 * 864e5; }).forEach(function (e) { L.marker([+e.lat, +(e.lng == null ? e.lon : e.lng)], { icon: L.divIcon({ className: 'nat', iconSize: [16, 15], html: '<svg viewBox="0 0 16 15" width="16" height="15"><path d="M8 1 15 14H1Z"/></svg>' }) }).bindTooltip('<b>' + h(e.title) + '</b><br>' + h(e.source) + ', ' + ago(Date.parse(e.time))).on('click', function () { if (safe(e.link)) window.open(safe(e.link), '_blank', 'noopener'); }).addTo(layer); }); }).catch(function () { toast('Nature events did not load'); });
   }
   function find(id) { return S.data.shown.find(function (i) { return i.id === id; }); }
   function pick(id) { S.sel = id; document.querySelectorAll('.item[data-id]').forEach(function (b) { b.setAttribute('aria-current', b.dataset.id === id); }); detail(); var i = find(id); if (map && i && i.loc.lat !== null) map.setView([i.loc.lat, i.loc.lon], i.loc.basis === 'country' ? 4 : 8, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches }); }
@@ -143,10 +214,16 @@
   }
   function mentions() {
     page('Dell mentions', 'Public web reports that name Dell: layoffs, leaks and breaches. These are unverified and need checking at the source.');
-    cached('/threats-leaks').then(function (d) { fill('mentions', table(['Report', 'Type', 'First seen'], (d.cases || []).map(function (c) { return '<tr><td>' + link((c.source_links || [])[0], c.title) + '</td><td>' + h(c.category) + '</td><td class="n">' + h(String(c.first_seen || '').slice(0, 10)) + '</td></tr>'; }), 'No reports naming Dell at the moment.')); }).catch(fail('mentions', 'Dell mentions'));
+    cached('/threats-leaks').then(function (d) {
+      var all = d.cases || [], uniq = function (k) { return all.map(function (c) { return c[k]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort(); };
+      var count = function (f) { return all.filter(f).length; }, opt = function (id, label, vals) { return '<select class="ctl" id="' + id + '" aria-label="' + label + '"><option value="">' + label + '</option>' + vals.map(function (v) { return '<option>' + h(v) + '</option>'; }).join('') + '</select>'; };
+      fill('mentions', '<div class="stack"><p class="lead"><b>' + all.length + (all.length === 1 ? ' report' : ' reports') + '</b>: ' + count(function (c) { return c.severity === 'High'; }) + ' high severity, ' + count(function (c) { return /leak|breach/i.test(c.category); }) + ' possible leaks, ' + count(function (c) { return /leader|elt/i.test(c.category + ' ' + c.target); }) + ' about leadership.</p><div class="finder">' + opt('mt', 'All types', uniq('category')) + opt('ms', 'All severity', uniq('severity')) + opt('mg', 'All targets', uniq('target')) + '</div><div id="mlist"></div></div>');
+      var draw = function () { var v = function (id) { return $('#' + id) ? $('#' + id).value : ''; }, el = $('#mlist'); if (el) el.innerHTML = table(['Report', 'Type', 'Severity', 'Confidence', 'First seen'], all.filter(function (c) { return (!v('mt') || c.category === v('mt')) && (!v('ms') || c.severity === v('ms')) && (!v('mg') || c.target === v('mg')); }).map(function (c) { return '<tr><td>' + link((c.source_links || [])[0], c.title) + '<div class="meta">' + h((c.sources || []).join(', ')) + '</div></td><td>' + h(c.category) + '</td><td>' + h(c.severity) + '</td><td>' + h(c.confidence) + '</td><td class="n">' + h(String(c.first_seen || '').slice(0, 10)) + '</td></tr>'; }), 'No reports match.'); };
+      draw(); ['mt', 'ms', 'mg'].forEach(function (id) { if ($('#' + id)) $('#' + id).onchange = draw; });
+    }).catch(fail('mentions', 'Dell mentions'));
   }
   function briefing() {
-    page('Briefing', 'A one-page summary built from the filtered incidents. Print it, or save it as a PDF from the print window.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="ctl" id="day" aria-label="Day"><option value="">Latest 48 hours</option></select><button class="btn" id="aibrief" type="button">Write with AI</button><button class="btn" id="copy" type="button">Copy text</button><button class="btn main" id="print" type="button">Print</button></div>');
+    page('Briefing', 'A one-page summary built from the filtered incidents. Print it, or save it as a PDF from the print window.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="ctl" id="day" aria-label="Day"><option value="">Latest 48 hours</option></select><select class="ctl" id="aiwin" aria-label="Period for the AI briefing"><option value="24">AI: last 24 hours</option><option value="12">AI: last 12 hours</option><option value="8">AI: last 8 hours</option><option value="4">AI: last 4 hours</option></select><button class="btn" id="aibrief" type="button">Write with AI</button><button class="btn" id="exec" type="button">Executive report</button><button class="btn" id="copy" type="button">Copy text</button><button class="btn main" id="print" type="button">Print</button></div>');
     days('#day', S.brief);
     var draw = function (items, label) {
       var a = items.filter(function (i) { return i.cat !== 'cyber' && inRegion(i); }), near = a.filter(function (i) { return i.loc.sites.length; }).slice(0, 10), rest = a.filter(function (i) { return !i.loc.sites.length && i.sev >= 4; }).slice(0, 12);
@@ -169,7 +246,12 @@
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.r) { S.region = t.dataset.r; store.set('ih2_region', S.region); regions(); if (S.view === 'overview') { list(); pins(); } else render(); }
+    if (t.dataset.r) { S.region = t.dataset.r; store.set('ih2_region', S.region); regions(); if (S.view === 'overview') { list(); pins(); if (map) map.show(place()); } else render(); }
+    else if (t.dataset.sub !== undefined) { S.sub = t.dataset.sub; regions(); if (S.view === 'overview') { list(); pins(); if (map) map.show(place()); } else render(); }
+    else if (t.dataset.cat !== undefined) { S.cat = t.dataset.cat; list(); pins(); }
+    else if (t.dataset.layer) { S[t.dataset.layer] = !S[t.dataset.layer]; t.setAttribute('aria-pressed', S[t.dataset.layer]); pins(); }
+    else if (t.dataset.hold) { var held = document.getElementById(t.dataset.hold).classList.toggle('held'); t.setAttribute('aria-pressed', held); t.textContent = held ? 'Play' : 'Pause'; }
+    else if (t.dataset.go) { var go = t.dataset.go; if (S.view !== 'overview') { location.hash = 'overview'; setTimeout(function () { pick(go); }, 120); } else pick(go); }
     else if (t.dataset.id) pick(t.dataset.id);
     else if (t.dataset.vote) vote(t.dataset.vote);
     else if (t.id === 'close') { var id = S.sel; S.sel = null; detail(); document.querySelectorAll('.item[data-id]').forEach(function (b) { if (b.dataset.id === id) { b.setAttribute('aria-current', 'false'); b.focus(); } }); }
@@ -181,13 +263,15 @@
     else if (t.id === 'copy') { var p = $('#paper'); if (p) navigator.clipboard.writeText(p.innerText).then(function () { toast('Briefing copied'); }, function () { toast('Copying is blocked in this browser'); }); }
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value.trim(); list(); pins(); } });
-  document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'cat') { S.cat = t.value; list(); pins(); } else if (t.id === 'sort') { S.sort = t.value; list(); } else if (t.id === 'hday') pickDay(t.value); else if (t.id === 'day') { S.brief = t.value; render(); } });
+  document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'sort') { S.sort = t.value; list(); } else if (t.id === 'hday') pickDay(t.value); else if (t.id === 'day') { S.brief = t.value; render(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel && $('#close')) $('#close').click(); });
   window.addEventListener('hashchange', route);
-  window.IH2 = { API: API, S: S, C: C, $: $, h: h, cut: cut, link: link, safe: safe, ago: ago, get: get, cached: cached, page: page, fill: fill, fail: fail, table: table, toast: toast, where: where, inRegion: inRegion, css: css, SEV: SEV, views: VIEWS, render: render,
+  window.IH2 = { API: API, S: S, C: C, $: $, h: h, cut: cut, link: link, safe: safe, ago: ago, get: get, cached: cached, page: page, fill: fill, fail: fail, table: table, toast: toast, where: where, inRegion: inRegion, css: css, worldMap: worldMap, place: place, store: store, cat: C.CATEGORIES, sites: SITES, SEV: SEV, views: VIEWS, render: render,
     start: function () {
-      theme(store.get('ih2_theme', 'dark')); regions(); route();
+      theme(store.get('ih2_theme', 'dark'));
+      $('#clocks').innerHTML = CLOCKS.map(function (c) { return '<span>' + c[0] + ' <b data-tz="' + c[1] + '"></b></span>'; }).join('');
+      regions(); route(); ticker();
       load().then(function () { if (S.view !== 'overview') render(); });
     } };
-  setInterval(function () { clocks(); status(); }, 15000); setInterval(function () { if (!document.hidden) load(); }, 10 * 6e4);
+  setInterval(function () { clocks(); status(); }, 15000); setInterval(function () { if (!document.hidden) ticker(); }, 5 * 6e4); setInterval(function () { if (!document.hidden) load(); }, 10 * 6e4);
 })();

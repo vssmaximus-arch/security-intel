@@ -19,8 +19,8 @@
     'Switzerland|swiss|EMEA|CH|46.8,8.2', 'Austria|austrian|EMEA|AT|47.5,14.6', 'Poland|polish|EMEA|PL|51.9,19.1', 'Czechia|czech|EMEA|CZ|49.8,15.5',
     'Slovakia|slovak|EMEA|SK|48.7,19.7', 'Hungary|hungarian|EMEA|HU|47.2,19.5', 'Romania|romanian|EMEA|RO|45.9,25', 'Greece|greek|EMEA|GR|39.1,21.8',
     'Denmark|danish|EMEA|DK|56.3,9.5', 'Norway|norwegian|EMEA|NO|60.5,8.5', 'Sweden|swedish|EMEA|SE|60.1,18.6', 'Finland|finnish|EMEA|FI|61.9,25.7',
-    'Ukraine|ukrainian,kyiv,kharkiv,odesa|EMEA|UA|48.4,31.2', 'Russia|russian,moscow|EMEA|RU|55.8,37.6', 'Belarus|belarusian|EMEA|BY|53.7,28',
-    'Turkey|türkiye,turkish,ankara|EMEA|TR|39,35.2', 'Israel|israeli,tel aviv,jerusalem|EMEA|IL|31.5,34.9', 'Palestinian territories|gaza,west bank,palestinian,opt|EMEA|PS|31.4,34.4',
+    'Ukraine|ukrainian,kyiv,kiev,energodar,kharkiv,odesa|EMEA|UA|48.4,31.2', 'Russia|russian,moscow,putin,kremlin|EMEA|RU|55.8,37.6', 'Belarus|belarusian|EMEA|BY|53.7,28',
+    'Turkey|türkiye,turkish,ankara|EMEA|TR|39,35.2', 'Israel|israeli,tel aviv,jerusalem|EMEA|IL|31.5,34.9', 'Palestinian territories|gaza,west bank,rafah,khan younis,palestinian,palestinians,opt|EMEA|PS|31.4,34.4',
     'Lebanon|lebanese,beirut,hezbollah|EMEA|LB|33.9,35.9', 'Syria|syrian,damascus|EMEA|SY|34.8,39', 'Iraq|iraqi,baghdad|EMEA|IQ|33.2,43.7',
     'Iran|iranian,tehran,hormuz|EMEA|IR|32.4,53.7', 'Yemen|yemeni,houthi,houthis,sanaa,red sea|EMEA|YE|15.6,48.5', 'Saudi Arabia|saudi|EMEA|SA|23.9,45.1',
     'United Arab Emirates|uae,emirati,abu dhabi|EMEA|AE|23.4,53.8', 'Qatar|qatari,doha|EMEA|QA|25.4,51.2', 'Kuwait|kuwaiti|EMEA|KW|29.3,47.5', 'Oman|omani,muscat|EMEA|OM|21.5,55.9',
@@ -51,16 +51,16 @@
 
   var CATEGORIES = {
     conflict: 'Armed conflict', violence: 'Violence and terrorism', unrest: 'Civil unrest', hazard: 'Natural hazard',
-    supply: 'Supply chain', transport: 'Travel and transport', labour: 'Industrial action', infra: 'Infrastructure', health: 'Health', cyber: 'Cyber'
+    supply: 'Supply chain', transport: 'Travel and transport', labour: 'Industrial action', infra: 'Infrastructure', health: 'Health', cyber: 'Cyber', political: 'Political and sanctions'
   };
 
-  var NOISE = /\b(ufc|nfl|nba|mlb|nhl|fifa|cricket|rugby|football(?:er)?|soccer|tennis|golf|olympics?|grand prix|premier league|goalkeeper|quarterback|coach|playoffs?|world cup|box office|album|celebrity|docuseries|documentary|netflix|apple tv|movie|film review|actor|actress|singer|rapper|horoscope|recipe|fashion|royal family|obituary|dies aged|dies at \d+|aged \d+|podcast|opinion|quiz|book review|museum|archaeolog\w*|treasure|dividend|shares? (?:rise|fall|jump|sink)|stock (?:sinks|soars|falls|rises)|ipo|heart attack|trade war|price war|star wars|culture war|war on drugs|world war (?:i|ii|one|two)|anniversary|years after|decades after|flashback|published a new victim)\b/i;
-  var COURT = /\b(on trial|trial of|sentenced|convicted|pleads? guilty|jury|inquest|appeals? court|accused killer|arrest warrants?|court hears|lawsuit|sues|jailed for)\b/i;
+  var NOISE = /\b(ufc|nfl|nba|mlb|nhl|fifa|cricket|rugby|football(?:er)?|soccer|tennis|golf|olympics?|grand prix|premier league|goalkeeper|quarterback|coach|playoffs?|world cup|box office|album|celebrity|docuseries|documentary|netflix|apple tv|movie|film review|actor|actress|singer|rapper|horoscope|recipe|fashion|royal family|obituary|dies aged|dies at \d+|aged \d+|podcast|opinion|quiz|book review|museum|archaeolog\w*|treasure|dividend|shares? (?:rise|fall|jump|sink)|stock (?:sinks|soars|falls|rises)|ipo|heart attack|trade war|price war|star wars|culture war|war on drugs|world war (?:i|ii|one|two)|anniversary|years after|decades after|flashback|(?:trade|tariff) truce|operation tornado|ebola[- ]free|(?:end|ends|ended|ending|end of) (?:the )?ebola|no new (?:ebola |case)|no evidence of terror\w*|art of protest\w*|year after|in (?:19\d\d) |in brief|wind energy|transfer embargo|road toll|missile (?:warning system|deal)|develops? \S+ .{0,40}bomb|published a new victim)\b/i;
+  var COURT = /\b(on trial|trial of|sentenced|convicted|pleads? guilty|jury|inquest|appeals? court|appeal convictions?|accused killer|arrest warrants?|court hears|lawsuit|sues|jailed for)\b/i;
   var DISRUPT = /\b(disrupt\w*|delays?|delayed|clos(?:ed|ure|ures|es)|shut(?:s|down)?|strikes?|congest\w*|halt\w*|suspend\w*|attack\w*|blockade\w*|shortages?|divert\w*|rerout\w*|seiz\w*|hijack\w*|pirac\w*|pirates?|ablaze|fire|collision|collapse\w*|grounded|cancel\w*|stranded|backlog|sanctions?|tariffs?|embargo\w*|export controls?)\b/i;
 
   var RULES = [
     ['cyber', /\b(ransomware|malware|cve-\d+|phishing|hack(?:er|ers|ed|ing)|cyber\w*|vulnerabilit\w+|botnet|infostealer|zero.day|data breach|threat actors?|spyware|backdoor)\b/i],
-    ['hazard', /\b(earthquakes?|quakes?|aftershocks?|tsunami|flood(?:s|ed|ing)?|cyclone|hurricane|typhoon|tropical storm|wildfires?|bushfires?|landslides?|mudslides?|volcan\w+|eruption|tornado(?:es)?|heatwave|severe (?:storms?|weather|thunderstorms?)|blizzard|avalanche|winter storm)\b/i],
+    ['hazard', /\b(earthquakes?|quakes?|aftershocks?|tsunami|flood(?:s|ed|ing)?|cyclone|hurricane|typhoon|tropical storm|wildfires?|bushfires?|landslides?|mudslides?|volcan\w+|eruption|tornado(?:es)?|heatwave|severe (?:storms?|weather|thunderstorms?)|blizzard|avalanche|(?:bad|extreme|wild|dangerous) weather|king tides?|cold snap|ice storm|winter storm)\b/i],
     ['conflict', /\b(missiles?|air ?strikes?|drone (?:strikes?|attacks?)|drones? (?:target|hit|struck|launched)\w*|shelling|troops|ceasefire|truce|front ?lines?|militants?|militia|insurgents?|armed forces|warships?|invasion|artillery|war in|war live|(?:israeli|russian|us|u\.s\.|saudi|ukrainian) strikes?|strikes? on (?:iran|gaza|kyiv|sanaa|ukraine|lebanon|russia|yemen))\b/i],
     ['violence', /\b(shootings?|shot dead|gunm[ae]n|gunfire|active shooter|stabb(?:ing|ed|ings)|knife attack|bomb(?:s|ing|ings|er)?|explosions?|blast|terror(?:ist|ists|ism)?|kidnap\w*|abduct\w*|hostages?|armed (?:robbery|men|attack)|car ramming|massacre|gang violence)\b/i],
     ['unrest', /\b(protest(?:s|ers|ing)?|riots?|rioting|unrest|curfew|coup|demonstrators?|clashes|tear gas|state of emergency|martial law|looting)\b/i],
@@ -68,7 +68,8 @@
     ['infra', /\b(power (?:outages?|cuts?|failure)|blackouts?|grid (?:failure|collapse)|water (?:outage|shortage)|telecoms? outage|internet (?:outage|shutdown)|gas leak|dam (?:failure|collapse)|bridge collapse|(?:factory|warehouse|plant|industrial) (?:fire|blaze|explosion))\b/i],
     ['transport', /\b(airports?|flights?|airspace|airlines?|derail\w*|train crash|rail (?:line|network)|highway|motorway|border crossing)\b/i, DISRUPT],
     ['supply', /\b(ports?|shipping|containers?|cargo|freight|supply chains?|tankers?|vessels?|chokepoints?|hormuz|red sea|suez|panama canal|semiconductors?|chips?|logistics|rare earths?|customs)\b/i, DISRUPT],
-    ['health', /\b(outbreaks?|epidemic|pandemic|cholera|ebola|measles|dengue|mpox|quarantine|avian (?:flu|influenza))\b/i]
+    ['health', /\b(outbreaks?|epidemic|pandemic|cholera|ebola|measles|dengue|mpox|quarantine|avian (?:flu|influenza))\b/i],
+    ['political', /\b(sanctions?|embargo\w*|export controls?|(?:summons?|summoned|expels?|expelled|recalls?) .{0,30}(?:ambassadors?|diplomats?|envoys?)|travel ban|snap elections?|impeach\w*|no[- ]confidence|dissolves? parliament)\b/i]
   ];
 
   function classify(title, summary) {
@@ -84,16 +85,18 @@
   }
 
   // Categories set by the service's AI. 'null' means it judged the story not relevant.
-  var AI_CAT = { ARMED_CONFLICT: 'conflict', TERRORISM_CRIME: 'violence', CIVIL_UNREST: 'unrest', NATURAL_HAZARD: 'hazard', SUPPLY_CHAIN: 'supply', TRANSPORT: 'transport', LABOUR: 'labour', INFRASTRUCTURE: 'infra', HEALTH: 'health', CYBER_SECURITY: 'cyber', WORKFORCE: null, GEOPOLITICAL: null, NOT_RELEVANT: null };
+  var AI_CAT = { ARMED_CONFLICT: 'conflict', TERRORISM_CRIME: 'violence', CIVIL_UNREST: 'unrest', NATURAL_HAZARD: 'hazard', SUPPLY_CHAIN: 'supply', TRANSPORT: 'transport', LABOUR: 'labour', INFRASTRUCTURE: 'infra', HEALTH: 'health', CYBER_SECURITY: 'cyber', WORKFORCE: null, GEOPOLITICAL: 'political', NOT_RELEVANT: null };
   function sort(r, title) {
-    if (r.ai && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(5, Math.max(2, +r.severity || 3)) };
+    if (COURT.test(title)) return { cat: null, why: 'Court reporting on a past event' };
+    if (r.ai && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(r.category === 'GEOPOLITICAL' ? 3 : 5, Math.max(2, +r.severity || 3)) };
     return classify(title, r.summary);
   }
 
   function severity(cat, text) {
     if (/\b(mass shooting|massacre|(?:dozens|scores|hundreds) (?:of )?(?:\w+ )?(?:dead|killed|casualties|feared dead)|(?:kill(?:s|ed|ing)?|dead)(?: at least| more than| over)? (?:[1-9]\d|\d{3,})|(?:[1-9]\d|\d{3,}) (?:people )?(?:killed|dead)|tsunami warning|magnitude [78]|m ?[78]\.\d)\b/i.test(text)) return 5;
     if (/\b(kill(?:s|ed)?|dead|deadly|dies|casualties|evacuat\w+|state of emergency|martial law|hostages?|active shooter|gunm[ae]n|explosions?|missiles?|air ?strikes?|ablaze|airport closed|airspace closed|port closed|blockade|magnitude 6|m ?6\.\d)\b/i.test(text)) return 4;
-    if (cat === 'labour' || cat === 'supply' || cat === 'health') return 2;
+    if ((cat === 'supply' || cat === 'transport') && /\b(tankers?|ships?|vessels?)\b/i.test(text) && /\b(attack\w*|mines?|hijack\w*|seiz\w*|struck|onslaught)\b/i.test(text)) return 3;
+    if (cat === 'political' || cat === 'labour' || cat === 'supply' || cat === 'health') return 2;
     return 3;
   }
 
@@ -109,6 +112,9 @@
     return sites.filter(function (s) { return s.aliases.length; }).map(function (s) { return { site: s, re: wordRe(s.aliases) }; });
   }
 
+  var HOME = [[/kxan\.com|texastribune\.org|cbsnews\.com\/latest\/rss\/us|abcnews\.go\.com\/abcnews\/us|nyt\/US\.xml|washingtonpost\.com\/rss\/national/i, 'US'], [/cbc\.ca|globalnews\.ca/i, 'CA'], [/abc\.net\.au/i, 'AU'], [/channelstv\.com|dailytrust\.com/i, 'NG'], [/agenciabrasil/i, 'BR']];
+  function byIso(iso) { return COUNTRIES.filter(function (x) { return x.iso === iso; })[0]; }
+
   function locate(item, sites, matchers) {
     var t = String(item.title || ''), out = { basis: 'none', region: null, country: null, sites: [], km: null, lat: null, lon: null };
     var i, c;
@@ -120,16 +126,20 @@
     if (hasRealPosition(item.source || item.link) && (+item.lat || +item.lng)) {
       var best = null;
       sites.forEach(function (s) { var d = km(+item.lat, +item.lng, s.lat, s.lon); if (!best || d < best.d) best = { d: d, s: s }; });
-      out.basis = 'exact'; out.lat = +item.lat; out.lon = +item.lng; out.region = c ? c.c.region : best.s.region; out.country = c ? c.c.name : null;
+      out.basis = 'exact'; out.lat = +item.lat; out.lon = +item.lng; out.region = c ? c.c.region : best.s.region; out.country = c ? c.c.name : null; out.iso = c ? c.c.iso : best.s.country;
       out.km = Math.round(best.d); if (best.d <= 200) out.sites = [best.s];
       return out;
     }
     matchers.forEach(function (m) { if (m.re.test(t)) out.sites.push(m.site); });
     if (out.sites.length) {
       var s0 = out.sites[0]; out.basis = 'city'; out.lat = s0.lat; out.lon = s0.lon; out.region = s0.region;
-      var own = COUNTRIES.filter(function (x) { return x.iso === s0.country; })[0]; out.country = own ? own.name : null;
+      var own = COUNTRIES.filter(function (x) { return x.iso === s0.country; })[0]; out.country = own ? own.name : null; out.iso = s0.country;
       return out;
     }
+    if (!c && /(?:^|[^A-Za-z])US(?![A-Za-z])/.test(t)) c = { c: byIso('US') };
+    // Nothing in the headline: use the country the service worked out, then the home country of a domestic news feed.
+    if (!c && item.country && !/^(global|unknown)$/i.test(item.country)) { var known = COUNTRIES.filter(function (x) { return x.name === item.country; })[0] || COUNTRIES.filter(function (x) { return x.re.test(item.country); })[0]; if (known) c = { c: known }; }
+    if (!c) HOME.forEach(function (x) { if (!c && x[0].test(item.source || item.link || '')) c = { c: byIso(x[1]) }; });
     if (c) { out.basis = 'country'; out.lat = c.c.lat; out.lon = c.c.lon; out.region = c.c.region; out.country = c.c.name; out.iso = c.c.iso; }
     return out;
   }

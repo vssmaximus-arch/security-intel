@@ -2,6 +2,14 @@
 const C = require('../core.js'), SITES = require('../sites.js'); let ok = 0, bad = 0;
 const t = (n, got, want) => { if (got === want) ok++; else { bad++; console.error('FAIL', n, 'got', got, 'expected', want); } };
 const M = C.siteMatchers(SITES), cat = x => C.classify(x).cat, loc = (title, o) => C.locate({ title, ...o }, SITES, M);
+t('US headline', loc('Bad weather threatens havoc on US holiday travel').country, 'United States');
+t('us the pronoun', loc('Tell us about severe weather near you').country, null);
+t('service country used', loc('At least 50 Qantas domestic flights cancelled', { country: 'Australia' }).region, 'APJC');
+t('home feed used', loc('Severe storms knock out power', { source: 'https://www.kxan.com/feed/' }).region, 'AMER');
+t('Ebola over', cat('Kenya declares end of Ebola outbreak after 42 days'), null);
+t('trade truce', cat('U.S. and China Extend Trade Truce to July'), null);
+t('Operation TorNado', cat('Operation TorNado Leads to More Than 350 Arrests'), null);
+t('tanker attack is not low', C.severity('supply', "Two oil tankers attacked off Iraq's Basra port"), 3);
 t('Timberlake', cat("6 major revelations from Apple TV's Justin Timberlake docuseries"), null);
 t('UFC', cat("Retired UFC fighter Dustin Poirier reveals 'irreversible' brain damage"), null);
 t('diplomat', cat('Leila Shahid, Palestinian diplomat, dies in France aged 76'), null);

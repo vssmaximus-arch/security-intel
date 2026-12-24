@@ -33,7 +33,7 @@ const now = Date.now, base = Math.floor(now() / 36e5) * 36e5 + 36e5;
 for (const min of [0, 10, 20, 30, 40, 50]) {
   ext = []; puts = 0; const m0 = mails, off = base + min * 6e4 - now(); Date.now = () => now() + off;
   await W.scheduled({ scheduledTime: base + min * 6e4 }, env, ctx); await settle(); Date.now = now;
-  check(`Schedule, minute ${min}`, ext.length > 5 && ext.length <= 50 && mails - m0 <= 3 + 7, `${ext.length} outside requests (limit 50), ${puts} storage writes, ${mails - m0} emails`);
+  check(`Schedule, minute ${min}`, ext.length > 5 && ext.length <= 1000 && mails - m0 <= 3 + 7, `${ext.length} outside requests (limit 1,000), ${puts} storage writes, ${mails - m0} emails`);
 }
 const inc = JSON.parse(store.get('incidents')), sorted = inc.filter(i => i.ai);
 check('AI sorting', sorted.length >= 60, `${sorted.length} stories sorted in 6 runs`);
