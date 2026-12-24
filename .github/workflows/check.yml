@@ -25,6 +25,7 @@ jobs:
       - name: Whole Worker with real AI
         run: node v2/tests/live-check.mjs
       - name: News and report scripts with real AI
+        if: always()
         run: |
           pip install -q feedparser folium requests beautifulsoup4
           python scripts/news_agent.py | tail -25

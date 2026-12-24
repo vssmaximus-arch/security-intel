@@ -3227,10 +3227,12 @@ async function clearGroqFailures(env) {
 }
 
 // AI models, in one place. Each can be overridden with a Cloudflare variable when a provider retires one.
+// Checked 24 Dec 2026 on the free Google tier: gemini-4-hydrogen and gemini-3.8-flash took 3 to 5 minutes at busy
+// times. Set GEMINI_SMART_MODEL to one of them only with a paid Google plan.
 function aiModel(env, kind) {
   const d = {
     GROQ_FAST_MODEL: 'openai/gpt-oss-20b', GROQ_SMART_MODEL: 'openai/gpt-oss-120b',
-    GEMINI_FAST_MODEL: 'gemini-3.5-flash-lite', GEMINI_SMART_MODEL: 'gemini-4-hydrogen',
+    GEMINI_FAST_MODEL: 'gemini-3.5-flash-lite', GEMINI_SMART_MODEL: 'gemini-3.5-flash-lite',
     CLAUDE_FAST_MODEL: 'claude-haiku-5-5', CLAUDE_SMART_MODEL: 'claude-sonnet-5-6',
   };
   return (env && env[kind]) || d[kind];
@@ -3332,7 +3334,7 @@ async function callGroqChat(env, messages, opts = {}) {
 async function callGemini(env, systemPrompt, userContent, opts = {}) {
   if (!env.GEMINI_API_KEY) return { text: null, error: 'no_gemini_key' };
   // Try models in order — 404 = model not available for this key/version, skip to next
-  const GEMINI_CANDIDATES = [...new Set([aiModel(env, opts.fast ? 'GEMINI_FAST_MODEL' : 'GEMINI_SMART_MODEL'), ...(opts.fast ? [] : ['gemini-3.8-flash']), aiModel(env, 'GEMINI_FAST_MODEL'), 'gemini-3.1-flash-lite'])].map(m => 'v1beta/' + m);
+  const GEMINI_CANDIDATES = [...new Set([aiModel(env, opts.fast ? 'GEMINI_FAST_MODEL' : 'GEMINI_SMART_MODEL'), aiModel(env, 'GEMINI_FAST_MODEL'), 'gemini-3.1-flash-lite'])].map(m => 'v1beta/' + m);
   const fullPrompt = systemPrompt ? `${systemPrompt}\n\n---\n\n${userContent}` : userContent;
   const reqBody = JSON.stringify({
     contents: [{ parts: [{ text: fullPrompt }] }],
@@ -3343,7 +3345,7 @@ async function callGemini(env, systemPrompt, userContent, opts = {}) {
     const url = `https://generativelanguage.googleapis.com/${apiVer}/models/${model}:generateContent`;
     try {
       const controller = new AbortController();
-      const tid = setTimeout(() => controller.abort(), opts.fast ? 15000 : 25000);
+      const tid = setTimeout(() => controller.abort(), opts.fast ? 15000 : 20000);
       const resp = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
@@ -6364,35 +6366,17 @@ Write a briefing of at most 450 words in Markdown with exactly these sections:
     // 1. Anthropic Claude (best quality, paid)
     // 2. Google Gemini
     // 3. Groq (fallback, different RPM bucket from classification)
-    let result;
-    if (env.ANTHROPIC_API_KEY) {
-      result = await callClaude(env, [{ role: 'user', content: userContent }], { system: systemPrompt, max_tokens: 2800, model: 'sonnet' });
-    } else if (env.GEMINI_API_KEY) {
-      // Primary: Gemini 2.0 Flash 
-      result = await callGemini(env, systemPrompt, userContent, { max_tokens: 2800 });
-      if (result.error === 'http_429') {
-        // Rate limited — wait briefly then try once more
-        await sleep(3000);
-        result = await callGemini(env, systemPrompt, userContent, { max_tokens: 2800 });
-      }
-      // If Gemini still failing (429 or no model available), fall through to Groq
-      if (result.error) {
-        typeof debug === 'function' && debug('callGemini failed, falling back to Groq', result.error);
-        const groqMsgs = [{ role: 'system', content: systemPrompt }, { role: 'user', content: userContent }];
-        result = await callGroqChat(env, groqMsgs, { max_tokens: 2400, model: 'smart' });
-        if (result.error === 'http_429') {
-          await sleep(5000);
-          result = await callGroqChat(env, groqMsgs, { max_tokens: 2400, model: 'smart' });
-        }
-      }
-    } else {
-      // Groq only (no Gemini key) — separate RPM bucket from classification
-      const groqMsgs = [{ role: 'system', content: systemPrompt }, { role: 'user', content: userContent }];
-      result = await callGroqChat(env, groqMsgs, { max_tokens: 2400, model: 'smart' });
-      if (result.error === 'http_429') {
-        await sleep(6000);
-        result = await callGroqChat(env, groqMsgs, { max_tokens: 2400, model: 'smart' });
-      }
+    let result = { text: null, error: 'no_ai_key' };
+    if (env.ANTHROPIC_API_KEY) result = await callClaude(env, [{ role: 'user', content: userContent }], { system: systemPrompt, max_tokens: 2800, model: 'sonnet' });
+    if (!result.text && env.GEMINI_API_KEY) result = await callGemini(env, systemPrompt, userContent, { max_tokens: 2800 });
+    if (!result.text && env.GROQ_API_KEY) {
+      // Groq's free tier allows 8,000 tokens a minute, so the backup gets a shorter version of the same facts.
+      const cutAt = userContent.lastIndexOf('\nWrite a briefing');
+      const facts = userContent.slice(0, cutAt).replace(/\n {3}\u2192 ([^\n]{0,110})[^\n]*/g, '\n   \u2192 $1').slice(0, 13000);
+      const short = facts + '\n' + userContent.slice(cutAt);
+      const msgs = [{ role: 'system', content: systemPrompt }, { role: 'user', content: short }];
+      result = await callGroqChat(env, msgs, { max_tokens: 1500, model: 'smart' });
+      if (!result.text) result = await callGroqChat(env, msgs, { max_tokens: 1500 });
     }
 
     // On LLM failure: serve stale cache if available, otherwise surface the error clearly
