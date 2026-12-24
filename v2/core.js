@@ -33,7 +33,10 @@
     'Philippines|philippine,filipino,mindanao,luzon|APJC|PH|12.9,121.8', 'China|chinese|APJC|CN|35.9,104.2', 'Hong Kong||APJC|HK|22.3,114.2', 'Taiwan|taiwanese,taiwan strait|APJC|TW|23.7,121',
     'Japan|japanese|APJC|JP|36.2,138.3', 'South Korea|south korean|APJC|KR|35.9,127.8', 'North Korea|north korean,pyongyang|APJC|KP|40.3,127.5',
     'Australia|australian,queensland,victoria,nsw,new south wales,perth,brisbane,adelaide,gippsland,canberra,tasmania|APJC|AU|-25.3,133.8',
-    'New Zealand|auckland,wellington,christchurch|APJC|NZ|-40.9,174.9', 'Papua New Guinea||APJC|PG|-6.3,143.9', 'Tonga||APJC|TO|-21.2,-175.2', 'Fiji||APJC|FJ|-16.6,179.4'
+    'New Zealand|auckland,wellington,christchurch|APJC|NZ|-40.9,174.9', 'Papua New Guinea||APJC|PG|-6.3,143.9', 'Tonga||APJC|TO|-21.2,-175.2', 'Fiji||APJC|FJ|-16.6,179.4',
+    'Bulgaria|bulgarian|EMEA|BG|42.7,25.5', 'Croatia|croatian|EMEA|HR|45.1,15.2', 'Serbia|serbian|EMEA|RS|44,21', 'Slovenia|slovenian|EMEA|SI|46.2,15', 'Luxembourg||EMEA|LU|49.8,6.1',
+    'Tunisia|tunisian|EMEA|TN|33.9,9.5', 'Algeria|algerian|EMEA|DZ|28,1.7', 'Ghana|ghanaian|EMEA|GH|7.9,-1', 'Bahrain|bahraini|EMEA|BH|26,50.6', 'Jordan|jordanian|EMEA|JO|30.6,36.2',
+    'Dominican Republic||LATAM|DO|18.7,-70.2', 'Guatemala|guatemalan|LATAM|GT|15.8,-90.2', 'Honduras|honduran|LATAM|HN|15.2,-86.2', 'El Salvador|salvadoran|LATAM|SV|13.8,-88.9', 'Uruguay|uruguayan|LATAM|UY|-32.5,-55.8', 'Paraguay|paraguayan|LATAM|PY|-23.4,-58.4', 'Puerto Rico||AMER|PR|18.2,-66.5'
   ].map(function (row) {
     var p = row.split('|'), c = p[4].split(',');
     var words = [p[0].toLowerCase()].concat(p[1] ? p[1].split(',') : []);
@@ -52,7 +55,7 @@
   };
 
   var NOISE = /\b(ufc|nfl|nba|mlb|nhl|fifa|cricket|rugby|football(?:er)?|soccer|tennis|golf|olympics?|grand prix|premier league|goalkeeper|quarterback|coach|playoffs?|world cup|box office|album|celebrity|docuseries|documentary|netflix|apple tv|movie|film review|actor|actress|singer|rapper|horoscope|recipe|fashion|royal family|obituary|dies aged|dies at \d+|aged \d+|podcast|opinion|quiz|book review|museum|archaeolog\w*|treasure|dividend|shares? (?:rise|fall|jump|sink)|stock (?:sinks|soars|falls|rises)|ipo|heart attack|trade war|price war|star wars|culture war|war on drugs|world war (?:i|ii|one|two)|anniversary|years after|decades after|flashback|published a new victim)\b/i;
-  var COURT = /\b(on trial|trial of|sentenced|convicted|pleads? guilty|jury|inquest|appeals? court|accused killer|court hears|lawsuit|sues|jailed for)\b/i;
+  var COURT = /\b(on trial|trial of|sentenced|convicted|pleads? guilty|jury|inquest|appeals? court|accused killer|arrest warrants?|court hears|lawsuit|sues|jailed for)\b/i;
   var DISRUPT = /\b(disrupt\w*|delays?|delayed|clos(?:ed|ure|ures|es)|shut(?:s|down)?|strikes?|congest\w*|halt\w*|suspend\w*|attack\w*|blockade\w*|shortages?|divert\w*|rerout\w*|seiz\w*|hijack\w*|pirac\w*|pirates?|ablaze|fire|collision|collapse\w*|grounded|cancel\w*|stranded|backlog|sanctions?|tariffs?|embargo\w*|export controls?)\b/i;
 
   var RULES = [
@@ -78,6 +81,13 @@
       if (m && (!RULES[i][2] || RULES[i][2].test(t.replace(m[0], ' ')))) return { cat: RULES[i][0], why: 'Headline mentions \u201c' + m[0].trim() + '\u201d' };
     }
     return { cat: null, why: 'No security or disruption signal in the headline' };
+  }
+
+  // Categories set by the service's AI. 'null' means it judged the story not relevant.
+  var AI_CAT = { ARMED_CONFLICT: 'conflict', TERRORISM_CRIME: 'violence', CIVIL_UNREST: 'unrest', NATURAL_HAZARD: 'hazard', SUPPLY_CHAIN: 'supply', TRANSPORT: 'transport', LABOUR: 'labour', INFRASTRUCTURE: 'infra', HEALTH: 'health', CYBER_SECURITY: 'cyber', WORKFORCE: null, GEOPOLITICAL: null, NOT_RELEVANT: null };
+  function sort(r, title) {
+    if (r.ai && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(5, Math.max(2, +r.severity || 3)) };
+    return classify(title, r.summary);
   }
 
   function severity(cat, text) {
@@ -139,9 +149,9 @@
     var matchers = siteMatchers(sites), shown = [], hidden = [], seen = new Set();
     (Array.isArray(raw) ? raw : []).forEach(function (r) {
       if (!r || !r.title || seen.has(String(r.id))) return; seen.add(String(r.id));
-      var title = String(r.title).replace(/\s+/g, ' ').trim(), c = classify(title, r.summary), loc = locate(r, sites, matchers), ts = Date.parse(r.time);
+      var title = String(r.title).replace(/\s+/g, ' ').trim(), c = sort(r, title), loc = locate(r, sites, matchers), ts = Date.parse(r.time);
       var it = { id: String(r.id), title: title, summary: String(r.summary || '').trim(), link: /^https?:\/\//i.test(r.link) ? r.link : '', source: host(r.link) || host(r.source),
-        ts: isNaN(ts) ? 0 : ts, cat: c.cat, why: c.why, loc: loc, sev: c.cat ? severity(c.cat, title) : 0, also: [] };
+        ts: isNaN(ts) ? 0 : ts, cat: c.cat, why: c.why, loc: loc, sev: c.cat ? (c.sev || severity(c.cat, title)) : 0, also: [] };
       if (disliked.has(it.id)) { it.cat = null; it.why = 'You marked this not useful'; }
       if (!it.cat) { hidden.push(it); return; }
       var age = Math.max(0, (now - it.ts) / 36e5);

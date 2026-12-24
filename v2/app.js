@@ -28,10 +28,16 @@
 
   function load() {
     return get('/incidents').then(function (d) { rawFeed = Array.isArray(d) ? d : []; S.err = null; S.loaded = true; rebuild(); }, function (e) { S.err = e; S.loaded = true; })
-      .then(function () { status(); regions(); if (S.view === 'overview') { list(); pins(); } else if (S.view === 'cyber') render(); });
+      .then(function () { status(); regions(); if (S.view === 'overview') { list(); pins(); } });
   }
-  function rebuild() { S.data = C.process(rawFeed, SITES, { disliked: dislikes() }); }
-  function newest() { return S.data.shown.concat(S.data.hidden).reduce(function (m, i) { return Math.max(m, i.ts); }, 0); }
+  function rebuild() { S.data = S.hist ? C.process(S.hist, SITES, { disliked: dislikes(), now: Date.parse(S.day + 'T23:59:59Z') }) : C.process(rawFeed, SITES, { disliked: dislikes() }); }
+  function newest() { return rawFeed.reduce(function (m, i) { var t = Date.parse(i.time); return t > m && t < Date.now() + 36e5 ? t : m; }, 0); }
+  function pickDay(d) {
+    S.day = d; S.sel = null; if (!d) { S.hist = null; rebuild(); regions(); list(); pins(); detail(); return; }
+    $('#list').innerHTML = '<li class="empty"><b>Loading ' + h(d) + '</b></li>';
+    cached('/dailybrief?date=' + d).then(function (r) { if (S.day !== d) return; S.hist = r.incidents || []; rebuild(); regions(); list(); pins(); detail(); }, function () { toast('That day did not load'); S.day = ''; $('#hday').value = ''; list(); });
+  }
+  function days(sel, value) { cached('/archive').then(function (a) { var s = $(sel); if (!s || !Array.isArray(a) || s.options.length > 1) return; a.slice().sort().reverse().forEach(function (d) { if (/^\d{4}-\d\d-\d\d$/.test(d)) { var o = document.createElement('option'); o.value = d; o.textContent = d; s.appendChild(o); } }); s.value = value || ''; }).catch(function () { toast('Past days could not be listed'); }); }
   function physical() { return S.data.shown.filter(function (i) { return i.cat !== 'cyber'; }); }
   function inRegion(i) { return S.region === 'ALL' || i.loc.region === S.region; }
   function filtered() {
@@ -78,9 +84,9 @@
   function overview() {
     $('#main').innerHTML = '<div class="desk"><section class="col" aria-label="Incidents"><div class="bar"><input id="q" type="search" placeholder="Search incidents, places or sources" aria-label="Search incidents" value="' + h(S.q) + '"><select id="cat" aria-label="Type"><option value="">All types</option>' +
       Object.keys(C.CATEGORIES).filter(function (k) { return k !== 'cyber'; }).map(function (k) { return '<option value="' + k + '"' + (S.cat === k ? ' selected' : '') + '>' + C.CATEGORIES[k] + '</option>'; }).join('') +
-      '</select><select id="sort" aria-label="Order"><option value="rel">Most relevant</option><option value="new"' + (S.sort === 'new' ? ' selected' : '') + '>Newest</option></select></div><ul class="list" id="list"></ul></section><section class="stage" aria-label="Map"><div id="map"></div><div class="key">' +
+      '</select><select id="sort" aria-label="Order"><option value="rel">Most relevant</option><option value="new"' + (S.sort === 'new' ? ' selected' : '') + '>Newest</option></select><select id="hday" aria-label="Day"><option value="">Latest 48 hours</option></select></div><ul class="list" id="list"></ul></section><section class="stage" aria-label="Map"><div id="map"></div><div class="key">' +
       [5, 4, 3, 2].map(function (s) { return '<span class="sev' + s + '"><i class="dot"></i>' + SEV[s] + '</span>'; }).join('') + '<span><i class="sq"></i>Dell site</span></div><div id="detail"></div></section></div>';
-    mapInit(); list(); pins(); detail();
+    mapInit(); list(); pins(); detail(); days('#hday', S.day);
   }
   function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
   function mapInit() {
@@ -135,29 +141,13 @@
       draw(''); var t = $('#tq'); if (t) t.oninput = function () { draw(t.value.trim().toLowerCase()); };
     }).catch(fail('travel', 'Travel advisories'));
   }
-  function transport() {
-    page('Airports and ports', 'Known airport closures and security restrictions, plus shipping and freight disruption from the incident feed.');
-    cached('/aviation/disruptions').then(function (d) {
-      var air = (d.disruptions || []).map(function (x) { var standing = /ONGOING/.test(x.source_type || ''); return '<tr><td class="n"><b>' + h(x.iata) + '</b></td><td>' + h(x.airport_name) + '<div class="meta">' + h([x.city, x.country].filter(Boolean).join(', ')) + '</div></td><td>' + h(x.ai_summary) + '</td><td>' + (standing ? 'Standing entry. Confirm before relying on it' : link(x.link, 'Live report')) + '</td></tr>'; });
-      var sup = S.data.shown.filter(function (i) { return (i.cat === 'supply' || i.cat === 'transport') && inRegion(i); }).map(function (i) { return '<tr><td class="n"><span class="chip sev' + i.sev + '"><i class="dot"></i>' + SEV[i.sev] + '</span></td><td>' + link(i.link, i.title) + '<div class="meta">' + h(i.source) + ', ' + ago(i.ts) + '</div></td><td>' + h(where(i)) + '</td></tr>'; });
-      fill('transport', '<div style="display:grid;gap:24px"><div class="note"><b>Vessel tracking is switched off here.</b> The current service returns sample ships, not live positions, so they are not shown.</div><section><h2 style="margin-bottom:10px">Shipping, freight and travel disruption</h2>' + table(['Severity', 'Report', 'Place'], sup, 'No disruption reported for this region.') + '</section><section><h2 style="margin-bottom:10px">Airports</h2>' + table(['Code', 'Airport', 'Situation', 'Evidence'], air, 'No airport restrictions listed.') + '</section></div>');
-    }).catch(fail('transport', 'Airport information'));
-  }
-  function cyber() {
-    page('Cyber', 'Vulnerabilities confirmed as exploited by CISA, and cyber news kept apart from physical security.');
-    cached('/threat-intel').catch(function () { return null; }).then(function (d) {
-      var kev = ((d && d.kev) || []).map(function (k) { return '<tr><td class="n">' + link('https://nvd.nist.gov/vuln/detail/' + encodeURIComponent(k.cveID), k.cveID) + '</td><td><b>' + h(k.vendorProject + ' ' + k.product) + '</b><div class="meta">' + h(cut(k.shortDescription, 190)) + '</div></td><td class="n">' + h(k.dateAdded) + '</td></tr>'; });
-      var news = S.data.shown.filter(function (i) { return i.cat === 'cyber'; }).map(function (i) { return '<tr><td>' + link(i.link, i.title) + '</td><td>' + h(i.source) + '</td><td class="n">' + ago(i.ts) + '</td></tr>'; });
-      fill('cyber', '<div style="display:grid;gap:24px"><section><h2 style="margin-bottom:10px">Known exploited vulnerabilities</h2>' + (d ? table(['CVE', 'Product', 'Added'], kev, 'No recent additions.') : '<div class="note"><b>The CISA list did not load.</b> Select Refresh to try again.</div>') + '</section><section><h2 style="margin-bottom:10px">News</h2>' + table(['Headline', 'Source', 'Received'], news, 'No cyber news in the feed.') + '</section></div>');
-    });
-  }
   function mentions() {
     page('Dell mentions', 'Public web reports that name Dell: layoffs, leaks and breaches. These are unverified and need checking at the source.');
     cached('/threats-leaks').then(function (d) { fill('mentions', table(['Report', 'Type', 'First seen'], (d.cases || []).map(function (c) { return '<tr><td>' + link((c.source_links || [])[0], c.title) + '</td><td>' + h(c.category) + '</td><td class="n">' + h(String(c.first_seen || '').slice(0, 10)) + '</td></tr>'; }), 'No reports naming Dell at the moment.')); }).catch(fail('mentions', 'Dell mentions'));
   }
   function briefing() {
-    page('Briefing', 'A one-page summary built from the filtered incidents. Print it, or save it as a PDF from the print window.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="ctl" id="day" aria-label="Day"><option value="">Latest 48 hours</option></select><button class="btn" id="copy" type="button">Copy text</button><button class="btn main" id="print" type="button">Print</button></div>');
-    cached('/archive').then(function (a) { var s = $('#day'); if (!s || !Array.isArray(a)) return; a.slice().sort().reverse().forEach(function (d) { if (/^\d{4}-\d\d-\d\d$/.test(d)) { var o = document.createElement('option'); o.value = d; o.textContent = d; s.appendChild(o); } }); s.value = S.brief; }).catch(function () { toast('Past days could not be listed'); });
+    page('Briefing', 'A one-page summary built from the filtered incidents. Print it, or save it as a PDF from the print window.', '<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="ctl" id="day" aria-label="Day"><option value="">Latest 48 hours</option></select><button class="btn" id="aibrief" type="button">Write with AI</button><button class="btn" id="copy" type="button">Copy text</button><button class="btn main" id="print" type="button">Print</button></div>');
+    days('#day', S.brief);
     var draw = function (items, label) {
       var a = items.filter(function (i) { return i.cat !== 'cyber' && inRegion(i); }), near = a.filter(function (i) { return i.loc.sites.length; }).slice(0, 10), rest = a.filter(function (i) { return !i.loc.sites.length && i.sev >= 4; }).slice(0, 12);
       var li = function (i) { return '<li>' + link(i.link, i.title) + '<div class="meta">' + SEV[i.sev] + '. ' + h(where(i)) + '. ' + h(i.source) + '</div></li>'; };
@@ -167,12 +157,12 @@
     var day = S.brief; cached('/dailybrief?date=' + day).then(function (d) { if (S.brief !== day) return; draw(C.process(d.incidents || [], SITES, { disliked: dislikes(), now: Date.parse(day + 'T23:59:59Z') }).shown, day); }).catch(fail('briefing', 'That day'));
   }
   function health() {
-    var c = S.data, names = { '/incidents': 'Incident feed', '/traveladvisories': 'Travel advisories', '/aviation/disruptions': 'Airports', '/threat-intel': 'Exploited vulnerabilities', '/threats-leaks': 'Dell mentions', '/archive': 'Archive', '/dailybrief': 'Past briefings' }, unk = rawFeed.filter(function (i) { return i.category === 'UNKNOWN'; }).length;
+    var c = S.data, names = { '/incidents': 'Incident feed', '/traveladvisories': 'Travel advisories', '/aviation/disruptions': 'Airports', '/threat-intel': 'Exploited vulnerabilities', '/threats-leaks': 'Dell mentions', '/archive': 'Archive', '/dailybrief': 'Past days', '/markets': 'Markets', '/vessel/monitored': 'Ships', '/port-disruptions': 'Shipping lanes', '/webcams/list': 'Webcams', '/oref/alerts': 'Israel alerts', '/gdacs/rss': 'Disaster alerts', '/radiation/sensors': 'Radiation', '/debt/countries': 'Public debt', '/aviation/news': 'Aviation news', '/convergence': 'Country signals' }, unk = rawFeed.filter(function (i) { return i.category === 'UNKNOWN'; }).length;
     $('#health').innerHTML = '<h2 id="health-h">Data status</h2><table><tbody>' + Object.keys(S.src).map(function (k) { var s = S.src[k]; return '<tr><td>' + h(names[k] || k) + '</td><td>' + (s.ok ? 'Working' : h(s.msg)) + '</td><td>' + ago(s.at) + '</td></tr>'; }).join('') + '</tbody></table><p>' + c.raw + ' items received, ' + c.hidden.length + ' filtered out, ' + c.shown.length + ' shown after merging duplicates.</p>' + (rawFeed.length && unk / rawFeed.length > .3 ? '<p class="note" style="margin-top:14px"><b>AI sorting is not keeping up.</b> The service left ' + Math.round(unk / rawFeed.length * 100) + '% of items uncategorised. This page sorts them with keyword rules instead.</p>' : '') + '<p style="margin-top:16px"><button class="btn main" type="button" id="hclose">Close</button></p>';
     $('#health').showModal();
   }
 
-  var VIEWS = { overview: overview, travel: travel, transport: transport, cyber: cyber, mentions: mentions, briefing: briefing };
+  var VIEWS = { overview: overview, travel: travel, mentions: mentions, briefing: briefing };
   function render() { if (map) { map.remove(); map = null; } document.querySelectorAll('#nav a').forEach(function (a) { if (a.hash === '#' + S.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); VIEWS[S.view](); }
   function route() { var v = location.hash.slice(1); if (v === 'main') return; S.view = VIEWS[v] ? v : 'overview'; render(); $('#main').scrollTop = 0; }
   function theme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'light' ? 'Dark' : 'Light'; store.set('ih2_theme', t); }
@@ -191,10 +181,13 @@
     else if (t.id === 'copy') { var p = $('#paper'); if (p) navigator.clipboard.writeText(p.innerText).then(function () { toast('Briefing copied'); }, function () { toast('Copying is blocked in this browser'); }); }
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value.trim(); list(); pins(); } });
-  document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'cat') { S.cat = t.value; list(); pins(); } else if (t.id === 'sort') { S.sort = t.value; list(); } else if (t.id === 'day') { S.brief = t.value; render(); } });
+  document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'cat') { S.cat = t.value; list(); pins(); } else if (t.id === 'sort') { S.sort = t.value; list(); } else if (t.id === 'hday') pickDay(t.value); else if (t.id === 'day') { S.brief = t.value; render(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel && $('#close')) $('#close').click(); });
   window.addEventListener('hashchange', route);
-  theme(store.get('ih2_theme', 'dark')); regions(); route();
-  load().then(function () { if (S.view === 'briefing' || S.view === 'transport') render(); });
+  window.IH2 = { API: API, S: S, C: C, $: $, h: h, cut: cut, link: link, safe: safe, ago: ago, get: get, cached: cached, page: page, fill: fill, fail: fail, table: table, toast: toast, where: where, inRegion: inRegion, css: css, SEV: SEV, views: VIEWS, render: render,
+    start: function () {
+      theme(store.get('ih2_theme', 'dark')); regions(); route();
+      load().then(function () { if (S.view !== 'overview') render(); });
+    } };
   setInterval(function () { clocks(); status(); }, 15000); setInterval(function () { if (!document.hidden) load(); }, 10 * 6e4);
 })();

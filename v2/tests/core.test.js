@@ -18,6 +18,8 @@ t('Nigeria is not Niger', loc('Nigerian troops repel militants').country, 'Niger
 t('Muscat is Oman', loc('Explosion reported in Muscat').country, 'Oman');
 t('city match', loc('Two men arrested over deadly Sydney pub shooting').sites[0].name, 'Sydney');
 t('country centre gives no distance', loc('Australian bushfires spread', { lat: -25.27, lng: 133.77, source: 'https://www.theguardian.com/x' }).km, null);
+t('AI category used', C.process([{ id: 1, title: 'Strange headline', ai: 1, category: 'CIVIL_UNREST', severity: 4 }], SITES).shown[0].cat, 'unrest');
+t('AI rejection used', C.process([{ id: 1, title: 'Bomb scene in new film', ai: 1, category: 'NOT_RELEVANT' }], SITES).shown.length, 0);
 t('victim not attacker', loc('Russian missile attacks on Ukraine kill at least 19 people').country, 'Ukraine');
 t('demonym after in', loc('Afghanistan says 12 killed in Pakistani airstrikes').country, 'Afghanistan');
 t('USGS gives distance', loc('M 6.1 earthquake near Tokyo, Japan', { lat: 35.7, lng: 139.8, source: 'https://earthquake.usgs.gov/x' }).km < 20, true);
