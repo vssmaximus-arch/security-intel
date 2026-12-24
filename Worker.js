@@ -3521,10 +3521,14 @@ function _parseOfficialTravel(rows) {
   if (out.length < 150) throw new Error('official_feed_too_short_' + out.length);
   return out;
 }
+// The government site does not answer Cloudflare's servers, so a GitHub job reads it once a day (.github/workflows/update_travel.yml) and the Worker reads that copy.
+const TRAVEL_COPY = 'https://raw.githubusercontent.com/vssmaximus-arch/security-intel/main/data/travel_official.json';
 async function _fetchOfficialTravel() {
-  const res = await fetchWithTimeout(SMARTRAVELLER_OFFICIAL, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; InfoHub)', Accept: 'application/json' } }, 20000);
-  if (!res.ok) throw new Error('http_' + res.status);
-  return _parseOfficialTravel(await res.json());
+  const res = await fetchWithTimeout(TRAVEL_COPY, {}, 20000);
+  if (!res.ok) throw new Error('daily_copy_http_' + res.status);
+  const d = await res.json(), age = Date.now() - Date.parse(d.fetched_at);
+  if (!(age < 48 * 3600000)) throw new Error('daily_copy_too_old');
+  return { advisories: _parseOfficialTravel(d.rows), updated_at: d.fetched_at };
 }
 
 /* Ships a day through the main straits and canals: IMF PortWatch, free with attribution. The IMF publishes weekly, so one small read a day is enough. */
@@ -3639,8 +3643,8 @@ async function _addUsAdvisories(list, prev) {
 // Travel advice is read once a day. If a day's read fails, the saved time stays old, so the next hourly turn tries again.
 async function _travelDue(env, now = Date.now()) {
   const saved = await kvGetJson(env, TRAVEL_CACHE_KEY, null);
-  // Saved before the official feed was used: read that feed now, once. A failed try leaves last_error, so it is not repeated until the next day.
-  if (saved && saved.source === TRAVEL_DEFAULT_URL && !saved.last_error) return true;
+  // Saved from the backup before the daily copy existed: read the copy now, once.
+  if (saved && saved.source === TRAVEL_DEFAULT_URL && !/daily_copy/.test(JSON.stringify(saved.last_error || ''))) return true;
   const at = Date.parse((saved && saved.updated_at) || '');
   return !(saved && saved.source !== 'fallback_static' && now - at < 23.5 * 3600000);
 }
@@ -3660,7 +3664,7 @@ async function refreshTravelData(env, opts = {}) {
     } else primaryUrl = TRAVEL_DEFAULT_URL;
     info("refreshTravelData: primaryUrl =", primaryUrl);
     // First choice is the official feed. The older sources below only run if it does not answer.
-    try { finalResult = { advisories: await _fetchOfficialTravel(), updated_at: new Date().toISOString(), source: SMARTRAVELLER_OFFICIAL }; }
+    try { finalResult = { ...(await _fetchOfficialTravel()), source: SMARTRAVELLER_OFFICIAL }; }
     catch (e0) { errors.push(`official_failed: ${e0?.message || e0}`); warn('Official Smartraveller feed failed, using the backup', e0?.message || e0); }
     if (!finalResult) try {
       const r = await _tryFetchTravelAdvisoryInfo(primaryUrl);
