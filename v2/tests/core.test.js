@@ -2,6 +2,14 @@
 const C = require('../core.js'), SITES = require('../sites.js'); let ok = 0, bad = 0;
 const t = (n, got, want) => { if (got === want) ok++; else { bad++; console.error('FAIL', n, 'got', got, 'expected', want); } };
 const M = C.siteMatchers(SITES), cat = x => C.classify(x).cat, loc = (title, o) => C.locate({ title, ...o }, SITES, M);
+{ const now = Date.parse('2026-12-24T12:00:00Z'), mk = (id, title, h, src, o) => ({ id, title, ai: 3, dated: true, severity: 4, category: 'TERRORISM_CRIME', time: new Date(now - h * 36e5).toISOString(), link: 'https://' + src + '/x', source: 'https://' + src, geo: 'city', ...o });
+  const bondi = C.process([mk('b', 'Mass shooting at Bondi Beach leaves many dead', 1, 'abc.net.au', { place: 'Bondi Beach', country: 'Australia', region: 'APJC', lat: -33.891, lng: 151.277, severity: 5 })], SITES, { now }).shown[0];
+  t('Bondi distance', bondi.loc.near.name === 'Sydney' && bondi.loc.km > 10 && bondi.loc.km < 17, true); t('Bondi severity', bondi.sev, 5);
+  t('Japanese waits', C.process([{ id: 'j', title: '顧客727万人の情報流出か', ai: 3, category: 'CYBER_SECURITY', severity: 3, source: 'https://www.asahi.com/x' }], SITES).shown.length, 0);
+  t('translated shows', C.process([{ id: 'j', title: 'PC retailer Dospara may have leaked data', title_orig: '顧客', ai: 3, category: 'CYBER_SECURITY', severity: 3, source: 'https://www.asahi.com/x' }], SITES).shown.length, 1);
+  t('Facebook repost', C.process([{ id: 'f', title: 'Flight from Manila cancelled after airport strike - Facebook' }], SITES).shown.length, 0);
+  const at = (la, lo) => ({ place: 'X', country: 'Iraq', region: 'EMEA', lat: la, lng: lo }), P = C.patterns(C.process([mk('1', 'Tanker struck by drone off Basra', 2, 'a.com', at(29.9, 48.6)), mk('2', 'Second vessel ablaze near Umm Qasr terminal', 5, 'b.com', at(30.0, 48.0)), mk('3', 'Crew evacuated following explosion in northern Gulf', 9, 'c.com', at(29.5, 48.9)), mk('4', 'Mine damages pipeline ship outside harbour', 40, 'a.com', at(29.7, 48.5)), mk('5', 'Gunmen storm hotel in Quito', 3, 'd.com', { place: 'Quito', country: 'Ecuador', region: 'LATAM', lat: -.2, lng: -78.5 })], SITES, { now }).shown, SITES, now);
+  t('one pattern found', P.length, 1); t('pattern size', P[0].reports, 4); t('pattern rising', P[0].trend, 'rising'); }
 t('US headline', loc('Bad weather threatens havoc on US holiday travel').country, 'United States');
 t('us the pronoun', loc('Tell us about severe weather near you').country, null);
 t('service country used', loc('At least 50 Qantas domestic flights cancelled', { country: 'Australia' }).region, 'APJC');

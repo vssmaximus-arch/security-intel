@@ -72,6 +72,8 @@
     ['political', /\b(sanctions?|embargo\w*|export controls?|(?:summons?|summoned|expels?|expelled|recalls?) .{0,30}(?:ambassadors?|diplomats?|envoys?)|travel ban|snap elections?|impeach\w*|no[- ]confidence|dissolves? parliament)\b/i]
   ];
 
+  // The dashboard is in English. Stories in other languages wait until the service has translated them.
+  function foreign(t, r) { return /[\u0370-\u1fff\u2e80-\uffef]{2,}/.test(t) || /(^|\.)(asahi\.com|spiegel\.de|lemonde\.fr|elpais\.com|globo\.com|repubblica\.it)$/.test(host(r.source || r.link)) && !/\b(?:the|to|of|in|on|for|and|with|as|at|from|after)\b/i.test(t); }
   var PETTY = /\b(murder\w*|homicide|manslaughter|human remains|body (?:was )?found|found dead|missing (?:man|woman|person|girl|boy|teen\w*|child)|domestic violence|stabb(?:ing|ed|ings)|shot dead|shootings?|robber\w*|kidnap\w*|abduct\w*|police (?:confirm|appeal|charge)\w*)\b/i;
   var PUBLIC = /\b(terror\w*|active shooter|mass (?:shooting|stabbing|casualt\w*)|massacre|gunmen|militants?|bomb\w*|hostages?|airport|station|mall|shopping cent\w*|hotel|office|embassy|consulate|school|university|church|mosque|synagogue|(?:[3-9]|\d{2,}|dozens|several) (?:people )?(?:killed|dead|shot|stabbed|injured|wounded|kidnapped|abducted))\b/i;
   var TALK = /(?:\u2014|\u2013| - |,) ?(?:says? )?(?:\w+ ){0,3}(?:expert|lawmaker|diplomat|envoy|analyst|mp|senator|official|spokes\w+|chief|ambassador)$|^(?:opinion|analysis|explainer|why |how |what we know)/i;
@@ -93,8 +95,10 @@
   // Categories set by the service's AI. 'null' means it judged the story not relevant.
   var AI_CAT = { ARMED_CONFLICT: 'conflict', TERRORISM_CRIME: 'violence', CIVIL_UNREST: 'unrest', NATURAL_HAZARD: 'hazard', SUPPLY_CHAIN: 'supply', TRANSPORT: 'transport', LABOUR: 'labour', INFRASTRUCTURE: 'infra', HEALTH: 'health', CYBER_SECURITY: 'cyber', WORKFORCE: null, GEOPOLITICAL: 'political', NOT_RELEVANT: null };
   function sort(r, title) {
+    if (/ [-|\u2013] (?:Facebook|Instagram|YouTube|TikTok|Reddit|LinkedIn)$/i.test(title)) return { cat: null, why: 'Social media repost' };
+    if (!r.title_orig && foreign(title, r)) return { cat: null, why: 'Waiting for an English translation' };
     if (COURT.test(title)) return { cat: null, why: 'Court reporting on a past event' };
-    if (r.ai === 2 && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(r.category === 'GEOPOLITICAL' ? 3 : 5, Math.max(2, +r.severity || 3)) };
+    if (r.ai >= 2 && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(r.category === 'GEOPOLITICAL' ? 3 : 5, Math.max(2, +r.severity || 3)) };
     return classify(title, r.summary);
   }
 
@@ -177,7 +181,7 @@
       if (!r || !r.title || seen.has(String(r.id))) return; seen.add(String(r.id));
       var title = String(r.title).replace(/\s+/g, ' ').trim(), c = sort(r, title), loc = locate(r, sites, matchers), ts = Date.parse(r.time);
       var it = { id: String(r.id), title: title, summary: String(r.summary || '').trim(), link: /^https?:\/\//i.test(r.link) ? r.link : '', source: host(r.link) || host(r.source),
-        ts: isNaN(ts) ? 0 : ts, dated: r.dated === true, impact: String(r.impact || '').slice(0, 160), cat: c.cat, why: c.why, loc: loc, sev: c.cat ? (c.sev || severity(c.cat, title)) : 0, also: [] };
+        ts: isNaN(ts) ? 0 : ts, dated: r.dated === true, impact: String(r.impact || '').slice(0, 160), orig: String(r.title_orig || ''), cat: c.cat, why: c.why, loc: loc, sev: c.cat ? (c.sev || severity(c.cat, title)) : 0, also: [] };
       if (disliked.has(it.id)) { it.cat = null; it.why = 'You marked this not useful'; }
       if (!it.cat) { hidden.push(it); return; }
       var age = Math.max(0, (now - it.ts) / 36e5);
@@ -194,7 +198,37 @@
     return { shown: kept, hidden: hidden, raw: seen.size };
   }
 
+  /* Patterns: reports of the same kind, close together in place and time.
+     A pattern needs 3 reports from 2 sources within 7 days. "Rising" compares the last 24 hours with the 24 before. */
+  var KIND = { conflict: 'Attacks', violence: 'Attacks', unrest: 'Unrest', labour: 'Unrest', hazard: 'Disasters', health: 'Health', infra: 'Disruption', transport: 'Disruption', supply: 'Disruption' };
+  function patterns(items, sites, now) {
+    now = now || Date.now(); var out = [], H = 36e5;
+    items.filter(function (i) { return KIND[i.cat] && i.sev >= 2 && i.loc.lat !== null && i.ts && i.ts <= now && now - i.ts < 168 * H; }).sort(function (a, b) { return b.sev - a.sev || b.ts - a.ts; }).forEach(function (i) {
+      var kind = KIND[i.cat], best = null;
+      out.forEach(function (p) {
+        if (p.kind !== kind) return; var d = Math.min.apply(null, p.items.map(function (x) { return km(x.loc.lat, x.loc.lon, i.loc.lat, i.loc.lon); }));
+        var same = i.loc.country && p.items[0].loc.country === i.loc.country; if (d <= 450 || same && d <= 1500) if (!best || d < best.d) best = { d: d, p: p };
+      });
+      if (best) best.p.items.push(i); else out.push({ kind: kind, items: [i] });
+    });
+    return out.map(function (p) {
+      var hosts = {}, places = {}, n = 0, a = 0, b = 0, first = now, last = 0, lat = 0, lon = 0, w = 0;
+      p.items.forEach(function (i) {
+        var c = 1 + i.also.length, age = (now - i.ts) / H; n += c; hosts[i.source] = 1; i.also.forEach(function (x) { hosts[x.source] = 1; });
+        if (age < 24) a += c; else if (age < 48) b += c; first = Math.min(first, i.ts); last = Math.max(last, i.ts);
+        var pl = i.loc.country || i.loc.place; if (pl) places[pl] = (places[pl] || 0) + c; lat += i.loc.lat * i.sev; lon += i.loc.lon * i.sev; w += i.sev;
+      });
+      p.reports = n; p.sources = Object.keys(hosts).length; p.day = a; p.before = b; p.first = first; p.last = last; p.lat = lat / w; p.lon = lon / w;
+      p.sev = Math.max.apply(null, p.items.map(function (i) { return i.sev; }));
+      p.places = Object.keys(places).sort(function (x, y) { return places[y] - places[x]; }); p.trend = now - first < 24 * H ? 'new' : a >= 2 && a > b * 1.25 ? 'rising' : a < b * .75 ? 'easing' : 'steady';
+      p.radius = Math.max(120, Math.min(900, Math.max.apply(null, p.items.map(function (i) { return km(p.lat, p.lon, i.loc.lat, i.loc.lon); })) + 60));
+      var near = null; sites.forEach(function (s) { p.items.forEach(function (i) { var country = i.loc.basis === 'country', d = km(i.loc.lat, i.loc.lon, s.lat, s.lon); if (country) { if (s.country !== i.loc.iso) return; d = 0; } if (!near || d < near.km && !near.wide || near.wide && !country && d < 300) near = { km: Math.round(d), site: s, wide: country }; }); });
+      p.near = near; p.score = p.items.reduce(function (s, i) { return s + i.sev * (1 + i.also.length * .3) * Math.pow(.5, (now - i.ts) / H / 36); }, 0) * (p.trend === 'rising' || p.trend === 'new' ? 1.4 : 1) * (near && near.km < 500 ? 1.3 : 1);
+      return p;
+    }).filter(function (p) { return p.reports >= 3 && p.sources >= 2; }).sort(function (x, y) { return y.score - x.score; });
+  }
+
   function nearSites(items) { return items.filter(function (i) { return i.cat !== 'cyber' && i.loc.sites.length; }); }
 
-  return { process: process, classify: classify, locate: locate, severity: severity, siteMatchers: siteMatchers, nearSites: nearSites, km: km, host: host, CATEGORIES: CATEGORIES, COUNTRIES: COUNTRIES };
+  return { process: process, classify: classify, locate: locate, severity: severity, siteMatchers: siteMatchers, nearSites: nearSites, patterns: patterns, km: km, host: host, CATEGORIES: CATEGORIES, COUNTRIES: COUNTRIES };
 });
