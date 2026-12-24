@@ -73,7 +73,7 @@
   ];
 
   // The dashboard is in English. Stories in other languages wait until the service has translated them.
-  function foreign(t, r) { return /[\u0370-\u1fff\u2e80-\uffef]{2,}/.test(t) || /(^|\.)(asahi\.com|spiegel\.de|lemonde\.fr|elpais\.com|globo\.com|repubblica\.it)$/.test(host(r.source || r.link)) && !/\b(?:the|to|of|in|on|for|and|with|as|at|from|after)\b/i.test(t); }
+  function foreign(t, r) { return /[\u0370-\u1fff\u2e80-\ud7ff\uf900-\ufdff\uff00-\uffef]{2,}/.test(t) || /(^|\.)(asahi\.com|spiegel\.de|lemonde\.fr|elpais\.com|globo\.com|repubblica\.it)$/.test(host(r.source || r.link)) && !/\b(?:the|to|of|in|on|for|and|with|as|at|from|after)\b/i.test(t); }
   var PETTY = /\b(murder\w*|homicide|manslaughter|human remains|body (?:was )?found|found dead|missing (?:man|woman|person|girl|boy|teen\w*|child)|domestic violence|stabb(?:ing|ed|ings)|shot dead|shootings?|robber\w*|kidnap\w*|abduct\w*|police (?:confirm|appeal|charge)\w*)\b/i;
   var PUBLIC = /\b(terror\w*|active shooter|mass (?:shooting|stabbing|casualt\w*)|massacre|gunmen|militants?|bomb\w*|hostages?|airport|station|mall|shopping cent\w*|hotel|office|embassy|consulate|school|university|church|mosque|synagogue|(?:[3-9]|\d{2,}|dozens|several) (?:people )?(?:killed|dead|shot|stabbed|injured|wounded|kidnapped|abducted))\b/i;
   var TALK = /(?:\u2014|\u2013| - |,) ?(?:says? )?(?:\w+ ){0,3}(?:expert|lawmaker|diplomat|envoy|analyst|mp|senator|official|spokes\w+|chief|ambassador)$|^(?:opinion|analysis|explainer|why |how |what we know)/i;

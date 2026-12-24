@@ -3887,7 +3887,7 @@ const AI_REGIONS = ['AMER', 'EMEA', 'APJC', 'LATAM', 'Global'];
 // Every story is judged, not only those the keyword rules could not label. AI_RULES marks which version of these rules judged a story; raise it to have every story judged again.
 // Same rule as massAttack in v2/core.js: an attack that hurts several people is always at least severity 4.
 const _massAttack = t => /\b(?:terror(?:ist)? attack|mass (?:shooting|stabbing|casualty)|active shooter|suicide bomb\w*)\b/i.test(t) || /\b(?:attack\w*|rampage\w*|shoot\w*|shot|gunm[ae]n|gunfire|stabb\w*|knife\w*|bomb\w*|blast\w*|explosion\w*|grenade\w*|ramm(?:ed|ing)|hostages?|terror\w*)\b/i.test(t) && /(?:\b(?:kill(?:s|ed|ing)?|dead|deaths?|injur(?:es?|ed|ing)|wound(?:s|ed|ing)?|hurts?|casualties|hospitali[sz]ed)(?: at least| more than| over| up to| nearly| about)? (?:[3-9]|[1-9]\d{1,3}|three|four|five|six|seven|eight|nine|ten|several|dozens|scores|many|multiple|hundreds)\b(?! (?:years?|months?|weeks?|days?|hours?|cents?|percent)\b)|\b(?:[3-9]|[1-9]\d{1,3}|three|four|five|six|seven|eight|nine|ten|several|dozens|scores|many|multiple|hundreds) (?:\w+ ){0,2}(?:kill(?:s|ed|ing)?|dead|deaths?|injur(?:es?|ed|ing)|wound(?:s|ed|ing)?|hurts?|casualties|hospitali[sz]ed)\b)/i.test(t);
-const _notLatin = t => /[\u0370-\u1fff\u2e80-\ufdff\uff00-\uffef]{2,}/.test(String(t || ''));
+const _notLatin = t => /[\u0370-\u1fff\u2e80-\ud7ff\uf900-\ufdff\uff00-\uffef]{2,}/.test(String(t || ''));
 async function _aiClassifyBatch(env, list) {
   if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY) return 0;
   const todo = list.filter(m => m.ai !== AI_RULES).slice(0, 20);
