@@ -48,14 +48,14 @@ LOCATIONS_PATH = os.path.join(CONFIG_DIR, "locations.json")
 
 # ── Groq config (PRIMARY AI) ───────────────────────────────────────────────────
 GROQ_API_URL       = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL         = "llama-3.1-8b-instant"  # confirmed free tier, fast, reliable
+GROQ_MODEL         = os.environ.get("GROQ_MODEL") or "openai/gpt-oss-20b"
 GROQ_BATCH_SIZE    = 8    # articles per call
 GROQ_MAX_CALLS     = 100  # 48 runs/day × 100 = 4800 (well within 14,400/day free)
 GROQ_DELAY_S       = 2.5  # 30 RPM limit → 1 call per 2s minimum; 2.5s is safe
 MIN_RELEVANCE_SCORE = 4   # 1-10 scale — below this is discarded
 
 # ── Gemini config (OPTIONAL UPGRADE) ──────────────────────────────────────────
-GEMINI_MODEL       = "gemini-2.0-flash"
+GEMINI_MODEL       = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 GEMINI_API_BASE    = "https://generativelanguage.googleapis.com/v1beta/models"
 GEMINI_BATCH_SIZE  = 6    # articles per call — keep prompt compact
 GEMINI_MAX_CALLS   = 12   # 12 × 48 runs/day = 576 calls/day (well under 1500 RPD limit)
@@ -340,7 +340,7 @@ Return a JSON array, one object per article:
         ],
         "generationConfig": {
             "temperature":      0,
-            "maxOutputTokens":  2048,
+            "maxOutputTokens":  8192,
             "responseMimeType": "application/json",
         },
     }).encode("utf-8")
@@ -416,7 +416,8 @@ Return a JSON array with one object per article:
     payload = json.dumps({
         "model":       GROQ_MODEL,
         "temperature": 0,
-        "max_tokens":  2048,
+        "max_tokens":  8192,
+        "reasoning_effort": "low",
         "messages": [
             {"role": "system", "content": _GROQ_SYSTEM},
             {"role": "user",   "content": user_msg},

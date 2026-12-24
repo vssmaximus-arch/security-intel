@@ -13,11 +13,11 @@ from json import JSONDecodeError
 
 # ── AI config — Gemini primary, Groq fallback ────────────────────────────────
 GEMINI_API_KEY    = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL      = "gemini-2.0-flash"
+GEMINI_MODEL      = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
 GEMINI_API_BASE   = "https://generativelanguage.googleapis.com/v1beta/models"
 
 GROQ_API_KEY      = os.getenv("GROQ_API_KEY", "")
-GROQ_MODEL        = "llama-3.1-8b-instant"
+GROQ_MODEL        = os.environ.get("GROQ_MODEL") or "openai/gpt-oss-20b"
 GROQ_ENDPOINT     = "https://api.groq.com/openai/v1/chat/completions"
 
 MAX_AI_BRIEFS     = 25    # cap AI calls per run
@@ -177,7 +177,7 @@ HARD RULES:
 
 
 def _call_gemini_brief(prompt: str) -> Optional[Dict[str, str]]:
-    """Call Gemini 2.0 Flash for brief generation (primary — better reasoning)."""
+    """Call Gemini for brief generation (primary — better reasoning)."""
     if not GEMINI_API_KEY:
         return None
     url = f"{GEMINI_API_BASE}/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
@@ -185,7 +185,7 @@ def _call_gemini_brief(prompt: str) -> Optional[Dict[str, str]]:
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
             "temperature": 0.2,
-            "maxOutputTokens": 450,
+            "maxOutputTokens": 2048,
             "responseMimeType": "application/json"
         }
     }).encode("utf-8")
@@ -205,14 +205,15 @@ def _call_gemini_brief(prompt: str) -> Optional[Dict[str, str]]:
 
 
 def _call_groq_brief(prompt: str) -> Optional[Dict[str, str]]:
-    """Call Groq llama as fallback for brief generation."""
+    """Call Groq as fallback for brief generation."""
     if not GROQ_API_KEY:
         return None
     payload = json.dumps({
         "model": GROQ_MODEL,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.2,
-        "max_tokens": 450,
+        "max_tokens": 2048,
+        "reasoning_effort": "low",
         "response_format": {"type": "json_object"}
     }).encode("utf-8")
     req = urllib.request.Request(
@@ -246,12 +247,12 @@ def generate_site_brief(article: Dict[str, Any], site_name: str,
     if GEMINI_API_KEY:
         result = _call_gemini_brief(prompt)
         if result:
-            result["ai_model"] = "gemini-2.0-flash"
+            result["ai_model"] = GEMINI_MODEL
             return result
     # Fall back to Groq
     result = _call_groq_brief(prompt)
     if result:
-        result["ai_model"] = "groq-llama-3.1"
+        result["ai_model"] = GROQ_MODEL
     return result
 
 
@@ -314,7 +315,7 @@ REPORT_PROFILES = {
     "latam": {"label": "LATAM", "regions": ["LATAM"]},
 }
 
-GEMINI_MODEL = "gemini-1.5-flash"
+# GEMINI_MODEL is set once at the top of this file.
 
 # Keyword buckets reuse... (kept same as your previous version for robust matching)
 SECURITY_KEYWORDS = {
@@ -923,7 +924,7 @@ def summarise_with_gemini(profile_label, articles):
     url = f"{GEMINI_API_BASE}/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 400}
+        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 2048}
     }).encode("utf-8")
     req = urllib.request.Request(url, data=payload,
                                   headers={"Content-Type": "application/json"},
