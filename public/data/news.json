@@ -1,1 +1,254 @@
-[]
+[
+  {
+    "title": "China Eyes Rare Earth Export Ban as U.S. Chip War Escalates",
+    "url": "https://oilprice.com/Energy/Energy-General/China-Eyes-Rare-Earth-Export-Ban-as-US-Chip-War-Escalates.html",
+    "snippet": "Potential Chinese rare earth export restrictions directly threaten critical raw material inputs for Western technology manufacturing and hardware component supply chains. | Restrictions on rare earth exports from China will bottleneck semiconductor and component manufacturing tiers, leading to potential hardware procurement delays and cost increases for Dell production lines globally.",
+    "body": "Washington’s latest attempt to curb China’s semiconductor ambitions could backfire spectacularly, with Beijing considering sweeping new rare earth export restrictions that threaten to disrupt Western technology supply chains. Chinese officials are weighing several retaliatory measures, including a potential outright ban on rare earth exports and restrictions on foreign-made semiconductor manufacturing equipment containing Chinese rare earth materials, Reuters reported on Wednesday, citing people",
+    "source": "oilprice.com",
+    "time": "2026-12-23T20:00:00+00:00",
+    "region": "Global",
+    "severity": 3,
+    "type": "SUPPLY CHAIN",
+    "locations": [
+      "Beijing, China",
+      "Washington, USA"
+    ],
+    "operational_impact": "Potential Chinese rare earth export restrictions directly threaten critical raw material inputs for Western technology manufacturing and hardware component supply chains.",
+    "second_order": "Restrictions on rare earth exports from China will bottleneck semiconductor and component manufacturing tiers, leading to potential hardware procurement delays and cost increases for Dell production lines globally.",
+    "ai_score": 8,
+    "gdelt": false
+  },
+  {
+    "title": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches",
+    "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
+    "snippet": "Russian military strikes have caused casualties and significant power outages in Kyiv and Zaporizhzhia, directly threatening regional facility infrastructure and personnel safety. | Power cuts in Kyiv and Zaporizhzhia directly impact local Dell personnel and contractors, potentially disrupting local office operations and requiring reliance on emergency power generators and business continuity protocols.",
+    "body": "Those killed include a mother and her two daughters in Zaporizhzhia, as a sustained attack on Kyiv cut power to thousands.",
+    "source": "bbc.co.uk",
+    "time": "2026-12-23T18:43:15+00:00",
+    "region": "EMEA",
+    "severity": 3,
+    "type": "INFRASTRUCTURE",
+    "locations": [
+      "Kyiv, Ukraine",
+      "Zaporizhzhia, Ukraine"
+    ],
+    "operational_impact": "Russian military strikes have caused casualties and significant power outages in Kyiv and Zaporizhzhia, directly threatening regional facility infrastructure and personnel safety.",
+    "second_order": "Power cuts in Kyiv and Zaporizhzhia directly impact local Dell personnel and contractors, potentially disrupting local office operations and requiring reliance on emergency power generators and business continuity protocols.",
+    "ai_score": 8,
+    "gdelt": false
+  },
+  {
+    "title": "US and China agree to extend trade truce by six months",
+    "url": "https://www.bbc.co.uk/news/articles/cwr55m6j35r9o?at_medium=RSS&at_campaign=rss",
+    "snippet": "The US and China have agreed to extend a trade truce by six months amidst potential upcoming chip restrictions. | Extension of the trade truce temporarily mitigates immediate supply chain escalation risks for Dell hardware manufacturing and component sourcing, though impending chip restrictions require continued monitoring for potential import/export bottlenecks.",
+    "body": "The move comes as Trump considers tighter US chip restrictions, a move criticised by Beijing.",
+    "source": "bbc.co.uk",
+    "time": "2026-12-24T04:50:47+00:00",
+    "region": "Global",
+    "severity": 2,
+    "type": "SUPPLY CHAIN",
+    "locations": [
+      "United States",
+      "China"
+    ],
+    "operational_impact": "The US and China have agreed to extend a trade truce by six months amidst potential upcoming chip restrictions.",
+    "second_order": "Extension of the trade truce temporarily mitigates immediate supply chain escalation risks for Dell hardware manufacturing and component sourcing, though impending chip restrictions require continued monitoring for potential import/export bottlenecks.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Seattle Fire responds to natural gas leak near Swedish First Hill construction site - CHS Capitol Hill Seattle",
+    "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQbkk5cGx3bTFCSy1SVGRja2RvLU5ZRjd6M0ZFejk4ZE9OZVkxWDg5N29CME1lYjVvRFJBa0VQMlRpWXRtUS1odld6eDN2N1F5d01QVG4yUTcyQ2gzTXRoYjBZMjZZeTFDbmowOUc4LXMyZVg3bW1vRVkwMHdtVVNQVG9WZUtIR0F5X1RhWTVNeEp6Ui1vS09zTmJQRjNiWFZQdk9XQl9aUHZrLXRCckxSaUlUX3kxV3ZvMWh0OVhPSUFFUkExTWdHaDMyVHI?oc=5",
+    "snippet": "Seattle Fire Department responding to a natural gas leak near a construction site in First Hill, causing localized emergency response activity and road closures. | Local traffic disruptions in the First Hill area could impact employee commutes or access to nearby facilities if applicable.",
+    "body": "Seattle Fire responds to natural gas leak near Swedish First Hill construction site CHS Capitol Hill Seattle",
+    "source": "news.google.com",
+    "time": "2026-12-23T23:50:07+00:00",
+    "region": "AMER",
+    "severity": 2,
+    "type": "INFRASTRUCTURE",
+    "locations": [
+      "Seattle, USA"
+    ],
+    "operational_impact": "Seattle Fire Department responding to a natural gas leak near a construction site in First Hill, causing localized emergency response activity and road closures.",
+    "second_order": "Local traffic disruptions in the First Hill area could impact employee commutes or access to nearby facilities if applicable.",
+    "ai_score": 5,
+    "gdelt": false
+  },
+  {
+    "title": "Major natural gas leak in the First Hill neighborhood - Seattle.gov",
+    "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNMGRJMFUtdFF5dkZNUFFPSVdYQURjcjV0RXFXZnFycXJ6Zktna1FBZENfeDF3OGh6TTFMMEtKcU9IWWJpbzFzLTRTMmdKdjdZWW9TbDhJeGJkdUp1N1ZZZEpQekc2TWNyT19UTWptdi0zbWRSd3ZRTEtnSmV4SXViOXpIUkhETlBmRko3SXFZTWN5ODZ6RksxQ1Z3?oc=5",
+    "snippet": "Major natural gas leak in the First Hill neighborhood of Seattle may cause local road closures and utility disruptions near corporate or employee residential areas. | If any Dell offices, remote spaces, or key personnel transit routes are located within the First Hill evacuation or cordoned zone, local site access could be temporarily restricted.",
+    "body": "Major natural gas leak in the First Hill neighborhood Seattle.gov",
+    "source": "news.google.com",
+    "time": "2026-12-23T22:03:40+00:00",
+    "region": "AMER",
+    "severity": 2,
+    "type": "INFRASTRUCTURE",
+    "locations": [
+      "Seattle, USA"
+    ],
+    "operational_impact": "Major natural gas leak in the First Hill neighborhood of Seattle may cause local road closures and utility disruptions near corporate or employee residential areas.",
+    "second_order": "If any Dell offices, remote spaces, or key personnel transit routes are located within the First Hill evacuation or cordoned zone, local site access could be temporarily restricted.",
+    "ai_score": 5,
+    "gdelt": false
+  },
+  {
+    "title": "LNG Glut Pushed Back as Qatar’s Export Disruptions Drag Into 2027",
+    "url": "https://oilprice.com/Energy/Natural-Gas/LNG-Glut-Pushed-Back-as-Qatars-Export-Disruptions-Drag-Into-2027.html",
+    "snippet": "Ongoing Middle East conflict constraining LNG and shipping via the Strait of Hormuz could induce broader regional logistics disruptions and fuel cost volatility affecting regional freight. | Increased shipping constraints in the Middle East may indirectly impact air and maritime cargo timelines connecting EMEA and APJC routes, requiring logistics monitoring for Dell hardware shipments.",
+    "body": "The Middle East conflict has shifted expectations of an imminent global LNG oversupply as exports via the Strait of Hormuz remain heavily constrained and threats to shipping intensify with attacks on LNG tankers. What analysts expected to be the beginning of the glut in 2026 suddenly turned into a year of a tight global LNG market, with European and Asian prices doubling from last year. While crude oil flows through the Strait of Hormuz have recovered since September to nearly pre-war levels, LN",
+    "source": "oilprice.com",
+    "time": "2026-12-23T21:00:00+00:00",
+    "region": "EMEA",
+    "severity": 2,
+    "type": "SUPPLY CHAIN",
+    "locations": [
+      "Strait of Hormuz",
+      "Middle East"
+    ],
+    "operational_impact": "Ongoing Middle East conflict constraining LNG and shipping via the Strait of Hormuz could induce broader regional logistics disruptions and fuel cost volatility affecting regional freight.",
+    "second_order": "Increased shipping constraints in the Middle East may indirectly impact air and maritime cargo timelines connecting EMEA and APJC routes, requiring logistics monitoring for Dell hardware shipments.",
+    "ai_score": 5,
+    "gdelt": false
+  },
+  {
+    "title": "Three oil tankers attacked off Iraq's Basra port - Reuters",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQb0x0bDNGN3hSY0Z4YlY4TmYxNUc5MUwxbXFDbTNscFF2RURyai1TQjg1WXhYdDdGQnJvenJZcmh6Z3hHUUViMG9Zdm9aTF9zQzNObWRRZjZTYjV2WWZlcllXbnFDX1BGc2ZoMVk3Qk1DLXZqLUVERG4wZGlvOVJHY2hGS0lSd1F0bzh4SHYxV3E3UWtPaE5UclJVdUVPQQ?oc=5",
+    "snippet": "Attacks on oil tankers near Basra port indicate regional maritime security instability in the Persian Gulf, potentially affecting regional shipping lanes and maritime logistics. | Escalation in the Persian Gulf could disrupt regional maritime freight and drive up fuel surcharges globally, indirectly impacting air and sea freight logistics costs and timelines for Dell shipments transiting the Middle East.",
+    "body": "Three oil tankers attacked off Iraq's Basra port Reuters",
+    "source": "news.google.com",
+    "time": "2026-12-23T18:49:10+00:00",
+    "region": "EMEA",
+    "severity": 2,
+    "type": "SUPPLY CHAIN",
+    "locations": [
+      "Basra, Iraq"
+    ],
+    "operational_impact": "Attacks on oil tankers near Basra port indicate regional maritime security instability in the Persian Gulf, potentially affecting regional shipping lanes and maritime logistics.",
+    "second_order": "Escalation in the Persian Gulf could disrupt regional maritime freight and drive up fuel surcharges globally, indirectly impacting air and sea freight logistics costs and timelines for Dell shipments transiting the Middle East.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Mideast LNG Export Recovery Hinges on Aging Fleet",
+    "url": "https://www.rigzone.com/news/wire/mideast_lng_export_recovery_hinges_on_aging_fleet-23-dec-2026-185384-article/?rss=true",
+    "snippet": "Attacks on LNG tankers and maritime security concerns in the Middle East disrupt regional shipping lanes and energy markets. | Potential secondary effects on regional logistics, air freight fuel surcharges, and maritime transit risks for global freight forwarding impacting Dell component shipments.",
+    "body": "An increase in attacks on liquefied natural gas tankers in the Middle East is complicating efforts to restore exports from the region.",
+    "source": "rigzone.com",
+    "time": "2026-12-23T12:46:22+00:00",
+    "region": "Global",
+    "severity": 2,
+    "type": "SUPPLY CHAIN",
+    "locations": [
+      "Middle East"
+    ],
+    "operational_impact": "Attacks on LNG tankers and maritime security concerns in the Middle East disrupt regional shipping lanes and energy markets.",
+    "second_order": "Potential secondary effects on regional logistics, air freight fuel surcharges, and maritime transit risks for global freight forwarding impacting Dell component shipments.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Health authorities urge public not to be alarmed amid summer COVID uptick",
+    "url": "https://www.abc.net.au/news/2026-12-24/summer-covid-uptick-new-variant-warnings/107535336",
+    "snippet": "Summer COVID uptick due to variant PJ.2.1 may lead to localized employee illness and minor workforce availability drops. | Employees testing positive may require short-term remote work adjustments or sick leave, creating minimal impact on local office attendance.",
+    "body": "A new Covid variant, PJ.2.1, has hit Australian shores just in time for Christmas.",
+    "source": "abc.net.au",
+    "time": "2026-12-24T04:41:27+00:00",
+    "region": "APJC",
+    "severity": 1,
+    "type": "HEALTH / SAFETY",
+    "locations": [
+      "Australia"
+    ],
+    "operational_impact": "Summer COVID uptick due to variant PJ.2.1 may lead to localized employee illness and minor workforce availability drops.",
+    "second_order": "Employees testing positive may require short-term remote work adjustments or sick leave, creating minimal impact on local office attendance.",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "Dreams of a white Christmas as snow blankets parts of NSW",
+    "url": "https://www.abc.net.au/news/2026-12-24/nsw-christmas-snow-falls-in-snowy-mountains/107534266",
+    "snippet": "Unseasonal summer snow in parts of NSW may cause minor localized road transport delays. | Commuter travel for employees residing in affected regional areas of NSW could experience minor delays, though overall impact on Dell sites is minimal.",
+    "body": "Snow falls on Christmas Eve in NSW.",
+    "source": "abc.net.au",
+    "time": "2026-12-24T03:34:16+00:00",
+    "region": "APJC",
+    "severity": 1,
+    "type": "CRISIS / WEATHER",
+    "locations": [
+      "New South Wales, Australia"
+    ],
+    "operational_impact": "Unseasonal summer snow in parts of NSW may cause minor localized road transport delays.",
+    "second_order": "Commuter travel for employees residing in affected regional areas of NSW could experience minor delays, though overall impact on Dell sites is minimal.",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "IAEA head satisfied with diesel supplies at Ukraine's Russian-held Zaporizhzhia nuclear plant - Merced Sun-Star",
+    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQQVBCc19lOGFvdmJOck1qMnJFZnZMNXVCYXNHT28tbUd6SThhTnVELTNaaE82Sjcya1ZlaGlyM3FLQ2NMOE5RalFTcEZqdTVjM2MtWnB0LWRHMUd1SnRDZV9tYXNLcmF0WURlZEdDczVXSVlDZFo0b3F1bFlWZ3JUdQ?oc=5",
+    "snippet": "Status report on emergency diesel supplies at the Zaporizhzhia nuclear plant confirms adequate backup power readiness. | Reduces immediate risk of catastrophic nuclear incidents or localized regional power grid collapses that could affect regional facilities.",
+    "body": "IAEA head satisfied with diesel supplies at Ukraine's Russian-held Zaporizhzhia nuclear plant Merced Sun-Star",
+    "source": "news.google.com",
+    "time": "2026-12-24T00:03:08+00:00",
+    "region": "EMEA",
+    "severity": 1,
+    "type": "INFRASTRUCTURE",
+    "locations": [
+      "Zaporizhzhia, Ukraine"
+    ],
+    "operational_impact": "Status report on emergency diesel supplies at the Zaporizhzhia nuclear plant confirms adequate backup power readiness.",
+    "second_order": "Reduces immediate risk of catastrophic nuclear incidents or localized regional power grid collapses that could affect regional facilities.",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs - TheLayoff.com",
+    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9FeVdqOTY2SFFvNkRycEh3cVhwanFRbnpqVjhKWFZKRFJFd0RITTUtOGFNMnRFdmN4eFltNkthS0U4TFB4TWwxaC1saEQxTWRuNlpjZ2dZS2xtLWo0cVJiTWlCZ1FrUnVPNjJYcS1KbndkZw?oc=5",
+    "snippet": "Online forum discussion concerning potential layoffs at Dell Inc., presenting minor reputational risk. | Employee sentiment may be negatively affected, potentially impacting morale and productivity across global sites.",
+    "body": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs TheLayoff.com",
+    "source": "news.google.com",
+    "time": "2026-12-23T19:26:10+00:00",
+    "region": "Global",
+    "severity": 1,
+    "type": "INSIDER / LEAKS",
+    "locations": [],
+    "operational_impact": "Online forum discussion concerning potential layoffs at Dell Inc., presenting minor reputational risk.",
+    "second_order": "Employee sentiment may be negatively affected, potentially impacting morale and productivity across global sites.",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "Update 381 – IAEA Director General Statement on Situation in Ukraine - International Atomic Energy Agency",
+    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNNXB5V2g2TTlDb1ZLNEVVbDRkUmxiMW9HOWZfV29icFFzMDJJcFdvUC1mZW9RMjZkeVRBR2tDckVZOGxncUMzTXRxaUwwQjdFdmVfT2p1cDh6Sk9ZRWx1Z3hzbHIzR3h1SnRTTWFqT1c5WXNTVXBMZTdVOTBqaEcycVA5RkI5ZUxVYV9yYlZTYUtRLVc5d3gwRnM1cG95VnRuSldQQTMtcVd0OTRtbWQ2LWxn?oc=5",
+    "snippet": "Ongoing monitoring of the security situation around Ukrainian nuclear facilities by the IAEA. | Potential broader regional energy instability or grid fluctuations in Eastern Europe, though direct impact on Dell's localized footprint is currently minimal.",
+    "body": "Update 381 – IAEA Director General Statement on Situation in Ukraine International Atomic Energy Agency",
+    "source": "news.google.com",
+    "time": "2026-12-23T18:23:57+00:00",
+    "region": "EMEA",
+    "severity": 1,
+    "type": "INFRASTRUCTURE",
+    "locations": [
+      "Ukraine"
+    ],
+    "operational_impact": "Ongoing monitoring of the security situation around Ukrainian nuclear facilities by the IAEA.",
+    "second_order": "Potential broader regional energy instability or grid fluctuations in Eastern Europe, though direct impact on Dell's localized footprint is currently minimal.",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "Topics regarding layoffs at Dell Inc. - TheLayoff.com",
+    "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE1Pd0pybkl3eE5GVHFDam5FMms3SWxhSlZFWGhuUmZqVHNQckNLaGdVSXlaUENtVE0ycV9uLUdoSGRXMk9Q?oc=5",
+    "snippet": "Online forum topics discussing layoffs at Dell Inc., posing potential brand and employee morale implications. | Persistent discussion on layoffs can increase internal anxiety and attrition risks among the workforce.",
+    "body": "Topics regarding layoffs at Dell Inc. TheLayoff.com",
+    "source": "news.google.com",
+    "time": "2015-04-13T02:56:05+00:00",
+    "region": "Global",
+    "severity": 1,
+    "type": "INSIDER / LEAKS",
+    "locations": [],
+    "operational_impact": "Online forum topics discussing layoffs at Dell Inc., posing potential brand and employee morale implications.",
+    "second_order": "Persistent discussion on layoffs can increase internal anxiety and attrition risks among the workforce.",
+    "ai_score": 4,
+    "gdelt": false
+  }
+]
