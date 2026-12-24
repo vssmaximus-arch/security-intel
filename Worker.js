@@ -6228,7 +6228,7 @@ async function handleApiAiBriefing(env, req) {
 
     // KV cache: 45-min TTL — brief must reflect current crisis state, not hours-old snapshot
     const BRIEFING_CACHE_TTL_S = 2700; // 45 minutes
-    const briefCacheKey = `briefing_v12_${windowH}_${region || 'global'}`; // v11 — no fabrication rule: Dell ops status facts-only
+    const briefCacheKey = `briefing_v13_${windowH}_${region || 'global'}`; // v11 — no fabrication rule: Dell ops status facts-only
 
     const cachedResult = await kvGetJson(env, briefCacheKey, null);
     const cacheAgeS = cachedResult?.generated_at
@@ -6358,7 +6358,7 @@ Write a briefing of at most 450 words in Markdown with exactly these sections:
 ## What matters now
 (3 to 5 bullets, most serious first)
 ## Near our sites
-(only incidents in a site city or country, or "Nothing reported.")
+(only incidents in the same city as a Dell site, or nationwide events in its country, that could affect staff safety, buildings, travel or operations. Leave out private or domestic crimes and human-interest stories. If none qualify, write "Nothing reported.")
 ## By region
 (one or two sentences each for APJC, EMEA, AMER and LATAM)
 ## Watch next
