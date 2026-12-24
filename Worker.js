@@ -2918,6 +2918,21 @@ function _decodeHtmlEntities(str) {
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
 }
 
+// The date the publisher gave, as ISO text, or null. Never use the collection time in its place: old stories would look new.
+function _publishedTime(blob) {
+  for (const tag of ['pubDate', 'published', 'dc:date', 'updated', 'date']) {
+    const m = blob.match(new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>', 'i'));
+    if (!m) continue;
+    const raw = m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+    // Zone names JavaScript does not know (AEDT, IST...) are treated as UTC, which is close enough for a day-level filter.
+    let ts = Date.parse(raw); if (isNaN(ts)) ts = Date.parse(raw.replace(/\s+[A-Z]{2,5}$/, ' GMT'));
+    if (!isNaN(ts) && ts > Date.UTC(2000, 0, 1)) return new Date(Math.min(ts, Date.now())).toISOString();
+  }
+  return null;
+}
+const MAX_STORY_AGE_MS = 7 * 86400000, MAX_DELL_STORY_AGE_MS = 30 * 86400000;
+function _tooOld(time, source) { return Date.now() - Date.parse(time) > (/dell/i.test(String(source || '')) ? MAX_DELL_STORY_AGE_MS : MAX_STORY_AGE_MS); }
+
 function parseRssAtom(xml) {
   if (!xml || typeof xml !== "string") return [];
   const items = [];
@@ -2949,7 +2964,7 @@ function parseRssAtom(xml) {
     // Strip CDATA markers → decode HTML entities → strip residual HTML tags → collapse whitespace → truncate
     const rawDesc = (desc||"").replace(/<!\[CDATA\[|\]\]>/gi,"");
     const summary = _decodeHtmlEntities(rawDesc).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,400);
-    items.push({ title, link: link.trim(), summary, lat: latVal, lng: lngVal });
+    items.push({ title, link: link.trim(), summary, lat: latVal, lng: lngVal, time: _publishedTime(blob) });
   }
   return items;
 }
@@ -3815,8 +3830,11 @@ async function runIngestion(env, options = {}, ctx = null) {
     THUMBS_PREF_CACHE_TS = Date.now();
     const incidentsExistingRaw = await kvGetJson(env, INCIDENTS_KV_KEY, []);
     let existing = Array.isArray(incidentsExistingRaw) ? incidentsExistingRaw : [];
+    // Drop stories saved before publish dates were kept (their time is only when they were collected), and stories now too old.
+    existing = existing.filter(e => e && (typeof e.dated === 'boolean' || e.source_type) && !_tooOld(e.time, e.source));
     // Track existing IDs to detect truly new items — used to skip redundant KV writes and email re-sends
-    const existingIds = new Set(existing.map(e => String(e && e.id || '')).filter(Boolean));
+    const existingIds = new Set((Array.isArray(incidentsExistingRaw) ? incidentsExistingRaw : []).map(e => String(e && e.id || '')).filter(Boolean));
+    const cleaned = Array.isArray(incidentsExistingRaw) && incidentsExistingRaw.length !== existing.length;
     let fresh = [];
     const proximityList = [];
     // Read the feeds in turns so all of them get read. On Cloudflare's free plan (50 outside requests a run) set FEEDS_PER_RUN to 24.
@@ -3832,7 +3850,7 @@ async function runIngestion(env, options = {}, ctx = null) {
         const res = await fetchWithTimeout(src, {}, 8000);
         if (!res || !res.ok) continue;
         const text = await res.text();
-        const items = parseRssAtom(text).slice(0, 6);
+        const items = parseRssAtom(text).filter(i => !i.time || !_tooOld(i.time, src)).sort((a, b) => Date.parse(b.time || 0) - Date.parse(a.time || 0)).slice(0, 6);
         for (const itm of items) {
           if (!itm.title) continue;
           const combined = `${itm.title} — ${itm.summary || ""}`.trim();
@@ -3875,7 +3893,7 @@ async function runIngestion(env, options = {}, ctx = null) {
             location: "UNKNOWN",
             link: itm.link || "#",
             source: src,
-            time: itm['time'] || new Date().toISOString(),
+            time: itm.time || new Date().toISOString(), dated: !!itm.time, // dated: the publisher gave this date
             lat: (itm.lat !== null && itm.lat !== undefined) ? Number(itm.lat) : 0,
             lng: (itm.lng !== null && itm.lng !== undefined) ? Number(itm.lng) : 0
           };
@@ -3958,7 +3976,7 @@ async function runIngestion(env, options = {}, ctx = null) {
           
           // === EMAIL ALERTS — only for genuinely NEW items to avoid KV read storm ===
           // Only critical events, or events at or near a site. All feeds are now read, so the old rule would flood the inbox.
-          if (emailBudget > 0 && !existingIds.has(String(incBase.id)) &&
+          if (emailBudget > 0 && incBase.dated && Date.now() - Date.parse(incBase.time) < 86400000 && !existingIds.has(String(incBase.id)) &&
               (incBase.severity >= 5 || (typeof incBase.distance_km === 'number' && incBase.distance_km <= 100) ||
                (incBase.severity >= 4 && _siteCityInText(incBase.title)))) {
             if (await sendAlertEmail(env, incBase)) emailBudget--;
@@ -4007,7 +4025,7 @@ async function runIngestion(env, options = {}, ctx = null) {
               link:           art.url || '#',
               source:         `https://${art.domain || 'gdeltproject.org'}`,
               source_type:    'gdelt',
-              time:           artTime,
+              time:           artTime, dated: !!art.seendate,
               lat:            0,
               lng:            0,
             };
@@ -4066,7 +4084,7 @@ async function runIngestion(env, options = {}, ctx = null) {
         link:           post.url || '#',
         source:         'thelayoff.com',
         source_type:    'forum',
-        time:           post.published_at || new Date().toISOString(),
+        time:           post.published_at || new Date().toISOString(), dated: !!post.published_at,
         lat:            30.5083,
         lng:            -97.6789,
       };
@@ -4113,13 +4131,16 @@ async function runIngestion(env, options = {}, ctx = null) {
           // winner = fresh ingested item (d), so correct RSS pubDate propagates into KV
           const winner = { ...old, ...d };
           // For time: use the actual pubDate (earlier of the two) — RSS pubDate is always <= ingest time
-          if (oldTime > 0 && newTime > 0) {
+          if (d.dated) winner.time = d.time;
+          else if (oldTime > 0 && newTime > 0) {
             winner.time = new Date(Math.min(oldTime, newTime)).toISOString();
           } else {
             winner.time = d.time || old.time;
           }
           winner.severity = Math.max(Number(old.severity || 1), Number(d.severity || 1));
           winner.severity_label = (winner.severity >= 5 ? "CRITICAL" : (winner.severity >= 4 ? "HIGH" : (winner.severity === 3 ? "MEDIUM" : "LOW")));
+          // Keep the AI's sorting when the same story is read again
+          if (old.ai) for (const k of ['category', 'severity', 'severity_label', 'region', 'country']) winner[k] = old[k];
           // Never overwrite a meaningful category with UNKNOWN — preserve best classification
           if (old.category && old.category !== 'UNKNOWN' && (!winner.category || winner.category === 'UNKNOWN')) {
             winner.category = old.category;
@@ -4490,7 +4511,7 @@ Return ONLY valid JSON — no commentary outside the JSON object:
       });
 
       // persist incidents and proximity — ONLY when new items found to avoid burning free-tier KV write quota
-      if (newItemCount > 0) {
+      if (newItemCount > 0 || cleaned) {
         await kvPut(env, INCIDENTS_KV_KEY, merged);
         await kvPut(env, PROXIMITY_KV_KEY, { incidents: proxOut, updated_at: new Date().toISOString() });
         // Bust CF edge cache so fresh incidents are served immediately after ingest
@@ -6252,7 +6273,7 @@ async function handleApiAiBriefing(env, req) {
 
     // KV cache: 45-min TTL — brief must reflect current crisis state, not hours-old snapshot
     const BRIEFING_CACHE_TTL_S = 2700; // 45 minutes
-    const briefCacheKey = `briefing_v13_${windowH}_${region || 'global'}`; // v11 — no fabrication rule: Dell ops status facts-only
+    const briefCacheKey = `briefing_v14_${windowH}_${region || 'global'}`; // v11 — no fabrication rule: Dell ops status facts-only
 
     const cachedResult = await kvGetJson(env, briefCacheKey, null);
     const cacheAgeS = cachedResult?.generated_at
@@ -7841,7 +7862,7 @@ RULES:
 async function handleApiAiExecReport(env, req) {
   const CACHE_TTL_MS = 7200 * 1000;
   try {
-    const cached = await kvGetJson(env, 'exec_report_v2', null);
+    const cached = await kvGetJson(env, 'exec_report_v3', null);
     if (cached && cached.ts && (Date.now() - cached.ts) < CACHE_TTL_MS) {
       const ageSeconds = Math.floor((Date.now() - cached.ts) / 1000);
       return new Response(JSON.stringify(cached.data), {
@@ -7851,7 +7872,7 @@ async function handleApiAiExecReport(env, req) {
       });
     }
     const result = await generateExecReportCache(env);
-    try { await kvPut(env, 'exec_report_v2', { ts: Date.now(), data: result }, { expirationTtl: 7200 }); } catch(_) {}
+    try { await kvPut(env, 'exec_report_v3', { ts: Date.now(), data: result }, { expirationTtl: 7200 }); } catch(_) {}
     return new Response(JSON.stringify(result), {
       status: 200,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json',
@@ -7874,7 +7895,7 @@ async function handleApiAiExecReportRefresh(env, req) {
   }
   try {
     const result = await generateExecReportCache(env);
-    await kvPut(env, 'exec_report_v2', { ts: Date.now(), data: result }, { expirationTtl: 7200 });
+    await kvPut(env, 'exec_report_v3', { ts: Date.now(), data: result }, { expirationTtl: 7200 });
     return new Response(JSON.stringify({ ok: true, generated_at: result.generated_at, incident_count: result.incident_count }), {
       status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', 'X-Cache': 'REGENERATED' }
     });
@@ -8268,7 +8289,7 @@ async function handleApiThreatsLeaks(env, req) {
     // Old KV items may have inc.time = ingest time (not publish date) due to a prior bug.
     // To catch those, we also extract dates embedded in article URLs (Bloomberg, BI, Reuters etc.)
     // and reject if EITHER the URL date OR the stored time is older than the floor.
-    var tlCutoff72h = new Date('2026-03-01T00:00:00Z').getTime();
+    var tlCutoff72h = Date.now() - MAX_DELL_STORY_AGE_MS; // last 30 days, by publish date
     var incResult = await handleApiIncidents(env, req);
     var incidents = Array.isArray(incResult.body) ? incResult.body : [];
     var generalCount = 0;
@@ -9910,7 +9931,7 @@ async function moduleScheduled(evt, env, ctx) {
           try { await updateConflictAirportStatuses(env); } catch(_e) { debug('conflictUpdate failed', _e?.message||_e); }
           try {
             const _erc = await generateExecReportCache(env);
-            await kvPut(env, 'exec_report_v2', { ts: Date.now(), data: _erc }, { expirationTtl: 7200 });
+            await kvPut(env, 'exec_report_v3', { ts: Date.now(), data: _erc }, { expirationTtl: 7200 });
             debug('scheduled: exec_report_v2 cached', _erc.incident_count + ' incidents');
           } catch(_e) { debug('scheduled: exec report failed', _e?.message || _e); }
           // Pre-generate AI Shift Briefing (8h global) so users get instant load
@@ -9928,7 +9949,7 @@ async function moduleScheduled(evt, env, ctx) {
       await runGlobalDisruptionScan(env);
       try {
         const _erc = await generateExecReportCache(env);
-        await kvPut(env, 'exec_report_v2', { ts: Date.now(), data: _erc }, { expirationTtl: 7200 });
+        await kvPut(env, 'exec_report_v3', { ts: Date.now(), data: _erc }, { expirationTtl: 7200 });
       } catch(_e) { debug('scheduled: exec report failed', _e?.message || _e); }
       try {
         const _briefReq = new Request('https://localhost/api/ai/briefing?window=8&region=');

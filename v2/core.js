@@ -161,7 +161,7 @@
       if (!r || !r.title || seen.has(String(r.id))) return; seen.add(String(r.id));
       var title = String(r.title).replace(/\s+/g, ' ').trim(), c = sort(r, title), loc = locate(r, sites, matchers), ts = Date.parse(r.time);
       var it = { id: String(r.id), title: title, summary: String(r.summary || '').trim(), link: /^https?:\/\//i.test(r.link) ? r.link : '', source: host(r.link) || host(r.source),
-        ts: isNaN(ts) ? 0 : ts, cat: c.cat, why: c.why, loc: loc, sev: c.cat ? (c.sev || severity(c.cat, title)) : 0, also: [] };
+        ts: isNaN(ts) ? 0 : ts, dated: r.dated === true, cat: c.cat, why: c.why, loc: loc, sev: c.cat ? (c.sev || severity(c.cat, title)) : 0, also: [] };
       if (disliked.has(it.id)) { it.cat = null; it.why = 'You marked this not useful'; }
       if (!it.cat) { hidden.push(it); return; }
       var age = Math.max(0, (now - it.ts) / 36e5);

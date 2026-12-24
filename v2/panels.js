@@ -106,7 +106,7 @@
   }
   function kev() {
     cached('/threat-intel').then(function (d) { put('p-kev', table(['CVE', 'Product', 'Added'], (d.kev || []).map(function (k) { return '<tr><td class="n">' + link('https://nvd.nist.gov/vuln/detail/' + encodeURIComponent(k.cveID), k.cveID) + '</td><td><b>' + h(k.vendorProject === k.product ? k.product : k.vendorProject + ' ' + k.product) + '</b><div class="meta">' + h(I.cut(k.shortDescription, 190)) + '</div></td><td class="n">' + h(k.dateAdded) + '</td></tr>'; }), 'No recent additions.')); }).catch(bad('p-kev', 'The CISA list'));
-    put('p-cnews', table(['Headline', 'Source', 'Received'], S.data.shown.filter(function (i) { return i.cat === 'cyber'; }).slice(0, 25).map(function (i) { return '<tr><td>' + link(i.link, i.title) + '</td><td>' + h(i.source) + '</td><td class="n">' + ago(i.ts) + '</td></tr>'; }), 'No cyber news in the feed.'));
+    put('p-cnews', table(['Headline', 'Source', 'Published'], S.data.shown.filter(function (i) { return i.cat === 'cyber'; }).slice(0, 25).map(function (i) { return '<tr><td>' + link(i.link, i.title) + '</td><td>' + h(i.source) + '</td><td class="n">' + I.when(i) + '</td></tr>'; }), 'No cyber news in the feed.'));
   }
 
   /* Airports and flights */
@@ -120,7 +120,7 @@
     cached('/aviation/news').then(function (d) { put('p-avn', table(['Headline', 'Source'], (d.articles || []).slice(0, 10).map(function (x) { return '<tr><td>' + link(x.url, x.title) + '</td><td>' + h(C.host(x.url)) + '</td></tr>'; }), 'No aviation news.')); }).catch(bad('p-avn', 'Aviation news'));
   }
   function finder(kind, ph, label) { return '<form class="finder" data-kind="' + kind + '"><input class="ctl" name="q" required minlength="2" maxlength="40" autocomplete="off" placeholder="' + ph + '" aria-label="' + ph + '"><button class="btn main">' + label + '</button></form>'; }
-  function news(id, cat) { put(id, table(['Severity', 'Report', 'Place'], S.data.shown.filter(function (i) { return i.cat === cat && I.inRegion(i); }).slice(0, 25).map(function (i) { return '<tr><td class="n">' + sev(i.sev) + '</td><td>' + link(i.link, i.title) + '<div class="meta">' + h(i.source) + ', ' + ago(i.ts) + '</div></td><td>' + h(I.where(i)) + '</td></tr>'; }), 'Nothing reported for this region.')); }
+  function news(id, cat) { put(id, table(['Severity', 'Report', 'Place'], S.data.shown.filter(function (i) { return i.cat === cat && I.inRegion(i); }).slice(0, 25).map(function (i) { return '<tr><td class="n">' + sev(i.sev) + '</td><td>' + link(i.link, i.title) + '<div class="meta">' + h(i.source) + ', ' + I.when(i) + '</div></td><td>' + h(I.where(i)) + '</td></tr>'; }), 'Nothing reported for this region.')); }
   // Flight watchlist, kept in this browser only.
   function saved() { try { var a = JSON.parse(I.store.get('ih2_flights', '[]')); return Array.isArray(a) ? a.slice(0, 8) : []; } catch (e) { return []; } }
   function watched() {
