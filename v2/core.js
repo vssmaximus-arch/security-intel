@@ -112,6 +112,12 @@
     return 3;
   }
 
+  // One ship from the Open Waters feed. Live means heard within the last 6 hours.
+  function ship(f, now) {
+    var p = f && f.properties || {}, g = f && f.geometry && f.geometry.coordinates || [], t = Date.parse(p.seen), lat = +g[1], lon = +g[0];
+    if (!isFinite(lat) || !isFinite(lon) || !g.length || Math.abs(lat) > 90 || Math.abs(lon) > 180 || isNaN(t)) return null;
+    return { mmsi: +p.mmsi || 0, name: String(p.name || 'Unnamed').slice(0, 40), lat: lat, lon: lon, speed: +p.sog || 0, seen: t, live: now - t < 216e5, near: String(p.near || '').slice(0, 60), dest: String(p.destination || '').slice(0, 30), length: +p.length || 0 };
+  }
   function host(u) { try { return new URL(u).hostname.replace(/^(www|rss|feeds?)\./, ''); } catch (e) { return ''; } }
   function km(a, b, c, d) {
     var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2);
@@ -233,5 +239,5 @@
 
   function nearSites(items) { return items.filter(function (i) { return i.cat !== 'cyber' && i.loc.sites.length; }); }
 
-  return { process: process, classify: classify, locate: locate, massAttack: massAttack, severity: severity, siteMatchers: siteMatchers, nearSites: nearSites, patterns: patterns, km: km, host: host, CATEGORIES: CATEGORIES, COUNTRIES: COUNTRIES };
+  return { process: process, classify: classify, locate: locate, massAttack: massAttack, ship: ship, severity: severity, siteMatchers: siteMatchers, nearSites: nearSites, patterns: patterns, km: km, host: host, CATEGORIES: CATEGORIES, COUNTRIES: COUNTRIES };
 });

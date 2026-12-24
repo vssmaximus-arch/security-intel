@@ -15,7 +15,7 @@
   var minis = []; function clearMinis() { minis.forEach(function (m) { try { m.remove(); } catch (e) { /* already gone */ } }); minis = []; }
   function mini(id, pts) {
     if (!window.L || !document.getElementById(id)) return; var m = I.worldMap(id, { position: 'topleft', wheel: false, region: I.place() }); minis.push(m);
-    pts.forEach(function (p) { L.circleMarker([p.lat, p.lon], { radius: p.r || 9, color: I.css('--s' + (p.sev || 3)), weight: 2, fillOpacity: .4 }).bindTooltip(p.tip).addTo(m); });
+    pts.forEach(function (p) { L.circleMarker([p.lat, p.lon], { radius: p.r || 9, color: p.ship ? I.css('--accent') : I.css('--s' + (p.sev || 3)), weight: 2, fillOpacity: p.ship ? 1 : .4 }).bindTooltip(p.tip).addTo(m); });
     m.setTaken(pts.map(function (p) { return { lat: p.lat, lon: p.lon, r: p.r || 9 }; }));
   }
 
@@ -152,17 +152,45 @@
 
   /* Shipping */
   var LANE = { 'Suez Canal': [30.5, 32.3], 'Red Sea and Bab-el-Mandeb': [13.5, 42.8], 'Strait of Hormuz': [26.5, 56.4], 'Strait of Malacca': [3, 100.8], 'Panama Canal': [9.1, -79.7], 'Bosphorus': [41.1, 29.1], 'Taiwan Strait': [24.5, 119.5], 'South China Sea': [13, 114], 'Black Sea': [43.3, 34.5], 'Cape of Good Hope': [-35, 18.5], 'Strait of Gibraltar': [35.95, -5.6], 'Baltic Sea': [57, 19.5], 'English Channel': [50.2, -.5] };
+  // Ship positions come straight from Open Waters to this browser. Its terms do not allow passing them on through our own service.
+  var SEA = 'https://ais.openwaters.io/v1/vessels?', FLEET = [['Ever Ace', 'Evergreen', 352986146], ['HMM Algeciras', 'HMM', 440326000], ['MSC Hamburg', 'MSC', 374886000], ['MSC G\u00fcls\u00fcn', 'MSC', 372003000], ['MSC Oscar', 'MSC', 355906000], ['ONE Apus', 'ONE', 431003000], ['CMA CGM Laperouse', 'CMA CGM', 215930000], ['COSCO Shipping Aries', 'COSCO', 477148800], ['Maersk Essex', 'Maersk', 219031000], ['YM World', 'Yang Ming', 563286900]], seaMemo = {};
+  function sea(q) {
+    var m = seaMemo[q]; if (m && Date.now() - m.at < 12e4) return m.p;
+    var p = fetch(SEA + q, { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) {
+      return { credit: Object.keys(d.attribution || {}).map(function (k) { return String(d.attribution[k]).replace(/^Open Waters AIS \([^)]*\)\.\s*/, ''); }), ships: (d.features || []).map(function (f) { return C.ship(f, Date.now()); }).filter(Boolean) };
+    });
+    seaMemo[q] = { at: Date.now(), p: p }; p.catch(function () { delete seaMemo[q]; }); return p;
+  }
+  function nearLane(v) { var best = null; Object.keys(LANE).forEach(function (n) { var k = C.km(v.lat, v.lon, LANE[n][0], LANE[n][1]); if (k < 300 && (!best || k < best.k)) best = { n: n, k: k }; }); return best ? best.n : ''; }
+  function seen(v) { return v.live ? 'Live, ' + ago(v.seen) : 'Last seen ' + ago(v.seen); }
+  function shipRow(v, name, line) { return '<tr><td><b>' + h(name || v.name) + '</b><div class="meta">' + h(line || (v.length ? v.length + ' m' : '')) + '</div></td><td>' + (v.live ? '<span class="sig">' + seen(v) + '</span>' : seen(v)) + '</td><td>' + h(v.near || nearLane(v) || '') + '<div class="meta">' + v.lat.toFixed(2) + ', ' + v.lon.toFixed(2) + '</div></td><td class="n">' + (v.live ? v.speed.toFixed(1) + ' kn' : '') + '</td><td>' + h(v.dest) + '</td><td>' + link('https://www.vesselfinder.com/vessels?name=' + encodeURIComponent(v.name), 'Open') + '</td></tr>'; }
+  var SHIPCOLS = ['Ship', 'Signal', 'Where', 'Speed', 'Going to', 'VesselFinder'];
+  function credit(d) { return '<p class="meta">Ship positions: ' + link('https://openwaters.io/ais/', 'Open Waters AIS') + (d.credit.length ? '. ' + h(d.credit.join('; ')) : '') + '. Picked up by shore receivers, so ships in mid-ocean show their last position. Not for navigation.</p>'; }
+  function change(n) { return n == null ? '<span class="meta">Too few ships</span>' : '<span class="' + (n <= -25 ? 'fall5' : n <= -10 ? 'fall4' : '') + '">' + (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n) + '%</span>'; }
   function ships() {
-    page('Shipping', 'Freight and port disruption, key shipping lanes and monitored ships.', finder('ship', 'Ship name or MMSI', 'Find ship'));
-    fill('ships', stack('<div id="found"></div><div id="smap" class="mini" role="img" aria-label="Map of shipping lanes by number of reports"></div>' + slot('p-sup', 'Shipping and supply disruption', '') + slot('p-lane', 'Shipping lanes', 'Counted from news reports in the last 7 days. This is not traffic data.') + slot('p-ship', 'Monitored ships', 'Live positions only. A ship with no signal is shown as such.')));
+    page('Shipping', 'How busy the key shipping lanes are, freight disruption, and where the monitored ships are now.', finder('ship', 'Ship name or MMSI', 'Find ship'));
+    fill('ships', stack('<div id="found"></div><div id="smap" class="mini" role="img" aria-label="Map of shipping lanes and monitored ships"></div>' + slot('p-lane', 'Shipping lanes', '<span id="lane-n">Ships passing each day, and news reports from the last 7 days.</span>') + slot('p-ship', 'Monitored ships', '') + slot('p-sup', 'Shipping and supply disruption', '')));
     news('p-sup', 'supply');
-    cached('/port-disruptions').then(function (d) { var a = (d.chokepoints || []).filter(function (x) { return typeof x.reports_7d === 'number'; }); mini('smap', a.filter(function (x) { return LANE[x.name]; }).map(function (x) { return { lat: LANE[x.name][0], lon: LANE[x.name][1], r: 7 + Math.sqrt(x.reports_7d) * 4, sev: x.reports_7d >= 10 ? 5 : x.reports_7d >= 3 ? 4 : x.reports_7d ? 3 : 2, tip: '<b>' + h(x.name) + '</b><br>' + x.reports_7d + ' reports in 7 days' }; })); put('p-lane', d.chokepoints && d.chokepoints.length && !a.length ? '<div class="note"><b>Waiting for the service update.</b> The current service sends fixed percentages, so they are not shown.</div>' : table(['Lane', 'Reports', 'Latest'], a.map(function (x) { return '<tr><td><b>' + h(x.name) + '</b></td><td class="n">' + x.reports_7d + '</td><td>' + (x.latest ? link(x.latest.link, x.latest.title) : 'None') + '</td></tr>'; }), 'No lane reports.')); }).catch(bad('p-lane', 'Shipping lanes'));
-    cached('/vessel/monitored').then(function (d) { put('p-ship', table(['Ship', 'Status', 'Position', 'Speed'], (d.vessels || []).map(function (v) { var on = v.live === true && !v._mock; return '<tr><td><b>' + h(v.vesselName) + '</b></td><td>' + (on ? h(v.status) + '<div class="meta">' + h(v.reason) + '</div>' : 'No live signal') + '</td><td class="n">' + (on ? v.lat.toFixed(2) + ', ' + v.lon.toFixed(2) : '') + '</td><td class="n">' + (on ? h(v.speed) + ' kn' : '') + '</td></tr>'; }), 'No ships are being monitored.')); }).catch(bad('p-ship', 'Monitored ships'));
+    var lanes = cached('/port-disruptions').then(function (d) {
+      var a = (d.chokepoints || []).filter(function (x) { return typeof x.reports_7d === 'number'; });
+      put('p-lane', table(['Lane', 'Ships a day', 'Against last 4 weeks', 'Against last year', 'Reports', 'Latest report'], a.map(function (x) { var t = x.traffic; return '<tr><td><b>' + h(x.name) + '</b></td><td class="n">' + (t ? t.ships_a_day : '') + '</td><td class="n">' + (t ? change(t.vs_4_weeks) : '') + '</td><td class="n">' + (t ? change(t.vs_last_year) : '') + '</td><td class="n">' + x.reports_7d + '</td><td>' + (x.latest ? link(x.latest.link, x.latest.title) : 'None') + '</td></tr>'; }), 'No lane reports.') + (d.traffic_to ? '<p class="meta">Ship counts: average of the 7 days to ' + new Date(d.traffic_to + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + '. Sources: UN Global Platform; ' + link('https://portwatch.imf.org/', 'IMF PortWatch') + ', updated weekly. Averages and percentages worked out by InfoHub.</p>' : ''));
+      return a;
+    }).catch(function () { bad('p-lane', 'Shipping lanes')(); return []; });
+    var fleet = sea('mmsi=' + FLEET.map(function (f) { return f[2]; }).join(',')).then(function (d) {
+      var by = {}; d.ships.forEach(function (v) { by[v.mmsi] = v; });
+      var rows = FLEET.map(function (f) { return { f: f, v: by[f[2]] }; }).sort(function (x, y) { return (y.v ? y.v.seen : 0) - (x.v ? x.v.seen : 0); });
+      put('p-ship', table(SHIPCOLS, rows.map(function (r) { return r.v ? shipRow(r.v, r.f[0], r.f[1]) : '<tr><td><b>' + h(r.f[0]) + '</b><div class="meta">' + h(r.f[1]) + '</div></td><td>No signal</td><td></td><td></td><td></td><td></td></tr>'; }), 'No ships are being monitored.') + credit(d)); return d.ships;
+    }).catch(function () { bad('p-ship', 'Ship positions')(); return []; });
+    Promise.all([lanes, fleet]).then(function (r) {
+      mini('smap', r[0].filter(function (x) { return LANE[x.name]; }).map(function (x) { var t = x.traffic, c = t ? Math.min(t.vs_4_weeks == null ? 0 : t.vs_4_weeks, t.vs_last_year == null ? 0 : t.vs_last_year) : 0; return { lat: LANE[x.name][0], lon: LANE[x.name][1], r: t ? 6 + Math.sqrt(t.ships_a_day) : 7, sev: c <= -50 ? 5 : c <= -25 ? 4 : x.reports_7d ? 3 : 2, tip: '<b>' + h(x.name) + '</b><br>' + (t ? t.ships_a_day + ' ships a day<br>' : '') + x.reports_7d + ' reports in 7 days' }; })
+        .concat(r[1].map(function (v) { return { lat: v.lat, lon: v.lon, r: 5, ship: 1, tip: '<b>' + h(v.name) + '</b><br>' + seen(v) }; })));
+    });
   }
   function findShip(q) {
-    var num = /^\d{9}$/.test(q), vf = 'https://www.vesselfinder.com/vessels?name=' + encodeURIComponent(q); put('found', '<div class="sheet"><p class="empty">Looking for ' + h(q) + '</p></div>');
-    I.get('/vessel/lookup?' + (num ? 'mmsi=' : 'name=') + encodeURIComponent(q)).then(function (d) { var r = d.risk; if (!d.ok || !d.vessel || d.vessel._mock) { put('found', '<div class="note"><b>No live signal for ' + h(q) + '.</b> ' + link(vf, 'Search VesselFinder') + '</div>'); return; }
-      put('found', '<div class="sheet pad"><h2>' + h(r.vesselName) + '</h2><dl><dt>Position</dt><dd>' + r.lat.toFixed(2) + ', ' + r.lon.toFixed(2) + '</dd><dt>Speed</dt><dd>' + h(r.speed) + ' kn</dd><dt>Assessment</dt><dd>' + h(r.status) + '. ' + h(r.reason) + '</dd></dl></div>'); }).catch(bad('found', 'Ship position'));
+    put('found', '<div class="sheet"><p class="empty">Looking for ' + h(q) + '</p></div>');
+    sea((/^\d{9}$/.test(q) ? 'mmsi=' : 'q=') + encodeURIComponent(q)).then(function (d) {
+      var a = d.ships.slice(0, 8); put('found', a.length ? '<section><h2>Ships matching ' + h(q) + '</h2>' + table(SHIPCOLS, a.map(function (v) { return shipRow(v); }), '') + credit(d) + '</section>' : '<div class="note"><b>No ship found for ' + h(q) + '.</b> Type the start of the name, as in Ever Given. ' + link('https://www.vesselfinder.com/vessels?name=' + encodeURIComponent(q), 'Search VesselFinder') + '</div>');
+    }).catch(bad('found', 'Ship search'));
   }
 
   /* Live TV and webcams */

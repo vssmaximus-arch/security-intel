@@ -120,3 +120,4 @@ main{overflow:visible}.desk{display:flex;flex-direction:column;height:auto}.stag
 @media(max-width:1000px){.pat{grid-template-columns:1fr;height:auto}.pmapw{height:440px}#plist{max-height:420px}.pctl input{width:100px}.pctl b{min-width:0}}
 @media(max-width:820px){.threat{padding:6px 14px;flex-wrap:wrap;gap:4px 12px}.threat.on b{white-space:normal}}
 @media print{.threat{display:none!important}}
+.sig{color:var(--ok);font-weight:600}.fall4{color:var(--s4);font-weight:600}.fall5{color:var(--s5);font-weight:700}

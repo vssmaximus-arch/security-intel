@@ -3504,6 +3504,51 @@ async function _tryFetchTravelAdvisoryInfo(url) {
   }
   throw new Error("travel_advisory_info_unexpected_shape");
 }
+// The Australian Government's own Smartraveller export. No key, no cost.
+const SMARTRAVELLER_OFFICIAL = 'https://www.smartraveller.gov.au/destinations-export';
+const TRAVEL_ISO = Object.fromEntries("Afghanistan=AF|Albania=AL|Algeria=DZ|Angola=AO|Argentina=AR|Armenia=AM|Austria=AT|Azerbaijan=AZ|Bahamas=BS|Bahrain=BH|Bangladesh=BD|Belarus=BY|Belgium=BE|Belize=BZ|Benin=BJ|Bhutan=BT|Bolivia=BO|Bosnia and Herzegovina=BA|Botswana=BW|Brazil=BR|Brunei=BN|Bulgaria=BG|Burkina Faso=BF|Burundi=BI|Cambodia=KH|Cameroon=CM|Canada=CA|Central African Republic=CF|Chad=TD|Chile=CL|China=CN|Colombia=CO|Cook Islands=CK|Costa Rica=CR|Croatia=HR|Cuba=CU|Cyprus=CY|Czech Republic=CZ|DR Congo=CD|Denmark=DK|Djibouti=DJ|Dominican Republic=DO|Ecuador=EC|Egypt=EG|El Salvador=SV|Eritrea=ER|Estonia=EE|Ethiopia=ET|Fiji=FJ|Finland=FI|France=FR|French Polynesia=PF|Gabon=GA|Gambia=GM|Georgia=GE|Germany=DE|Ghana=GH|Greece=GR|Guam=GU|Guatemala=GT|Guinea=GN|Guyana=GY|Haiti=HT|Honduras=HN|Hong Kong=HK|Hungary=HU|Iceland=IS|India=IN|Indonesia=ID|Iran=IR|Iraq=IQ|Ireland=IE|Israel=IL|Italy=IT|Ivory Coast=CI|Jamaica=JM|Japan=JP|Jordan=JO|Kazakhstan=KZ|Kenya=KE|Kuwait=KW|Kyrgyzstan=KG|Laos=LA|Latvia=LV|Lebanon=LB|Lesotho=LS|Liberia=LR|Libya=LY|Lithuania=LT|Macau=MO|Macedonia=MK|Madagascar=MG|Malawi=MW|Malaysia=MY|Maldives=MV|Mali=ML|Malta=MT|Marshall Islands=MH|Mauritania=MR|Mauritius=MU|Mexico=MX|Micronesia=FM|Moldova=MD|Mongolia=MN|Montenegro=ME|Morocco=MA|Mozambique=MZ|Myanmar=MM|Namibia=NA|Nepal=NP|Netherlands=NL|New Caledonia=NC|New Zealand=NZ|Nicaragua=NI|Niger=NE|Nigeria=NG|Niue=NU|North Korea=KP|Norway=NO|Oman=OM|Pakistan=PK|Palau=PW|Palestine=PS|Panama=PA|Papua New Guinea=PG|Paraguay=PY|Peru=PE|Philippines=PH|Poland=PL|Portugal=PT|Qatar=QA|Romania=RO|Russia=RU|Rwanda=RW|Samoa=WS|Saudi Arabia=SA|Senegal=SN|Serbia=RS|Seychelles=SC|Sierra Leone=SL|Singapore=SG|Slovakia=SK|Slovenia=SI|Solomon Islands=SB|Somalia=SO|South Africa=ZA|South Korea=KR|South Sudan=SS|Spain=ES|Sri Lanka=LK|Sudan=SD|Swaziland=SZ|Sweden=SE|Switzerland=CH|Syria=SY|Taiwan=TW|Tajikistan=TJ|Tanzania=TZ|Thailand=TH|Timor-Leste=TL|Tonga=TO|Trinidad and Tobago=TT|Tunisia=TN|Turkey=TR|Turkmenistan=TM|Uganda=UG|Ukraine=UA|United Arab Emirates=AE|United Kingdom=GB|United States=US|Uruguay=UY|Uzbekistan=UZ|Vanuatu=VU|Venezuela=VE|Vietnam=VN|Yemen=YE|Zambia=ZM|Zimbabwe=ZW".split('|').map(x => x.split('=')));
+const TRAVEL_NAMES = { "Côte d'Ivoire (Ivory Coast)": 'Ivory Coast', 'Democratic Republic of the Congo': 'DR Congo', 'Federated States of Micronesia': 'Micronesia', 'Kyrgyz Republic': 'Kyrgyzstan', 'Brunei Darussalam': 'Brunei', 'Eswatini': 'Swaziland', 'North Macedonia': 'Macedonia', "North Korea (Democratic People's Republic of Korea)": 'North Korea', 'South Korea (Republic of Korea)': 'South Korea', 'The Bahamas': 'Bahamas', 'The Gambia': 'Gambia', 'Türkiye': 'Turkey', 'United States of America': 'United States' };
+function _parseOfficialTravel(rows) {
+  const clean = t => String(t || '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#0?39;|&rsquo;|&lsquo;/g, "'").replace(/&quot;/g, '"').replace(/&[lg]t;|<[^>]*>/g, ' ').replace(/&?\*\*/g, "'").replace(/([.!?])(?=[A-Z][a-z])/g, '$1 ').replace(/\s+/g, ' ').trim();
+  const LEVELS = { 'Exercise normal safety precautions': 1, 'Exercise a high degree of caution': 2, 'Reconsider your need to travel': 3, 'Do not travel': 4 };
+  const out = [];
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const level = LEVELS[clean(r && r.field_overall_advice_level)], title = clean(r && r.title);
+    if (!level || !title) continue;
+    const country = TRAVEL_NAMES[title] || title, m = String(r.changed || '').match(/(\d{4}-\d\d-\d\d) (\d\d:\d\d)/);
+    out.push({ country, level, text: (clean(r.field_last_update) + ' ' + clean(r.field_last_update_notes)).trim(), updated: m ? new Date(m[1] + 'T' + m[2] + ':00+10:00').toISOString() : null, country_code: TRAVEL_ISO[country] || null, url: /^https:\/\/www\.smartraveller\.gov\.au\//.test(r.field_url || '') ? r.field_url : '' });
+  }
+  if (out.length < 150) throw new Error('official_feed_too_short_' + out.length);
+  return out;
+}
+async function _fetchOfficialTravel() {
+  const res = await fetchWithTimeout(SMARTRAVELLER_OFFICIAL, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; InfoHub)', Accept: 'application/json' } }, 20000);
+  if (!res.ok) throw new Error('http_' + res.status);
+  return _parseOfficialTravel(await res.json());
+}
+
+/* Ships a day through the main straits and canals: IMF PortWatch, free with attribution. The IMF publishes weekly, so one small read a day is enough. */
+const PORTWATCH_KEY = 'portwatch_v1';
+const PORTWATCH_IDS = { chokepoint1: 'Suez Canal', chokepoint2: 'Panama Canal', chokepoint3: 'Bosphorus', chokepoint4: 'Red Sea and Bab-el-Mandeb', chokepoint5: 'Strait of Malacca', chokepoint6: 'Strait of Hormuz', chokepoint7: 'Cape of Good Hope', chokepoint8: 'Strait of Gibraltar', chokepoint9: 'English Channel', chokepoint11: 'Taiwan Strait' };
+async function _refreshPortWatch(env) {
+  const saved = await kvGetJson(env, PORTWATCH_KEY, null);
+  if (saved && Date.now() - Date.parse(saved.checked_at) < 20 * 3600000) return saved;
+  try {
+    const ask = async q => {
+      const res = await fetchWithTimeout('https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query?' + new URLSearchParams({ f: 'json', ...q }), {}, 20000);
+      const d = await res.json(); if (!d || !Array.isArray(d.features) || !d.features.length) throw new Error('portwatch_no_rows'); return d.features.map(f => f.attributes);
+    };
+    const last = String((await ask({ where: '1=1', outFields: 'date', orderByFields: 'date DESC', resultRecordCount: '1' }))[0].date).slice(0, 10);
+    const day = n => new Date(Date.parse(last) - n * 86400000).toISOString().slice(0, 10), ids = Object.keys(PORTWATCH_IDS).map(x => `'${x}'`).join(',');
+    const avg = async (from, to) => Object.fromEntries((await ask({ where: `portid IN (${ids}) AND date >= DATE '${from}' AND date <= DATE '${to}'`, groupByFieldsForStatistics: 'portid', outStatistics: JSON.stringify([{ statisticType: 'avg', onStatisticField: 'n_total', outStatisticFieldName: 'a' }]) })).map(r => [r.portid, Number(r.a)]));
+    const [week, before, year] = await Promise.all([avg(day(6), last), avg(day(34), day(7)), avg(day(364 + 13), day(364 - 14))]);
+    const pct = (a, b) => b >= 3 ? Math.round((a / b - 1) * 100) : null, lanes = {};
+    for (const [id, name] of Object.entries(PORTWATCH_IDS)) if (Number.isFinite(week[id])) lanes[name] = { ships_a_day: Math.round(week[id]), vs_4_weeks: pct(week[id], before[id]), vs_last_year: pct(week[id], year[id]) };
+    const store = { checked_at: new Date().toISOString(), data_to: last, lanes };
+    await kvPut(env, PORTWATCH_KEY, store); return store;
+  } catch (e) { warn('PortWatch read failed', e?.message || e); return saved; }
+}
+
 async function _tryFetchSmartraveller(url) {
   const res = await fetchWithTimeout(url, {}, 15000);
   const j = await res.json();
@@ -3612,7 +3657,10 @@ async function refreshTravelData(env, opts = {}) {
       else primaryUrl = configured.replace(/\/$/, "") + (configured.includes("/api") ? "" : "/api") + "/advisories";
     } else primaryUrl = TRAVEL_DEFAULT_URL;
     info("refreshTravelData: primaryUrl =", primaryUrl);
-    try {
+    // First choice is the official feed. The older sources below only run if it does not answer.
+    try { finalResult = { advisories: await _fetchOfficialTravel(), updated_at: new Date().toISOString(), source: SMARTRAVELLER_OFFICIAL }; }
+    catch (e0) { errors.push(`official_failed: ${e0?.message || e0}`); warn('Official Smartraveller feed failed, using the backup', e0?.message || e0); }
+    if (!finalResult) try {
       const r = await _tryFetchTravelAdvisoryInfo(primaryUrl);
       debug("refreshTravelData: got travel-advisory.info result", r.meta);
       finalResult = { advisories: r.advisories, updated_at: r.meta.fetched, source: primaryUrl };
@@ -3673,7 +3721,7 @@ async function refreshTravelData(env, opts = {}) {
         }
       }
       const usAt = await _addUsAdvisories(cleanAdvisories, (await kvGetJson(env, TRAVEL_CACHE_KEY, null)) || {});
-      const store = { us_updated_at: usAt, advisories: cleanAdvisories, updated_at: finalResult.updated_at || new Date().toISOString(), source: finalResult.source || primaryUrl, last_error: null };
+      const store = { us_updated_at: usAt, advisories: cleanAdvisories, updated_at: finalResult.updated_at || new Date().toISOString(), source: finalResult.source || primaryUrl, last_error: errors.length ? { attempted_at: new Date().toISOString(), errors } : null };
       await kvPut(env, TRAVEL_CACHE_KEY, store);
       info("refreshTravelData: stored travel data, source=", store.source, "count=", store.advisories.length);
       return;
@@ -5261,13 +5309,17 @@ async function handleApiPortDisruptions(env, req) {
     // Static chokepoint traffic sidebar (status reflects current global situation)
     const chokepoints = [
       ['Suez Canal', /\bsuez\b/i], ['Red Sea and Bab-el-Mandeb', /\b(red sea|bab[- ]el[- ]mandeb|houthi)/i], ['Strait of Hormuz', /\bhormuz\b/i], ['Strait of Malacca', /\bmalacca\b/i],
-      ['Panama Canal', /\bpanama canal\b/i], ['Bosphorus', /\bbosph?orus\b/i], ['Taiwan Strait', /\btaiwan strait\b/i], ['South China Sea', /\bsouth china sea\b/i], ['Black Sea', /\bblack sea\b/i], ['Cape of Good Hope', /\bcape of good hope\b/i],
+      ['Panama Canal', /\bpanama canal\b/i], ['Bosphorus', /\bbosph?orus\b/i], ['Taiwan Strait', /\btaiwan strait\b/i], ['South China Sea', /\bsouth china sea\b/i], ['Black Sea', /\bblack sea\b/i], ['Cape of Good Hope', /\bcape of good hope\b/i], ['Strait of Gibraltar', /\bgibraltar\b/i], ['English Channel', /\b(english channel|dover strait|strait of dover)\b/i],
     ].map(([name, rx]) => {
       const hits = list.filter(i => rx.test((i.title || '') + ' ' + (i.summary || '')) && Date.now() - new Date(i.time).getTime() < 7 * 86400000);
       return { name, reports_7d: hits.length, status: !hits.length ? 'No reports' : hits.some(i => Number(i.severity) >= 4) ? 'Serious reports' : 'Reports', latest: hits[0] ? { title: hits[0].title, link: hits[0].link, time: hits[0].time } : null };
     });
 
+    const traffic = await _refreshPortWatch(env);
+    if (traffic) for (const c of chokepoints) c.traffic = traffic.lanes[c.name] || null;
+
     return new Response(JSON.stringify({
+      traffic_to: traffic ? traffic.data_to : null,
       disruptions,
       chokepoints,
       stats:      { total: disruptions.length },
@@ -5306,20 +5358,20 @@ async function handleApiPortDisruptions(env, req) {
 // Fields are SANITIZED — no cargo, customer, order, SKU, or shipment details.
 // businessRelevance reflects lane criticality for Dell supply chain corridors.
 // Dell SRO Monitored Fleet — vessels regularly used on Dell supply chain lanes.
-// IMO numbers verified; MMSI from public AIS registries. Status/position via AIS feed.
+// IMO and MMSI numbers checked on 24 Dec 2026 against what each ship broadcasts. Two could not be confirmed, so they are off.
 const DEFAULT_MONITORED_VESSELS = [
-  { imo:'9893890', mmsi:'477038500', vesselName:'EVER ACE',              carrier:'HMM',    businessRelevance:'High',   monitoringStatus:'Watch',  watchEnabled:true, notesSanitized:'Asia-Europe via Cape of Good Hope — Red Sea avoidance active',       lastReviewed:'2026-03-26' },
-  { imo:'9863297', mmsi:'440349000', vesselName:'HMM ALGECIRAS',         carrier:'HMM',    businessRelevance:'High',   monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-Europe mega-vessel — monitoring lane utilisation',             lastReviewed:'2026-03-26' },
-  { imo:'9938338', mmsi:'219609000', vesselName:'MAERSK INTEGRITY',      carrier:'MAERSK', businessRelevance:'High',   monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Transpacific / Asia-Europe — flagship Maersk routing',              lastReviewed:'2026-03-26' },
-  { imo:'9784305', mmsi:'215473000', vesselName:'MSC HAMBURG',           carrier:'MSC',    businessRelevance:'High',   monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-Europe — Cape route, Suez transit suspended',                  lastReviewed:'2026-03-26' },
-  { imo:'9800838', mmsi:'255806452', vesselName:'MSC LUCIA',             carrier:'MSC',    businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-AMER — Panama Canal transit, monitoring capacity constraints', lastReviewed:'2026-03-26' },
-  { imo:'9839697', mmsi:'255806361', vesselName:'MSC GÜLSÜN',            carrier:'MSC',    businessRelevance:'High',   monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-Europe — one of world\'s largest containerships, Malacca strait routing', lastReviewed:'2026-03-26' },
-  { imo:'9806079', mmsi:'477007100', vesselName:'ONE APUS',              carrier:'ONE',    businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Transpacific — NW Pacific routing Los Angeles / Long Beach',        lastReviewed:'2026-03-26' },
-  { imo:'9776171', mmsi:'228037600', vesselName:'CMA CGM LAPEROUSE',     carrier:'CMA CGM',businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Cape route — West Africa/Angola routing, Red Sea avoidance',        lastReviewed:'2026-03-26' },
-  { imo:'9786030', mmsi:'477973100', vesselName:'COSCO SHIPPING ARIES',  carrier:'COSCO',  businessRelevance:'Medium', monitoringStatus:'Watch',  watchEnabled:true, notesSanitized:'Transpacific — monitoring supply chain exposure on Pacific lanes',   lastReviewed:'2026-03-26' },
-  { imo:'9703291', mmsi:'215401000', vesselName:'MSC OSCAR',             carrier:'MSC',    businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-Europe — Cape route, Indian Ocean routing',                    lastReviewed:'2026-03-26' },
-  { imo:'9525628', mmsi:'219000072', vesselName:'MAERSK ESSEX',          carrier:'MAERSK', businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Europe short-sea / North Sea — Maersk feeder operations',           lastReviewed:'2026-03-26' },
-  { imo:'9700938', mmsi:'563093200', vesselName:'YANG MING WORLD',       carrier:'YANG MING',businessRelevance:'Medium',monitoringStatus:'Normal',watchEnabled:true, notesSanitized:'Transpacific — N Pacific routing Seattle/Tacoma',                   lastReviewed:'2026-03-26' },
+  { imo:'9893890', mmsi:'352986146', vesselName:'EVER ACE',              carrier:'EVERGREEN',businessRelevance:'High',   monitoringStatus:'Watch',  watchEnabled:true, notesSanitized:'Asia-Europe via Cape of Good Hope — Red Sea avoidance active',       lastReviewed:'2026-03-26' },
+  { imo:'9863297', mmsi:'440326000', vesselName:'HMM ALGECIRAS',         carrier:'HMM',    businessRelevance:'High',   monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-Europe mega-vessel — monitoring lane utilisation',             lastReviewed:'2026-03-26' },
+  { imo:'9938338', mmsi:'', vesselName:'MAERSK INTEGRITY',      carrier:'MAERSK', businessRelevance:'High',   monitoringStatus:'Normal', watchEnabled:false, notesSanitized:'Transpacific / Asia-Europe — flagship Maersk routing',              lastReviewed:'2026-03-26' },
+  { imo:'9647461', mmsi:'374886000', vesselName:'MSC HAMBURG',           carrier:'MSC',    businessRelevance:'High',   monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-Europe — Cape route, Suez transit suspended',                  lastReviewed:'2026-03-26' },
+  { imo:'9800838', mmsi:'', vesselName:'MSC LUCIA',             carrier:'MSC',    businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:false, notesSanitized:'Asia-AMER — Panama Canal transit, monitoring capacity constraints', lastReviewed:'2026-03-26' },
+  { imo:'9839430', mmsi:'372003000', vesselName:'MSC GÜLSÜN',            carrier:'MSC',    businessRelevance:'High',   monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-Europe — one of world\'s largest containerships, Malacca strait routing', lastReviewed:'2026-03-26' },
+  { imo:'9806079', mmsi:'431003000', vesselName:'ONE APUS',              carrier:'ONE',    businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Transpacific — NW Pacific routing Los Angeles / Long Beach',        lastReviewed:'2026-03-26' },
+  { imo:'9454412', mmsi:'215930000', vesselName:'CMA CGM LAPEROUSE',     carrier:'CMA CGM',businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Cape route — West Africa/Angola routing, Red Sea avoidance',        lastReviewed:'2026-03-26' },
+  { imo:'9783497', mmsi:'477148800', vesselName:'COSCO SHIPPING ARIES',  carrier:'COSCO',  businessRelevance:'Medium', monitoringStatus:'Watch',  watchEnabled:true, notesSanitized:'Transpacific — monitoring supply chain exposure on Pacific lanes',   lastReviewed:'2026-03-26' },
+  { imo:'9703291', mmsi:'355906000', vesselName:'MSC OSCAR',             carrier:'MSC',    businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Asia-Europe — Cape route, Indian Ocean routing',                    lastReviewed:'2026-03-26' },
+  { imo:'9458092', mmsi:'219031000', vesselName:'MAERSK ESSEX',          carrier:'MAERSK', businessRelevance:'Medium', monitoringStatus:'Normal', watchEnabled:true, notesSanitized:'Europe short-sea / North Sea — Maersk feeder operations',           lastReviewed:'2026-03-26' },
+  { imo:'9684653', mmsi:'563286900', vesselName:'YANG MING WORLD',       carrier:'YANG MING',businessRelevance:'Medium',monitoringStatus:'Normal',watchEnabled:true, notesSanitized:'Transpacific — N Pacific routing Seattle/Tacoma',                   lastReviewed:'2026-03-26' },
 ];
 
 // ── Maritime risk zone polygons ───────────────────────────────────────────────
@@ -10000,7 +10052,7 @@ async function moduleScheduled(evt, env, ctx) {
           await runIngestion(env, {}, ctx);
           // Slower jobs take turns, one group per run, so no run goes over the request limit.
           const turn = Math.floor(when.getUTCMinutes() / 10);
-          if (turn === 1) { if (await _travelDue(env)) await refreshTravelData(env, {}); await aggregateThumbs(env, {}); return; }
+          if (turn === 1) { if (await _travelDue(env)) await refreshTravelData(env, {}); await _refreshPortWatch(env); await aggregateThumbs(env, {}); return; }
           if (turn === 2) await runGlobalDisruptionScan(env);
           if (turn !== 3) return;
           try { await updateConflictAirportStatuses(env); } catch(_e) { debug('conflictUpdate failed', _e?.message||_e); }

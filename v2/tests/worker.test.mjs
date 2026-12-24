@@ -1,7 +1,7 @@
 // Run: node v2/tests/worker.test.mjs
 import fs from 'fs'; import os from 'os'; import path from 'path';
 const TMP = path.join(os.tmpdir(), 'infohub-worker-test.mjs');
-fs.writeFileSync(TMP,fs.readFileSync(new URL('../../Worker.js', import.meta.url),'utf8')+'\nexport {extractCountryFromText as x,_isCountryCentre as c,_siteCityInText as s,_repairLocation as r,parseRssAtom as p,_tooOld as o,_travelDue as d,_aiClassifyBatch as b};');
+fs.writeFileSync(TMP,fs.readFileSync(new URL('../../Worker.js', import.meta.url),'utf8')+'\nexport {extractCountryFromText as x,_isCountryCentre as c,_siteCityInText as s,_repairLocation as r,parseRssAtom as p,_tooOld as o,_travelDue as d,_aiClassifyBatch as b,_parseOfficialTravel as g,_refreshPortWatch as pw};');
 const l=console.log;console.log=()=>{};const W=await import('file://' + TMP.replace(/\\/g, '/'));console.log=l;let ok=0,n=0;const t=(a,b,m)=>{n++;JSON.stringify(a)===JSON.stringify(b)?ok++:l('FAIL',m,a,b)};
 t(W.x('elderly woman attacked'),null,'woman');t(W.x('Riots in Nigeria'),'nigeria','nigeria');t(W.x('fire in it for us'),null,'in');t(W.x('US and UK agree'),'united states','US');t(W.s('Two shot in Sydney')?.country,'AU','sydney');t(W.s('Riyadh attacked')?.name,'Dell Riyadh','riyadh');
 const m={title:'Australian bushfire in Australia',lat:-25.274398,lng:133.775136,distance_km:1749,nearest_site_name:'Dell Melbourne',region:'Global',country:'GLOBAL',category:'NATURAL_HAZARD'};W.r(m);t([m.distance_km,m.region,m.country],[undefined,'APJC','Australia'],'repair');
@@ -13,4 +13,8 @@ const kv=v=>({INTEL_KV:{get:async(k,o)=>o&&(o==='json'||o.type==='json')?v:JSON.
 t([await W.d(kv({updated_at:ago(0.5),source:'x'})),await W.d(kv({updated_at:ago(1),source:'x'})),await W.d(kv(null)),await W.d(kv({updated_at:ago(0),source:'fallback_static'}))],[false,true,true,true],'travel once a day');
 const jp={title:'\u6771\u4eac\u3067\u7206\u767a',summary:''};const real=globalThis.fetch;let en=null;globalThis.fetch=async()=>new Response(JSON.stringify({candidates:[{content:{parts:[{text:JSON.stringify({r:[{i:0,category:'CYBER_SECURITY',severity:3,title:en}]})}]}}]}),{status:200,headers:{'content-type':'application/json'}});
 const e2={GEMINI_API_KEY:'test',...kv(null)};await W.b(e2,[jp]);const first=jp.ai;en='Explosion reported in Tokyo';await W.b(e2,[jp]);globalThis.fetch=real;t([first,jp.title,jp.ai>0],[undefined,en,true],'asks again for the English headline');
+const row=(title,lv,x={})=>({title,field_overall_advice_level:lv,field_last_update:'Avoid protests (see &amp;**Safety&amp;**).Stay alert.',field_last_update_notes:'We advise:\n Be careful.&nbsp;',field_url:'https://www.smartraveller.gov.au/destinations/x',changed:'Thu, 2026-12-03 15:30',...x});
+const many=Array.from({length:150},(_,i)=>row('Land '+i,'Do not travel')),off=W.g([row('T\u00fcrkiye','Reconsider your need to travel'),row('C\u00f4te d&#039;Ivoire (Ivory Coast)','Exercise a high degree of caution'),row('No travel advice','No travel advice'),...many]);
+t([off.length,off[0].country,off[0].country_code,off[0].level,off[1].country_code,off[1].level,off[0].updated,off[0].text],[152,'Turkey','TR',3,'CI',2,'2026-12-03T05:30:00.000Z',"Avoid protests (see 'Safety'). Stay alert. We advise: Be careful."],'official travel feed');
+let short='';try{W.g([row('Japan','Do not travel')])}catch(e){short=e.message}t(short,'official_feed_too_short_1','short feed is refused');
 l(`[WORKER-TEST] Results: ${ok}/${n} passed`);process.exit(ok===n?0:1)
