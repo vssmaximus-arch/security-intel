@@ -98,10 +98,12 @@
     if (/ [-|\u2013] (?:Facebook|Instagram|YouTube|TikTok|Reddit|LinkedIn)$/i.test(title)) return { cat: null, why: 'Social media repost' };
     if (!r.title_orig && foreign(title, r)) return { cat: null, why: 'Waiting for an English translation' };
     if (COURT.test(title)) return { cat: null, why: 'Court reporting on a past event' };
-    if (r.ai >= 2 && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(r.category === 'GEOPOLITICAL' ? 3 : 5, Math.max(2, +r.severity || 3)) };
+    if (r.ai >= 2 && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(r.category === 'GEOPOLITICAL' ? 3 : 5, Math.max(/^(TERRORISM_CRIME|ARMED_CONFLICT|CIVIL_UNREST|TRANSPORT|INFRASTRUCTURE)$/.test(r.category) && massAttack(title) ? 4 : 2, +r.severity || 3)) };
     return classify(title, r.summary);
   }
 
+  // An attack that hurts several people is always at least high, whatever number the AI gave it on the day.
+  function massAttack(t) { return /\b(?:terror(?:ist)? attack|mass (?:shooting|stabbing|casualty)|active shooter|suicide bomb\w*)\b/i.test(t) || /\b(?:attack\w*|rampage\w*|shoot\w*|shot|gunm[ae]n|gunfire|stabb\w*|knife\w*|bomb\w*|blast\w*|explosion\w*|grenade\w*|ramm(?:ed|ing)|hostages?|terror\w*)\b/i.test(t) && /(?:\b(?:kill(?:s|ed|ing)?|dead|deaths?|injur(?:es?|ed|ing)|wound(?:s|ed|ing)?|hurts?|casualties|hospitali[sz]ed)(?: at least| more than| over| up to| nearly| about)? (?:[3-9]|[1-9]\d{1,3}|three|four|five|six|seven|eight|nine|ten|several|dozens|scores|many|multiple|hundreds)\b(?! (?:years?|months?|weeks?|days?|hours?|cents?|percent)\b)|\b(?:[3-9]|[1-9]\d{1,3}|three|four|five|six|seven|eight|nine|ten|several|dozens|scores|many|multiple|hundreds) (?:\w+ ){0,2}(?:kill(?:s|ed|ing)?|dead|deaths?|injur(?:es?|ed|ing)|wound(?:s|ed|ing)?|hurts?|casualties|hospitali[sz]ed)\b)/i.test(t); }
   function severity(cat, text) {
     if (/\b(mass shooting|massacre|(?:dozens|scores|hundreds) (?:of )?(?:\w+ )?(?:dead|killed|casualties|feared dead)|(?:kill(?:s|ed|ing)?|dead)(?: at least| more than| over)? (?:[1-9]\d|\d{3,})|(?:[1-9]\d|\d{3,}) (?:people )?(?:killed|dead)|tsunami warning|magnitude [78]|m ?[78]\.\d)\b/i.test(text)) return 5;
     if (/\b(kill(?:s|ed)?|dead|deadly|dies|casualties|evacuat\w+|state of emergency|martial law|hostages?|active shooter|gunm[ae]n|explosions?|missiles?|air ?strikes?|ablaze|airport closed|airspace closed|port closed|blockade|magnitude 6|m ?6\.\d)\b/i.test(text)) return 4;
@@ -231,5 +233,5 @@
 
   function nearSites(items) { return items.filter(function (i) { return i.cat !== 'cyber' && i.loc.sites.length; }); }
 
-  return { process: process, classify: classify, locate: locate, severity: severity, siteMatchers: siteMatchers, nearSites: nearSites, patterns: patterns, km: km, host: host, CATEGORIES: CATEGORIES, COUNTRIES: COUNTRIES };
+  return { process: process, classify: classify, locate: locate, massAttack: massAttack, severity: severity, siteMatchers: siteMatchers, nearSites: nearSites, patterns: patterns, km: km, host: host, CATEGORIES: CATEGORIES, COUNTRIES: COUNTRIES };
 });
