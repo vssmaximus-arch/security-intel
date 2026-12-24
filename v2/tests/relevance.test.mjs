@@ -1,0 +1,12 @@
+// Run: GEMINI_API_KEY=... node v2/tests/relevance.test.mjs   Checks with the real AI that only Dell-relevant news gets through.
+import fs from 'fs'; import os from 'os'; import path from 'path';
+const TMP = path.join(os.tmpdir(), 'infohub-relevance.mjs'), log = console.log;
+fs.writeFileSync(TMP, fs.readFileSync(new URL('../../Worker.js', import.meta.url), 'utf8') + '\nexport { _aiClassifyBatch as judge };');
+console.log = () => {}; const { judge } = await import('file://' + TMP.replace(/\\/g, '/')); console.log = log;
+const DROP = ['Police confirm human remains found near Bundaberg', 'Man charged with murder after woman found dead in Brisbane home', 'Ukraine is already bankrupt, says Russian Foreign Intelligence Chief', 'Ukrainian forces\u2019 offensive potential exhausted due to losses \u2014 Russian lawmaker', 'Photos show how close historic Waverley Mill came to disaster', 'WA road toll reaches 200 for the first time in almost two decades', 'US forward Wilson to leave Portland Thorns', 'Teenager stabbed at house party in Melbourne suburb'];
+const KEEP = [['Severe storms hit Sydney, flights delayed and thousands without power', 'Sydney', 'AU'], ['Gunman opens fire at Austin office park, several injured', 'Austin'], ['Houthi drones target Riyadh', 'Riyadh'], ['Rail workers begin 48-hour strike across Germany', null], ['Magnitude 7.1 earthquake strikes near Osaka, tsunami warning issued', 'Osaka'], ['Port of Rotterdam terminal shut by fire, containers diverted', 'Rotterdam'], ['Protesters block roads to Bengaluru airport', 'Bengaluru']];
+const list = [...DROP, ...KEEP.map(k => k[0])].map((title, i) => ({ id: String(i), title, summary: '', category: 'UNKNOWN', country: 'GLOBAL', region: 'Global', lat: 0, lng: 0 }));
+await judge(process.env, list); let ok = 0, n = 0; const t = (c, m) => { n++; if (c) ok++; else log('FAIL', m); };
+list.forEach((m, i) => { log(m.category.padEnd(15), m.severity, (m.place || '-').padEnd(12), String(m.distance_km ?? '-').padEnd(5), m.title.slice(0, 62), '|', m.impact || '');
+  if (i < DROP.length) t(m.category === 'NOT_RELEVANT', 'should be dropped: ' + m.title); else { const w = KEEP[i - DROP.length]; t(m.ai === 2 && m.category !== 'NOT_RELEVANT', 'should be kept: ' + m.title); if (w[1]) t(Number(m.distance_km) < 120, 'position near a Dell site: ' + m.title + ' ' + m.place + ' ' + m.lat + ',' + m.lng); } });
+log(`[RELEVANCE-TEST] Results: ${ok}/${n} passed`); process.exit(ok >= n - 1 ? 0 : 1);

@@ -72,10 +72,16 @@
     ['political', /\b(sanctions?|embargo\w*|export controls?|(?:summons?|summoned|expels?|expelled|recalls?) .{0,30}(?:ambassadors?|diplomats?|envoys?)|travel ban|snap elections?|impeach\w*|no[- ]confidence|dissolves? parliament)\b/i]
   ];
 
+  var PETTY = /\b(murder\w*|homicide|manslaughter|human remains|body (?:was )?found|found dead|missing (?:man|woman|person|girl|boy|teen\w*|child)|domestic violence|stabb(?:ing|ed|ings)|shot dead|shootings?|robber\w*|kidnap\w*|abduct\w*|police (?:confirm|appeal|charge)\w*)\b/i;
+  var PUBLIC = /\b(terror\w*|active shooter|mass (?:shooting|stabbing|casualt\w*)|massacre|gunmen|militants?|bomb\w*|hostages?|airport|station|mall|shopping cent\w*|hotel|office|embassy|consulate|school|university|church|mosque|synagogue|(?:[3-9]|\d{2,}|dozens|several) (?:people )?(?:killed|dead|shot|stabbed|injured|wounded|kidnapped|abducted))\b/i;
+  var TALK = /(?:\u2014|\u2013| - |,) ?(?:says? )?(?:\w+ ){0,3}(?:expert|lawmaker|diplomat|envoy|analyst|mp|senator|official|spokes\w+|chief|ambassador)$|^(?:opinion|analysis|explainer|why |how |what we know)/i;
+
   function classify(title, summary) {
     var t = String(title || ''), s = String(summary || '');
     if (NOISE.test(t)) return { cat: null, why: 'Sport, entertainment, markets or background story' };
     if (COURT.test(t)) return { cat: null, why: 'Court reporting on a past event' };
+    if (PETTY.test(t) && !PUBLIC.test(t)) return { cat: null, why: 'Local crime with no wider threat' };
+    if (TALK.test(t)) return { cat: null, why: 'Statement or commentary, not an event' };
     var i, m;
     for (i = 0; i < RULES.length; i++) {
       m = t.match(RULES[i][1]);
@@ -88,7 +94,7 @@
   var AI_CAT = { ARMED_CONFLICT: 'conflict', TERRORISM_CRIME: 'violence', CIVIL_UNREST: 'unrest', NATURAL_HAZARD: 'hazard', SUPPLY_CHAIN: 'supply', TRANSPORT: 'transport', LABOUR: 'labour', INFRASTRUCTURE: 'infra', HEALTH: 'health', CYBER_SECURITY: 'cyber', WORKFORCE: null, GEOPOLITICAL: 'political', NOT_RELEVANT: null };
   function sort(r, title) {
     if (COURT.test(title)) return { cat: null, why: 'Court reporting on a past event' };
-    if (r.ai && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(r.category === 'GEOPOLITICAL' ? 3 : 5, Math.max(2, +r.severity || 3)) };
+    if (r.ai === 2 && AI_CAT.hasOwnProperty(r.category)) return { cat: AI_CAT[r.category], why: AI_CAT[r.category] ? 'Sorted by AI' : 'AI judged it not relevant', sev: Math.min(r.category === 'GEOPOLITICAL' ? 3 : 5, Math.max(2, +r.severity || 3)) };
     return classify(title, r.summary);
   }
 
@@ -130,7 +136,17 @@
       out.km = Math.round(best.d); if (best.d <= 200) out.sites = [best.s];
       return out;
     }
-    matchers.forEach(function (m) { if (m.re.test(t)) out.sites.push(m.site); });
+    // Keep the AI's city when it found one: it is a real position, so distance to a site can be measured.
+    var geo = item.geo === 'city' && isFinite(+item.lat) && isFinite(+item.lng);
+    if (!geo) matchers.forEach(function (m) { if (m.re.test(t)) out.sites.push(m.site); });
+    if (geo) {
+      var bs = null; sites.forEach(function (s) { var d = km(+item.lat, +item.lng, s.lat, s.lon); if (!bs || d < bs.d) bs = { d: d, s: s }; });
+      var own2 = COUNTRIES.filter(function (x) { return x.name === item.country; })[0] || COUNTRIES.filter(function (x) { return x.re.test(String(item.country || '')); })[0];
+      out.basis = 'place'; out.place = String(item.place || ''); out.lat = +item.lat; out.lon = +item.lng; out.km = Math.round(bs.d); out.near = bs.s;
+      if (bs.d <= 30) out.sites = [bs.s];
+      out.iso = own2 ? own2.iso : bs.d < 300 ? bs.s.country : null; out.country = own2 ? own2.name : item.country && !/^global$/i.test(item.country) ? item.country : null; out.region = own2 ? own2.region : /^(AMER|EMEA|APJC|LATAM)$/.test(item.region) ? item.region : bs.s.region;
+      return out;
+    }
     if (out.sites.length) {
       var s0 = out.sites[0]; out.basis = 'city'; out.lat = s0.lat; out.lon = s0.lon; out.region = s0.region;
       var own = COUNTRIES.filter(function (x) { return x.iso === s0.country; })[0]; out.country = own ? own.name : null; out.iso = s0.country;
@@ -161,7 +177,7 @@
       if (!r || !r.title || seen.has(String(r.id))) return; seen.add(String(r.id));
       var title = String(r.title).replace(/\s+/g, ' ').trim(), c = sort(r, title), loc = locate(r, sites, matchers), ts = Date.parse(r.time);
       var it = { id: String(r.id), title: title, summary: String(r.summary || '').trim(), link: /^https?:\/\//i.test(r.link) ? r.link : '', source: host(r.link) || host(r.source),
-        ts: isNaN(ts) ? 0 : ts, dated: r.dated === true, cat: c.cat, why: c.why, loc: loc, sev: c.cat ? (c.sev || severity(c.cat, title)) : 0, also: [] };
+        ts: isNaN(ts) ? 0 : ts, dated: r.dated === true, impact: String(r.impact || '').slice(0, 160), cat: c.cat, why: c.why, loc: loc, sev: c.cat ? (c.sev || severity(c.cat, title)) : 0, also: [] };
       if (disliked.has(it.id)) { it.cat = null; it.why = 'You marked this not useful'; }
       if (!it.cat) { hidden.push(it); return; }
       var age = Math.max(0, (now - it.ts) / 36e5);

@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: node v2/tests/core.test.js && node v2/tests/worker.test.mjs
+      - name: Relevance to Dell with real AI
+        run: node v2/tests/relevance.test.mjs
       - name: Cyber attacks builder with real AI
         run: python scripts/update_cyber_attacks.py
       - name: Whole Worker with real AI

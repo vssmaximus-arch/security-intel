@@ -18,22 +18,8 @@
     pts.forEach(function (p) { L.circleMarker([p.lat, p.lon], { radius: p.r || 9, color: I.css('--s' + (p.sev || 3)), weight: 2, fillOpacity: .4 }).bindTooltip(p.tip).addTo(m); });
     m.setTaken(pts.map(function (p) { return { lat: p.lat, lon: p.lon, r: p.r || 9 }; }));
   }
-  function km(a, b, c, d) { return C.km(a, b, c, d); }
 
   /* Crisis watch */
-  function nearSites() {
-    var r = +(I.store.get('ih2_radius', '100')), rows = [];
-    Promise.all([cached('/weather/disasters'), cached('/aviation/disruptions')].map(function (p) { return p.catch(function () { return {}; }); })).then(function (d) {
-      var ev = (d[0].events || []).filter(function (e) { return Date.now() - Date.parse(e.time) < 10 * 864e5; }).map(function (e) { return { lat: +e.lat, lon: +(e.lng == null ? e.lon : e.lng), title: e.title, link: e.link, what: e.source }; })
-        .concat((d[1].disruptions || []).map(function (e) { return { lat: +e.lat, lon: +e.lng, title: e.airport_name + ' restricted', link: e.link, what: 'Airport' }; }))
-        .concat(S.data.shown.filter(function (i) { return i.loc.basis === 'exact'; }).map(function (i) { return { lat: i.loc.lat, lon: i.loc.lon, title: i.title, link: i.link, what: i.source }; }));
-      ev.forEach(function (e) { if (!isFinite(e.lat) || !isFinite(e.lon)) return; var b = null; I.sites.forEach(function (s) { if (S.region !== 'ALL' && s.region !== S.region) return; var k = km(e.lat, e.lon, s.lat, s.lon); if (!b || k < b.k) b = { k: k, s: s }; }); if (b && b.k <= r) rows.push({ k: b.k, s: b.s.name, e: e }); });
-      S.data.shown.forEach(function (i) { if (i.loc.basis === 'city' && i.cat !== 'cyber' && I.inRegion(i)) rows.push({ k: 0, s: i.loc.sites[0].name, e: { title: i.title, link: i.link, what: i.source } }); });
-      rows.sort(function (a, b) { return a.k - b.k; });
-      put('p-near', table(['Dell site', 'Distance', 'Event'], rows.slice(0, 40).map(function (x) { return '<tr><td><b>' + h(x.s) + '</b></td><td class="n">' + (x.k ? Math.round(x.k) + ' km' : 'Same city') + '</td><td>' + link(x.e.link, x.e.title) + '<div class="meta">' + h(x.e.what) + '</div></td></tr>'; }), 'Nothing reported within ' + r + ' km of a Dell site.'));
-    });
-  }
-
   function pressure() {
     var by = {}, W = { conflict: 3, violence: 3, unrest: 2, hazard: 2, infra: 1, transport: 1, labour: 1, supply: 1, health: 1 };
     S.data.shown.forEach(function (i) { if (!W[i.cat] || !i.loc.country || !I.inRegion(i)) return; var b = by[i.loc.country] = by[i.loc.country] || { c: i.loc.country, n: 0, s: 0, max: 0, cats: {}, top: i }; b.n += 1 + i.also.length; b.s += W[i.cat] * i.sev; b.cats[i.cat] = 1; if (i.sev > b.max) { b.max = i.sev; b.top = i; } });
@@ -45,7 +31,6 @@
     fill('crisis', stack(
       sec('Countries under most pressure', 'Scored from the last 48 hours of reports: how many, how severe and what kind. More reporting raises a score, so treat it as a prompt to look closer.',
         table(['Country', 'Pressure', 'Reports', 'Most serious report', 'AI view'], p.map(function (b) { var k = Object.keys(b.cats).map(function (c) { return C.CATEGORIES[c].toLowerCase(); }); return '<tr><td><b>' + h(b.c) + '</b><div class="meta">' + h(k.join(', ')) + '</div></td><td><span class="meter sev' + b.max + '"><i style="width:' + Math.max(4, Math.round(b.s / top * 100)) + '%"></i></span></td><td class="n">' + b.n + '</td><td>' + link(b.top.link, b.top.title) + '</td><td><button class="btn" type="button" data-risk="' + h(b.c) + '">Assess</button></td></tr>'; }), 'No reports for this region.')) +
-      '<section><div class="head"><h2>Near Dell sites</h2><select class="ctl" id="radius" aria-label="Distance">' + [25, 50, 100, 200, 500].map(function (k) { return '<option value="' + k + '"' + (I.store.get('ih2_radius', '100') === String(k) ? ' selected' : '') + '>Within ' + k + ' km</option>'; }).join('') + '</select></div><p class="hint">News in a site city, plus earthquakes, disasters and airport restrictions measured from the nearest site.</p><div id="p-near"><p class="empty">Loading</p></div></section>' +
       slot('p-conv', 'Several sources agree', 'Countries where independent sources are reporting at the same time.') +
       slot('p-mood', 'Regional mood', 'An AI score of each region\u2019s reports. Higher means more serious.') +
       slot('p-conf', 'Conflict and humanitarian reports', 'From ReliefWeb, run by the United Nations.') +
@@ -53,7 +38,6 @@
       slot('p-oref', 'Israel civil defence alerts', 'Rocket and missile warnings from Home Front Command. Not a replacement for the official app.') +
       slot('p-rad', 'Radiation readings', 'Volunteer sensors from Safecast in the last 30 days. Not an official safety warning.') +
       slot('p-debt', 'Public debt', 'Reference figures for 2024, not live.')));
-    nearSites();
     cached('/convergence').then(function (d) { put('p-conv', table(['Country', 'Sources', 'Reports', 'Latest'], (d.alerts || []).slice(0, 12).map(function (x) { return '<tr><td><b>' + h(String(x.country).replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); })) + '</b></td><td class="n">' + h(x.sourceCount) + '</td><td class="n">' + h(x.incidentCount) + '</td><td>' + h(x.latestTitle) + '</td></tr>'; }), 'No country is being reported by several sources right now.')); }).catch(bad('p-conv', 'Source agreement'));
     cached('/ai/sentiment').then(function (d) { put('p-mood', table(['Region', 'Score', 'Level', 'Direction', 'Reports'], Object.keys(d.regions || {}).map(function (k) { var x = d.regions[k]; return '<tr><td><b>' + h(k) + '</b></td><td class="n">' + h(x.score) + ' of 100</td><td>' + h(I.cut(String(x.label).charAt(0) + String(x.label).slice(1).toLowerCase(), 20)) + '</td><td>' + h(x.trend) + '</td><td class="n">' + h(x.count) + '</td></tr>'; }), 'No scores right now.')); }).catch(bad('p-mood', 'Regional mood'));
     cached('/conflict/events').then(function (d) { put('p-conf', table(['Report', 'Source'], (d.events || []).slice(0, 15).map(function (x) { return '<tr><td>' + link(x.url, x.title) + '</td><td>' + h(x.source) + '</td></tr>'; }), 'No reports.')); }).catch(bad('p-conf', 'Conflict reports'));
@@ -216,7 +200,7 @@
     else if (t.dataset.unwatch) { I.store.set('ih2_flights', JSON.stringify(saved().filter(function (x) { return x !== t.dataset.unwatch; }))); watched(); }
     else if (t.dataset.tvx) { TV.splice(+t.dataset.tvx, 1); saveTv(); stopTv(); tv(); }
   });
-  document.addEventListener('change', function (e) { if (e.target.id === 'camc') cams(e.target.value); else if (e.target.id === 'radius') { I.store.set('ih2_radius', e.target.value); nearSites(); } });
+  document.addEventListener('change', function (e) { if (e.target.id === 'camc') cams(e.target.value); });
   document.addEventListener('submit', function (e) { e.preventDefault(); var f = e.target, q = f.elements.q.value.trim(); if (!q) return; if (f.id === 'say') { f.reset(); ask(q); } else if (f.dataset.kind === 'flight') findFlight(q); else if (f.dataset.kind === 'ship') findShip(q);
     else if (f.dataset.kind === 'tv') { var y = q.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})/); if (!y) { I.toast('That is not a YouTube video address.'); return; } TV.push([f.elements.n.value.trim().slice(0, 40), 'yt:' + y[1]]); saveTv(); stopTv(); tv(); } });
   I.start();

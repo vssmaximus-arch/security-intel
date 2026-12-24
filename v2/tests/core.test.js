@@ -17,7 +17,13 @@ t('tax', cat('California mulls a billionaire tax, revealing a deeply divided sta
 t('robodog', cat('How a robodog triggered an Indian academic scandal'), null);
 t('vaccine', cat('US says that it will review Moderna flu vaccine it previously declined'), null);
 t('port', cat('Port closure causes container backlog at Los Angeles Port'), 'supply');
-t('shooting', cat('Two men arrested over deadly Sydney pub shooting'), 'violence');
+t('single shooting is local crime', cat('Two men arrested over deadly Sydney pub shooting'), null);
+t('human remains', cat('Police confirm human remains found near Bundaberg'), null);
+t('murder', cat('Man charged with murder after Brisbane stabbing'), null);
+t('mass shooting kept', cat('Mass shooting at Sydney shopping centre'), 'violence');
+t('airport attack kept', cat('Three killed in stabbing at Frankfurt airport'), 'violence');
+t('claim, not event', cat('Ukrainian forces\u2019 offensive potential exhausted, war in Donbas \u2014 Russian lawmaker'), null);
+{ const p = C.locate({ title: 'Factory fire forces evacuation', geo: 'city', place: 'Penrith', country: 'Australia', region: 'APJC', lat: -33.75, lng: 150.69 }, SITES, M); t('AI city distance', p.basis === 'place' && p.km > 5 && p.km < 80 && p.iso === 'AU', true); }
 t('flood', cat('Flooding forces evacuations in Chennai'), 'hazard');
 t('strike', cat('Rail workers go on strike across Germany'), 'labour');
 t('cyber', cat('New ransomware group targets hospitals'), 'cyber');
@@ -26,8 +32,8 @@ t('Nigeria is not Niger', loc('Nigerian troops repel militants').country, 'Niger
 t('Muscat is Oman', loc('Explosion reported in Muscat').country, 'Oman');
 t('city match', loc('Two men arrested over deadly Sydney pub shooting').sites[0].name, 'Sydney');
 t('country centre gives no distance', loc('Australian bushfires spread', { lat: -25.27, lng: 133.77, source: 'https://www.theguardian.com/x' }).km, null);
-t('AI category used', C.process([{ id: 1, title: 'Strange headline', ai: 1, category: 'CIVIL_UNREST', severity: 4 }], SITES).shown[0].cat, 'unrest');
-t('AI rejection used', C.process([{ id: 1, title: 'Bomb scene in new film', ai: 1, category: 'NOT_RELEVANT' }], SITES).shown.length, 0);
+t('AI category used', C.process([{ id: 1, title: 'Strange headline', ai: 2, category: 'CIVIL_UNREST', severity: 4 }], SITES).shown[0].cat, 'unrest');
+t('AI rejection used', C.process([{ id: 1, title: 'Bomb scene in new film', ai: 2, category: 'NOT_RELEVANT' }], SITES).shown.length, 0);
 t('victim not attacker', loc('Russian missile attacks on Ukraine kill at least 19 people').country, 'Ukraine');
 t('demonym after in', loc('Afghanistan says 12 killed in Pakistani airstrikes').country, 'Afghanistan');
 t('USGS gives distance', loc('M 6.1 earthquake near Tokyo, Japan', { lat: 35.7, lng: 139.8, source: 'https://earthquake.usgs.gov/x' }).km < 20, true);

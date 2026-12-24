@@ -84,12 +84,13 @@
 
   function when(i) { return i.dated ? ago(i.ts) : 'no publish date'; }
   function where(i) {
+    if (i.loc.basis === 'place') return i.loc.place + (i.loc.country && i.loc.country !== i.loc.place ? ', ' + i.loc.country : '');
     if (i.loc.basis === 'exact') return i.loc.km + ' km from ' + i.loc.sites.map(function (s) { return s.name; }).join('') ;
     if (i.loc.sites.length) return i.loc.sites.map(function (s) { return s.name; }).slice(0, 2).join(', ');
     return i.loc.country || 'Location not stated';
   }
   function row(i) {
-    var place = i.loc.sites.length ? '<span class="near">' + h(where(i)) + '</span>' : h(i.loc.country || 'Location not stated');
+    var place = i.loc.sites.length ? '<span class="near">' + h(where(i)) + '</span>' : h(where(i));
     return '<li><button class="item sev' + i.sev + '" type="button" data-id="' + h(i.id) + '" aria-current="' + (S.sel === i.id) + '"><span class="dot" role="img" aria-label="' + SEV[i.sev] + '"></span><span><strong>' + h(i.title) + '</strong><span class="meta">' + place + ', ' + h(C.CATEGORIES[i.cat].toLowerCase()) + '. ' + h(i.source) + (i.also.length ? ' and ' + i.also.length + ' more' : '') + ', ' + when(i) + '</span></span></button></li>';
   }
   function list() {
@@ -100,18 +101,50 @@
     out += '<li class="group">In a city with a Dell site <span>' + near.length + '</span></li>' + (near.length ? near.map(row).join('') : '<li class="empty">Nothing reported in a site city for this selection.</li>');
     out += '<li class="group">Elsewhere <span>' + rest.length + '</span></li>' + (rest.length ? rest.slice(0, 150).map(row).join('') : '<li class="empty">No other incidents match. Clear the search or choose another region.</li>');
     if (none.length) out += '<li class="group">No single country <span>' + none.length + '</span></li>' + none.map(row).join('');
-    chips(); var hid = S.data.hidden;
+    chips(); siteAlerts(); var hid = S.data.hidden;
     out += '<li class="group">Filtered out <span><button class="btn" type="button" id="tog" aria-expanded="' + S.hiddenOpen + '">' + (S.hiddenOpen ? 'Hide' : 'Show') + ' ' + hid.length + '</button></span></li>';
     if (S.hiddenOpen) out += hid.slice(0, 200).map(function (i) { return '<li class="item" style="cursor:default"><span></span><span>' + link(i.link, i.title) + '<span class="meta" style="display:block">' + h(i.why) + '. ' + h(i.source) + '</span></span></li>'; }).join('');
     el.innerHTML = out; el.scrollTop = top;
   }
 
+  /* Dell site alerts: what is happening at or near a site, nearest and most serious first */
+  function radius() { return +store.get('ih2_radius', '100') || 100; }
+  function hiddenAlerts() { try { return JSON.parse(sessionStorage.getItem('ih2_alerts_hidden') || '[]'); } catch (e) { return []; } }
+  var PHYS = { conflict: 1, violence: 1, unrest: 1, hazard: 1, transport: 1, labour: 1, infra: 1, health: 1, supply: 1 };
+  function action(sev, k, wide) {
+    if (wide) return sev >= 5 ? ['Notify regional lead', 4] : ['Monitor closely', 3];
+    if (sev >= 4 && k < 30) return ['Alert security team', 5]; if (sev >= 4 && k < 100) return ['Notify regional lead', 4];
+    return sev >= 3 && k < 50 ? ['Monitor closely', 3] : ['For awareness', 2];
+  }
+  function siteAlerts() {
+    var soft = function (p) { return p.catch(function () { return {}; }); };
+    Promise.all([soft(cached('/weather/disasters')), soft(cached('/gdacs/rss')), soft(cached('/aviation/disruptions'))]).then(function (d) {
+      var el = $('#alerts'); if (!el || !S.loaded) return; var R = radius(), out = [], seen = {}, gone = hiddenAlerts();
+      var ok = function (s) { return S.region === 'ALL' || s.region === S.region && inSub(s.country); };
+      var near = function (la, lo) { var b = null, n = 0; SITES.forEach(function (s) { if (!ok(s)) return; var k = C.km(la, lo, s.lat, s.lon); if (k <= R) n++; if (!b || k < b.k) b = { k: k, s: s }; }); return b && { k: b.k, s: b.s, n: n }; };
+      var add = function (id, x) { if (seen[x.title] || gone.indexOf(id) >= 0) return; seen[x.title] = 1; x.id = id; out.push(x); };
+      physical().forEach(function (i) {
+        if (!PHYS[i.cat] || !inRegion(i)) return; var b;
+        if (i.loc.basis === 'city') add(i.id, { k: 0, s: i.loc.sites[0], n: i.loc.sites.length, sev: i.sev, title: i.title, go: i.id, src: i.source, when: when(i), impact: i.impact });
+        else if (i.loc.basis === 'place' || i.loc.basis === 'exact') { b = near(i.loc.lat, i.loc.lon); if (b && b.k <= R) add(i.id, { k: b.k, s: b.s, n: b.n, sev: i.sev, title: i.title, go: i.id, src: i.source, when: when(i), impact: i.impact, at: i.loc.place }); }
+        if (i.sev >= 4 && i.loc.iso && /^(conflict|hazard|unrest|infra|transport)$/.test(i.cat)) { var c = SITES.filter(function (s) { return s.country === i.loc.iso && ok(s); }); if (c.length) add(i.id, { wide: true, k: 9999, s: c[0], n: c.length, country: i.loc.country, sev: i.sev, title: i.title, go: i.id, src: i.source, when: when(i), impact: i.impact }); }
+      });
+      (d[0].events || []).concat(d[1].items || []).forEach(function (e) { var la = parseFloat(e.lat), lo = parseFloat(e.lng == null ? e.lon : e.lng), ts = Date.parse(e.time || e.timestamp); if (!isFinite(la) || !isFinite(lo) || !la && !lo || !(Date.now() - ts < 3 * 864e5)) return; var b = near(la, lo); if (b && b.k <= R) add('n' + e.title, { k: b.k, s: b.s, n: b.n, sev: /red|critical/i.test(e.severity) ? 5 : /orange|high/i.test(e.severity) ? 4 : /green|low/i.test(e.severity) ? 2 : 3, title: e.title, link: e.link || e.url, src: e.source || 'GDACS', when: ago(ts) }); });
+      (d[2].disruptions || []).forEach(function (e) { if (e.lat == null) return; var b = near(+e.lat, +e.lng); if (b && b.k <= R) add('a' + e.airport_name, { k: b.k, s: b.s, n: b.n, sev: 3, title: e.airport_name + ': restricted', link: e.link, src: /ONGOING/.test(e.source_type || '') ? 'Standing entry, confirm before travel' : 'Live report', when: '' }); });
+      out.forEach(function (x) { x.act = action(x.sev, x.k, x.wide); });
+      out.sort(function (a, b) { return b.act[1] - a.act[1] || a.k - b.k || b.sev - a.sev; });
+      el.innerHTML = out.length ? out.slice(0, 40).map(function (x) {
+        return '<article class="alert sev' + x.act[1] + '"><div class="act"><i class="dot"></i>' + x.act[0] + '<button type="button" class="hide" data-hide="' + h(x.id) + '" aria-label="Hide this alert">Hide</button></div><b>' + (x.wide ? h(x.country) + ', whole country' : 'Dell ' + h(x.s.name)) + '</b><span class="km">' + (x.wide ? x.n + (x.n > 1 ? ' Dell sites' : ' Dell site') : x.k < 1 ? 'Same city' : Math.round(x.k) + ' km' + (x.at ? ', ' + h(x.at) : '')) + '</span>' +
+          (x.go ? '<button type="button" class="ttl" data-id="' + h(x.go) + '">' + h(x.title) + '</button>' : '<div class="ttl">' + link(x.link, x.title) + '</div>') + (x.impact ? '<p>' + h(x.impact) + '</p>' : '') + '<div class="meta">' + h(x.src) + (x.when ? ', ' + x.when : '') + '</div></article>';
+      }).join('') : '<p class="empty"><b>No alerts within ' + R + ' km</b>Nothing reported at or near a Dell site in this region.</p>';
+    });
+  }
   function chips() {
     var e = $('#chips'); if (!e) return; var a = filtered(true), n = {}; a.forEach(function (i) { n[i.cat] = (n[i.cat] || 0) + 1; });
     e.innerHTML = '<button type="button" data-cat="" aria-pressed="' + !S.cat + '">All <em>' + a.length + '</em></button>' + Object.keys(C.CATEGORIES).map(function (k) { return '<button type="button" data-cat="' + k + '" aria-pressed="' + (S.cat === k) + '">' + C.CATEGORIES[k] + ' <em>' + (n[k] || 0) + '</em></button>'; }).join('');
   }
   function overview() {
-    $('#main').innerHTML = '<div class="over"><div class="chips" id="chips" role="group" aria-label="Type of incident"></div><div class="desk"><section class="col" aria-label="Incidents"><div class="bar"><input id="q" type="search" placeholder="Search incidents, places or sources" aria-label="Search incidents" value="' + h(S.q) + '"><select id="sort" aria-label="Order"><option value="rel">Most relevant</option><option value="new"' + (S.sort === 'new' ? ' selected' : '') + '>Newest</option></select><select id="hday" aria-label="Period">' + [['w1', 'Last hour'], ['w6', 'Last 6 hours'], ['w24', 'Last 24 hours'], ['', 'Latest 48 hours'], ['w168', 'Last 7 days']].map(function (o) { return '<option value="' + o[0] + '"' + (S.win === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div><ul class="list" id="list"></ul></section><section class="stage" aria-label="Map"><div id="map"></div><div class="layers"><button class="btn" type="button" data-layer="heat" aria-pressed="' + S.heat + '">Heatmap</button><button class="btn" type="button" data-layer="nature" aria-pressed="' + S.nature + '">Nature events</button></div><div class="key">' +
+    $('#main').innerHTML = '<div class="over"><div class="chips" id="chips" role="group" aria-label="Type of incident"></div><div class="desk"><section class="alerts" aria-labelledby="al-h"><div class="group"><h2 id="al-h">Dell site alerts</h2><select class="ctl" id="radius" aria-label="Distance from a Dell site">' + [25, 50, 100, 200, 500].map(function (k) { return '<option value="' + k + '"' + (radius() === k ? ' selected' : '') + '>Within ' + k + ' km</option>'; }).join('') + '</select></div><div id="alerts"><p class="empty">Loading</p></div></section><section class="col" aria-label="Incidents"><div class="bar"><input id="q" type="search" placeholder="Search incidents, places or sources" aria-label="Search incidents" value="' + h(S.q) + '"><select id="sort" aria-label="Order"><option value="rel">Most relevant</option><option value="new"' + (S.sort === 'new' ? ' selected' : '') + '>Newest</option></select><select id="hday" aria-label="Period">' + [['w1', 'Last hour'], ['w6', 'Last 6 hours'], ['w24', 'Last 24 hours'], ['', 'Latest 48 hours'], ['w168', 'Last 7 days']].map(function (o) { return '<option value="' + o[0] + '"' + (S.win === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div><ul class="list" id="list"></ul></section><section class="stage" aria-label="Map"><div id="map"></div><div class="layers"><button class="btn" type="button" data-layer="heat" aria-pressed="' + S.heat + '">Heatmap</button><button class="btn" type="button" data-layer="nature" aria-pressed="' + S.nature + '">Nature events</button></div><div class="key">' +
       [5, 4, 3, 2].map(function (s) { return '<span class="sev' + s + '"><i class="dot"></i>' + SEV[s] + '</span>'; }).join('') + '<span><i class="sq"></i>Dell site</span></div><div id="detail"></div></section></div></div>';
     mapInit(); list(); pins(); detail(); days('#hday', S.day || S.win);
   }
@@ -183,8 +216,8 @@
   function pick(id) { S.sel = id; document.querySelectorAll('.item[data-id]').forEach(function (b) { b.setAttribute('aria-current', b.dataset.id === id); }); detail(); var i = find(id); if (map && i && i.loc.lat !== null) map.setView([i.loc.lat, i.loc.lon], i.loc.basis === 'country' ? 4 : 8, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches }); }
   function detail() {
     var el = $('#detail'), i = S.sel && find(S.sel); if (!el) return; if (!i) { el.innerHTML = ''; return; }
-    var basis = { exact: 'Position published by the source', city: 'City named in the headline', country: 'Country only. No distance to a site can be given', none: 'No place named in the headline' }[i.loc.basis];
-    el.innerHTML = '<article class="detail" aria-labelledby="dh"><button class="btn x" type="button" id="close">Close</button><div class="in"><span class="chip sev' + i.sev + '"><i class="dot"></i>' + SEV[i.sev] + ', ' + h(C.CATEGORIES[i.cat].toLowerCase()) + '</span><h2 id="dh" tabindex="-1">' + h(i.title) + '</h2>' + (i.summary && i.summary !== i.title ? '<p>' + h(cut(i.summary, 500)) + '</p>' : '') +
+    var basis = { exact: 'Position published by the source', city: 'City named in the headline', country: 'Country only. No distance to a site can be given', none: 'No place named in the headline', place: 'City identified by AI. About ' + i.loc.km + ' km from Dell ' + (i.loc.near ? h(i.loc.near.name) : 'site') }[i.loc.basis];
+    el.innerHTML = '<article class="detail" aria-labelledby="dh"><button class="btn x" type="button" id="close">Close</button><div class="in"><span class="chip sev' + i.sev + '"><i class="dot"></i>' + SEV[i.sev] + ', ' + h(C.CATEGORIES[i.cat].toLowerCase()) + '</span><h2 id="dh" tabindex="-1">' + h(i.title) + '</h2>' + (i.impact ? '<p><b>Possible effect:</b> ' + h(i.impact) + '</p>' : '') + (i.summary && i.summary !== i.title ? '<p>' + h(cut(i.summary, 500)) + '</p>' : '') +
       '<dl><dt>Where</dt><dd>' + h(where(i)) + '</dd><dt>Basis</dt><dd>' + basis + '</dd><dt>Source</dt><dd>' + h(i.source) + '</dd><dt>' + (i.dated ? 'Published' : 'Collected') + '</dt><dd>' + h(i.ts ? new Date(i.ts).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }) : 'Unknown') + '</dd><dt>Why shown</dt><dd>' + h(i.why) + '</dd></dl>' +
       (i.also.length ? '<div><h3>Also reported by</h3><ul>' + i.also.slice(0, 6).map(function (a) { return '<li>' + link(a.link, a.source || 'Source') + '</li>'; }).join('') + '</ul></div>' : '') + '</div><footer>' + (i.link ? '<a class="btn main" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="' + h(i.link) + '">Open source</a>' : '') + '<button class="btn" type="button" data-vote="up">Useful</button><button class="btn" type="button" data-vote="down">Not useful</button></footer></article>';
     $('#dh').focus({ preventScroll: true });
@@ -204,14 +237,36 @@
   function fail(view, what) { return function () { fill(view, '<div class="note"><b>' + what + ' did not load.</b> Select Refresh to try again.</div>'); }; }
   function table(heads, rows, none) { return rows.length ? '<div class="sheet"><table><thead><tr>' + heads.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<div class="sheet"><p class="empty">' + none + '</p></div>'; }
 
+  /* Travel: one country at a time, with what changed recently */
+  var LV = { 1: 'Exercise normal safety precautions', 2: 'Exercise a high degree of caution', 3: 'Reconsider your need to travel', 4: 'Do not travel' }, US = { 1: 'Exercise normal precautions', 2: 'Exercise increased caution', 3: 'Reconsider travel', 4: 'Do not travel' };
+  function day(s) { var t = Date.parse(s); if (isNaN(t)) return 'date not given'; var d = new Date(t), n = Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(d.toISOString().slice(0, 10))) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? n + ' days ago' : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function badge(l, small) { return '<span class="tl tl' + (+l || 0) + (small ? ' sm' : '') + '">' + (small ? '' : 'Level ') + (+l || '?') + '</span>'; }
+  function lines(s) { return String(s || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z\u2018\u201c'"])/).filter(function (x) { return x.length > 3; }); }
   function travel() {
-    page('Travel advisories', 'Australian Government Smartraveller levels, highest first. Always confirm on smartraveller.gov.au before approving travel.', '<input class="ctl" id="tq" type="search" placeholder="Find a country" aria-label="Find a country">');
+    page('Travel advice', 'Official Australian Government advice from Smartraveller, with the United States level beside it.', '<span id="tchk" class="meta"></span>');
     cached('/traveladvisories').then(function (d) {
-      var L4 = { 1: 'Normal precautions', 2: 'High degree of caution', 3: 'Reconsider travel', 4: 'Do not travel' }, isos = {}; SITES.forEach(function (s) { isos[s.country] = 1; });
-      var a = (d.advisories || []).filter(function (x) { return x.country; }).sort(function (x, y) { return (y.level || 0) - (x.level || 0) || String(x.country).localeCompare(y.country); });
-      var draw = function (q) { fill('travel', table(['Country', 'Level', 'Dell site', 'Advice'], a.filter(function (x) { return String(x.country).toLowerCase().indexOf(q) >= 0; }).map(function (x) { return '<tr><td><b>' + h(x.country) + '</b></td><td><span class="lvl lvl' + (+x.level || 0) + '">' + (+x.level || '') + ' ' + h(L4[x.level] || 'Not stated') + '</span></td><td>' + (isos[x.country_code] ? 'Yes' : '') + '</td><td>' + h(cut(x.text, 260)) + '</td></tr>'; }), 'No country matches that search.')); };
-      draw(''); var t = $('#tq'); if (t) t.oninput = function () { draw(t.value.trim().toLowerCase()); };
-    }).catch(fail('travel', 'Travel advisories'));
+      var isos = {}; SITES.forEach(function (s) { (isos[s.country] = isos[s.country] || []).push(s); });
+      var a = (d.advisories || []).filter(function (x) { return x.country && x.country_code !== 'AU'; }).sort(function (x, y) { return String(x.country).localeCompare(y.country); });
+      var stamp = function (x) { return Date.parse(x.updated) || 0; }, recent = a.filter(function (x) { return Date.now() - stamp(x) < 7.5 * 864e5; }).sort(function (x, y) { return stamp(y) - stamp(x) || (isos[y.country_code] ? 1 : 0) - (isos[x.country_code] ? 1 : 0) || y.level - x.level; });
+      var dell = a.filter(function (x) { return isos[x.country_code]; }), high = dell.filter(function (x) { return x.level >= 3 || x.us && x.us.level >= 3; }).sort(function (x, y) { return y.level - x.level || (y.us ? y.us.level : 0) - (x.us ? x.us.level : 0); });
+      var btn = function (x, extra) { return '<li><button type="button" data-tc="' + h(x.country) + '">' + badge(x.level, 1) + '<span><b>' + h(x.country) + '</b>' + (isos[x.country_code] ? ' <em>Dell site</em>' : '') + (extra ? '<small>' + extra + '</small>' : '') + '</span></button></li>'; };
+      fill('travel', '<div class="trav"><div class="tleft"><label class="tpick"><span>Country</span><select class="ctl" id="tsel"><optgroup label="Countries with a Dell site">' + dell.map(function (x) { return '<option>' + h(x.country) + '</option>'; }).join('') + '</optgroup><optgroup label="All other countries">' + a.filter(function (x) { return !isos[x.country_code]; }).map(function (x) { return '<option>' + h(x.country) + '</option>'; }).join('') + '</optgroup></select></label><div id="tcard"></div></div>' +
+        '<aside><section><h2>Changed in the last 7 days</h2><ul class="tlist">' + (recent.length ? recent.slice(0, 14).map(function (x) { return btn(x, 'Updated ' + day(x.updated) + '. ' + h(cut(lines(x.text)[0], 110))); }).join('') : '<li class="empty">No advice has changed.</li>') + '</ul></section>' +
+        '<section><h2>Dell countries at level 3 or 4</h2><ul class="tlist">' + (high.length ? high.map(function (x) { return btn(x, isos[x.country_code].length + (isos[x.country_code].length > 1 ? ' Dell sites' : ' Dell site') + (x.us ? '. US level ' + x.us.level : '')); }).join('') : '<li class="empty">None right now.</li>') + '</ul></section></aside></div>');
+      $('#tchk').innerHTML = 'Smartraveller checked ' + ago(Date.parse(d.updated_at)) + (d.us_updated_at ? '. US advice checked ' + ago(Date.parse(d.us_updated_at)) : '');
+      var show = function (name) {
+        var x = a.find(function (y) { return y.country === name; }) || recent.find(function (y) { return isos[y.country_code]; }) || a[0]; if (!x || !$('#tcard')) return; store.set('ih2_country', x.country); $('#tsel').value = x.country;
+        document.querySelectorAll('[data-tc]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tc === x.country); });
+        var here = S.data.shown.filter(function (i) { return i.loc.iso === x.country_code || i.loc.country === x.country; }).slice(0, 6), sites = isos[x.country_code] || [], L = lines(x.text);
+        $('#tcard').innerHTML = '<article class="tcard tl-b' + (+x.level || 0) + '"><header><div>' + badge(x.level) + '<h2>' + h(x.country) + '</h2><p><b>' + h(LV[x.level] || 'Level not stated') + '</b></p><p class="meta">Smartraveller, updated ' + day(x.updated) + '</p></div>' + (x.us ? '<div class="usb"><span class="meta">United States</span>' + badge(x.us.level) + '<p>' + h(US[x.us.level]) + '</p><p class="meta">Updated ' + day(x.us.updated) + '</p></div>' : '') + '</header>' +
+          '<section><h3>What the advice says</h3><ul>' + L.map(function (s) { return '<li>' + h(s) + '</li>'; }).join('') + '</ul></section>' +
+          '<section><h3>Dell sites here</h3><p>' + (sites.length ? h(sites.map(function (s) { return s.name; }).join(', ')) : 'None.') + '</p></section>' +
+          '<section><h3>Reported here in the last 48 hours</h3>' + (here.length ? '<ul>' + here.map(function (i) { return '<li>' + link(i.link, i.title) + ' <span class="meta">' + SEV[i.sev] + ', ' + when(i) + '</span></li>'; }).join('') + '</ul>' : '<p>No relevant incidents reported.</p>') + '</section>' +
+          '<footer>' + (safe(x.url) ? '<a class="btn main" target="_blank" rel="noopener noreferrer" href="' + h(x.url) + '">Open full advice on Smartraveller</a>' : link('https://www.smartraveller.gov.au/destinations', 'Open Smartraveller')) + (x.us && safe(x.us.url) ? '<a class="btn" target="_blank" rel="noopener noreferrer" href="' + h(x.us.url) + '">Open US advice</a>' : '') + '</footer></article>';
+      };
+      show(store.get('ih2_country', '')); $('#tsel').onchange = function () { show($('#tsel').value); };
+      document.querySelectorAll('[data-tc]').forEach(function (b) { b.onclick = function () { show(b.dataset.tc); $('#tcard').scrollIntoView({ block: 'nearest' }); }; });
+    }).catch(fail('travel', 'Travel advice'));
   }
   function mentions() {
     page('Dell mentions', 'Public web reports that name Dell: layoffs, leaks and breaches. These are unverified and need checking at the source.');
@@ -252,6 +307,7 @@
     else if (t.dataset.cat !== undefined) { S.cat = t.dataset.cat; list(); pins(); }
     else if (t.dataset.layer) { S[t.dataset.layer] = !S[t.dataset.layer]; t.setAttribute('aria-pressed', S[t.dataset.layer]); pins(); }
     else if (t.dataset.hold) { var held = document.getElementById(t.dataset.hold).classList.toggle('held'); t.setAttribute('aria-pressed', held); t.textContent = held ? 'Play' : 'Pause'; }
+    else if (t.dataset.hide) { try { sessionStorage.setItem('ih2_alerts_hidden', JSON.stringify(hiddenAlerts().concat(t.dataset.hide).slice(-200))); } catch (err) { /* private mode */ } siteAlerts(); }
     else if (t.dataset.go) { var go = t.dataset.go; if (S.view !== 'overview') { location.hash = 'overview'; setTimeout(function () { pick(go); }, 120); } else pick(go); }
     else if (t.dataset.id) pick(t.dataset.id);
     else if (t.dataset.vote) vote(t.dataset.vote);
@@ -264,7 +320,7 @@
     else if (t.id === 'copy') { var p = $('#paper'); if (p) navigator.clipboard.writeText(p.innerText).then(function () { toast('Briefing copied'); }, function () { toast('Copying is blocked in this browser'); }); }
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value.trim(); list(); pins(); } });
-  document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'sort') { S.sort = t.value; list(); } else if (t.id === 'hday') pickDay(t.value); else if (t.id === 'day') { S.brief = t.value; render(); } });
+  document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'radius') { store.set('ih2_radius', t.value); siteAlerts(); } else if (t.id === 'sort') { S.sort = t.value; list(); } else if (t.id === 'hday') pickDay(t.value); else if (t.id === 'day') { S.brief = t.value; render(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel && $('#close')) $('#close').click(); });
   window.addEventListener('hashchange', route);
   window.IH2 = { API: API, S: S, C: C, $: $, h: h, cut: cut, link: link, safe: safe, ago: ago, get: get, cached: cached, page: page, fill: fill, fail: fail, table: table, toast: toast, where: where, when: when, inRegion: inRegion, css: css, worldMap: worldMap, place: place, store: store, cat: C.CATEGORIES, sites: SITES, SEV: SEV, views: VIEWS, render: render,
