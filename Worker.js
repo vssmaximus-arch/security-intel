@@ -3305,7 +3305,7 @@ async function callGroqChat(env, messages, opts = {}) {
   if (!env.GROQ_API_KEY) return { text: null, error: 'no_groq_key' };
   const maxTokens = opts.max_tokens || 1024;
   // Map Anthropic model names → appropriate Groq equivalents
-  const groqModel = aiModel(env, /sonnet|smart/.test(String(opts.model || '')) ? 'GROQ_SMART_MODEL' : 'GROQ_FAST_MODEL');
+  const groqModel = opts.exact || aiModel(env, /sonnet|smart/.test(String(opts.model || '')) ? 'GROQ_SMART_MODEL' : 'GROQ_FAST_MODEL');
   const body = {
     model: groqModel,
     reasoning_effort: 'low',
@@ -3327,6 +3327,11 @@ async function callGroqChat(env, messages, opts = {}) {
     });
     clearTimeout(tid);
     const json = await resp.json();
+    // Each free Groq model has its own daily limit, so try the other one once when this one has run out.
+    if (resp.status === 429 && !opts.exact) {
+      const other = ['GROQ_FAST_MODEL', 'GROQ_SMART_MODEL'].map(k => aiModel(env, k)).find(m => m !== groqModel);
+      if (other) return callGroqChat(env, messages, { ...opts, exact: other });
+    }
     if (!resp.ok) return { text: null, error: `http_${resp.status}` };
     const text = json.choices?.[0]?.message?.content || '';
     return { text, error: text ? null : 'empty_reply', model: groqModel };
