@@ -95,8 +95,8 @@
     q = q.toUpperCase().replace(/[\s-]/g, ''); var m = q.match(/^([A-Z]{2}|\d[A-Z]|[A-Z]\d)(\d{1,4}[A-Z]?)$/), id = m && ICAO[m[1]] ? ICAO[m[1]] + m[2] : q, fr = 'https://www.flightradar24.com/data/flights/' + encodeURIComponent(q.toLowerCase());
     put('found', '<div class="sheet"><p class="empty">Looking for ' + h(q) + '</p></div>');
     I.get('/logistics/track?icao24=' + encodeURIComponent(id)).then(function (d) {
-      var s = d.states && d.states[0]; if (!s || s.latitude == null) { put('found', '<div class="note"><b>' + h(q) + ' is not in the air or is out of coverage.</b> ' + link(fr, 'Check the schedule on Flightradar24') + '</div>'); return; }
-      put('found', '<div class="sheet pad"><h2>' + h(q) + ' is ' + (s.on_ground ? 'on the ground' : 'in the air') + '</h2><dl><dt>Position</dt><dd>' + s.latitude.toFixed(2) + ', ' + s.longitude.toFixed(2) + '</dd><dt>Altitude</dt><dd>' + Math.round(s.baro_altitude * 3.28084).toLocaleString('en-AU') + ' ft</dd><dt>Speed</dt><dd>' + (s.velocity == null ? 'Unknown' : Math.round(s.velocity * 3.6) + ' km/h') + '</dd></dl><p style="margin-top:12px">' + link(fr, 'Open on Flightradar24') + '</p></div>');
+      var s = d.states && d.states[0]; if (!s || s.latitude == null) { put('found', '<div class="note"><b>' + (/unavailable|timeout/.test(d.reason || '') ? 'Flight positions are not available right now.' : h(q) + ' is not in the air or is out of coverage.') + '</b> ' + link(fr, 'Check the schedule on Flightradar24') + '</div>'); return; }
+      put('found', '<div class="sheet pad"><h2>' + h(q) + ' is ' + (s.on_ground ? 'on the ground' : 'in the air') + '</h2><dl><dt>Position</dt><dd>' + s.latitude.toFixed(2) + ', ' + s.longitude.toFixed(2) + '</dd><dt>Altitude</dt><dd>' + Math.round(s.baro_altitude * 3.28084).toLocaleString('en-AU') + ' ft</dd><dt>Speed</dt><dd>' + (s.velocity == null ? 'Unknown' : Math.round(s.velocity * 3.6) + ' km/h') + '</dd></dl><p style="margin-top:12px">' + link(fr, 'Open on Flightradar24') + '</p><p class="hint">Position from ' + link('https://www.adsb.lol', 'adsb.lol') + ', Open Database Licence.</p></div>');
     }).catch(bad('found', 'Flight position'));
   }
 

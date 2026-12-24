@@ -3236,60 +3236,6 @@ function aiModel(env, kind) {
   return (env && env[kind]) || d[kind];
 }
 
-async function callGroq(env, apiKey, text, retries = 2) {
-  if (!apiKey) return { data: null, error: "no_api_key" };
-  try {
-    if (await checkGroqCircuitBreaker(env)) return { data: null, error: "groq_circuit_open" };
-  } catch (e) { /* ignore */ }
-  const payload = {
-    model: aiModel(env, 'GROQ_FAST_MODEL'),
-    reasoning_effort: "low",
-    temperature: 0,
-    max_tokens: 1500,
-    messages: [
-      { role: "system", content: "You are a Dell Technologies GSOC analyst. Return JSON: {summary, category, severity, region, country, location, latitude, longitude, operational_impact (true/false), impact_score (0-100), impact_reason}.\n\nSEVERITY SCALE (Dell-specific):\nseverity=5 CRITICAL: direct attack on/near Dell facility, confirmed Dell supply chain disruption, earthquake M7+, active ransomware on critical infrastructure.\nseverity=4 HIGH: earthquake M5.5-7.0 near Dell sites, major civil unrest/attack within 50km of Dell office, port/airport closure affecting Dell supply chain, active military conflict escalation in a country where Dell operates.\nseverity=3 MEDIUM: regional security event affecting Dell employee travel safety, significant natural disaster in a Dell country, major supply chain risk, fuel/energy crisis with national-level operational impact, large-scale strikes disrupting logistics, geopolitical event with direct business continuity implications.\nseverity=2 LOW: distant or minor events with no direct Dell impact.\nseverity=1 IRRELEVANT: assign severity=1 for ANY of the following — local crime (robbery, kidnapping, assault) not targeting a Dell site; tourism news; local politics with no business impact; sports, entertainment, lifestyle, culture; industry opinion pieces or editorials; protests about unrelated issues (e.g. clowns, school policy); single-country social media stories; anniversaries/memorials; animal stories; weather affecting tourism (not operations).\n\nCRITICAL RULES:\n(1) operational_impact=true ONLY when directly affecting Dell staff safety, Dell facility, or Dell supply chain logistics.\n(2) Local crime (kidnapping, murder, robbery) NOT near a Dell site = severity 1.\n(3) Tourism closures, holiday travel disruption = severity 1.\n(4) Local/national politics, elections, anniversaries = severity 1-2 unless directly affecting Dell operations.\n(5) Shipping/logistics industry opinion pieces without confirmed disruption = severity 1-2.\n(6) Protests unrelated to Dell operations or TM safety = severity 1.\n(7) Single civilian casualties in existing conflict zones = severity 2.\n(8) Commodity price movements without physical supply disruption = severity 2.\n(9) CYBERSECURITY: only ACTUAL attacks, confirmed breaches, active ransomware, major outages, nation-state intrusions — NOT patch releases, CVEs, or theoretical vulnerabilities.\n(10) AVIATION INCIDENTS: turbulence with injuries, emergency landings, cabin depressurisation = TRANSPORT, severity 3-4, operational_impact true. NEVER classify as NATURAL.\n(11) Retailer/consumer data breaches = severity 2, operational_impact false." },
-      { role: "user", content: String(text).slice(0, 1200) }
-    ],
-    response_format: { type: "json_object" }
-  };
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 25000);
-      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      });
-      clearTimeout(timeoutId);
-      if (!resp.ok) {
-        const err = `http_${resp.status}`;
-        debug("callGroq http error", err);
-        await recordGroqFailure(env);
-        return { data: null, error: err };
-      }
-      const j = await resp.json();
-      const content = j?.choices?.[0]?.message?.content;
-      if (!content) return { data: null, error: "no_content" };
-      try { const parsed = JSON.parse(content); await clearGroqFailures(env); return { data: parsed, error: null }; }
-      catch (e) {
-        const m = String(content).match(/\{[\s\S]*\}/);
-        if (m) {
-          try { const parsed2 = JSON.parse(m[0]); await clearGroqFailures(env); return { data: parsed2, error: null }; } catch (e2) { debug("callGroq parse extract failed", e2?.message || e2); }
-        }
-        await recordGroqFailure(env);
-        return { data: null, error: "parse_error" };
-      }
-    } catch (e) {
-      const msg = e && e.message ? e.message : String(e);
-      debug("callGroq attempt failed", attempt, msg);
-      if (attempt === retries) { await recordGroqFailure(env); return { data: null, error: msg || "call_failed" }; }
-      await sleep(200 * Math.pow(2, attempt) + Math.floor(Math.random() * 100));
-    }
-  }
-  return { data: null, error: "call_failed" };
-}
 
 /* ===========================
    LLM CHAT HELPERS (Claude / Groq fallback)
@@ -3329,8 +3275,8 @@ async function callClaude(env, messages, opts = {}) {
       typeof debug === 'function' && debug('callClaude http error', resp.status, json?.error?.message);
       return { text: null, error: json?.error?.message || `http_${resp.status}` };
     }
-    const text = json.content?.[0]?.text || '';
-    return { text, error: null };
+    const text = (json.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+    return { text, error: text ? null : 'empty_reply', model };
   } catch (e) {
     typeof debug === 'function' && debug('callClaude error', e?.message || e);
     return { text: null, error: e?.message || 'call_failed' };
@@ -3369,7 +3315,7 @@ async function callGroqChat(env, messages, opts = {}) {
     const json = await resp.json();
     if (!resp.ok) return { text: null, error: `http_${resp.status}` };
     const text = json.choices?.[0]?.message?.content || '';
-    return { text, error: null };
+    return { text, error: text ? null : 'empty_reply', model: groqModel };
   } catch (e) {
     typeof debug === 'function' && debug('callGroqChat error', e?.message || e);
     return { text: null, error: e?.message || 'call_failed' };
@@ -3386,7 +3332,7 @@ async function callGroqChat(env, messages, opts = {}) {
 async function callGemini(env, systemPrompt, userContent, opts = {}) {
   if (!env.GEMINI_API_KEY) return { text: null, error: 'no_gemini_key' };
   // Try models in order — 404 = model not available for this key/version, skip to next
-  const GEMINI_CANDIDATES = [...new Set([aiModel(env, opts.fast ? 'GEMINI_FAST_MODEL' : 'GEMINI_SMART_MODEL'), aiModel(env, 'GEMINI_FAST_MODEL'), 'gemini-2.5-flash'])].map(m => 'v1beta/' + m);
+  const GEMINI_CANDIDATES = [...new Set([aiModel(env, opts.fast ? 'GEMINI_FAST_MODEL' : 'GEMINI_SMART_MODEL'), aiModel(env, 'GEMINI_FAST_MODEL'), 'gemini-3.6-flash'])].map(m => 'v1beta/' + m);
   const fullPrompt = systemPrompt ? `${systemPrompt}\n\n---\n\n${userContent}` : userContent;
   const reqBody = JSON.stringify({
     contents: [{ parts: [{ text: fullPrompt }] }],
@@ -3418,7 +3364,7 @@ async function callGemini(env, systemPrompt, userContent, opts = {}) {
       const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       if (!text) continue; // try next if empty
       typeof debug === 'function' && debug('callGemini success', model, apiVer);
-      return { text: text.trim(), error: null };
+      return { text: text.trim(), error: null, model };
     } catch (e) {
       typeof debug === 'function' && debug('callGemini exception', model, e?.message);
       continue; // try next on timeout/network error
@@ -4700,7 +4646,7 @@ async function handleApiLogisticsTrack(env, req) {
       }};
     }
 
-    // ── BBOX branch (hub radar): try adsb.fi geographic bounds first, OpenSky as fallback ──
+    // ── BBOX branch (hub radar): try adsb.lol geographic bounds first, OpenSky as fallback ──
     if (isBbox) {
       const bboxKey = `logistics_bbox_${lamin}_${lamax}_${lomin}_${lomax}`;
       try {
@@ -4708,9 +4654,9 @@ async function handleApiLogisticsTrack(env, req) {
         if (cached) return { ok: true, status: 200, body: { ...cached, _cached: true } };
       } catch(e) {}
 
-      // Primary: adsb.fi geo bounds (no auth required, faster than OpenSky)
+      // Primary: adsb.lol geo bounds (no auth required, faster than OpenSky)
       try {
-        const adsbBboxUrl = `https://opendata.adsb.fi/api/v2/lat/${lamin}/${lamax}/lon/${lomin}/${lomax}/dist/500`;
+        const adsbBboxUrl = `https://api.adsb.lol/v2/lat/${(Number(lamin) + Number(lamax)) / 2}/lon/${(Number(lomin) + Number(lomax)) / 2}/dist/${Math.min(250, Math.ceil(Math.max(Math.abs(lamax - lamin), Math.abs(lomax - lomin)) * 42))}`;
         const adsbBboxRes = await fetchWithTimeout(adsbBboxUrl, {}, 6000);
         if (adsbBboxRes.ok) {
           const adsbBboxData = await adsbBboxRes.json().catch(() => ({}));
@@ -4721,7 +4667,7 @@ async function handleApiLogisticsTrack(env, req) {
               callsign: (a.flight || '').trim(),
               latitude: a.lat, longitude: a.lon,
             }));
-            const bboxResult = { states: bboxStates, source: 'adsb.fi', fetched_at: new Date().toISOString() };
+            const bboxResult = { states: bboxStates, source: 'adsb.lol', fetched_at: new Date().toISOString() };
             if (bboxStates.length > 0) await kvPut(env, bboxKey, bboxResult, { expirationTtl: 60 }).catch(() => {});
             typeof debug === 'function' && debug('logistics:track:bbox-adsb', bboxStates.length);
             return { ok: true, status: 200, body: bboxResult };
@@ -4738,7 +4684,7 @@ async function handleApiLogisticsTrack(env, req) {
       if (!bboxRes.ok) {
         // OpenSky auth required or rate-limited — return empty gracefully
         typeof debug === 'function' && debug('logistics:bbox:opensky-fail', bboxRes.status);
-        return { ok: true, status: 200, body: { states: [], source: 'unavailable', note: `OpenSky error ${bboxRes.status} — adsb.fi returned no results for this region`, fetched_at: new Date().toISOString() } };
+        return { ok: true, status: 200, body: { states: [], source: 'unavailable', note: `OpenSky error ${bboxRes.status} — adsb.lol returned no results for this region`, fetched_at: new Date().toISOString() } };
       }
       const bboxData = await bboxRes.json();
       const bboxStates = (bboxData.states || []).map(s => ({ icao24: s[0], callsign: (s[1] || '').trim(), latitude: s[6], longitude: s[5] }));
@@ -4759,16 +4705,16 @@ async function handleApiLogisticsTrack(env, req) {
       }
     } catch(e) {}
 
-    // 2. Live position via adsb.fi (free, no auth, ~200ms — replaces slow OpenSky REST API)
+    // 2. Live position via adsb.lol (free, no auth, ~200ms — replaces slow OpenSky REST API)
     // Detect callsign vs ICAO24: ICAO24 is hex-only (0-9, a-f); callsigns contain g-z letters
     const isCallsign = /[g-z]/i.test(icao24);
     const fr24Link = `https://www.flightradar24.com/search?query=${encodeURIComponent(rawId.toUpperCase())}`;
     const adsbUrl = isCallsign
-      ? `https://opendata.adsb.fi/api/v2/callsign/${encodeURIComponent(rawId.toUpperCase().trim())}`
-      : `https://opendata.adsb.fi/api/v2/hex/${encodeURIComponent(icao24)}`;
+      ? `https://api.adsb.lol/v2/callsign/${encodeURIComponent(rawId.toUpperCase().trim())}`
+      : `https://api.adsb.lol/v2/hex/${encodeURIComponent(icao24)}`;
     let adsbRes;
     try {
-      adsbRes = await fetchWithTimeout(adsbUrl, {}, 5000);
+      adsbRes = await fetchWithTimeout(adsbUrl, {}, 8000);
     } catch(fetchErr) {
       typeof debug === 'function' && debug('logistics:track:adsb-timeout', icao24, fetchErr?.message);
       return { ok: false, status: 200, body: { ok: false, reason: 'opensky_timeout', error: 'ADS-B lookup timed out. Try again.', deep_link: fr24Link } };
@@ -4792,18 +4738,21 @@ async function handleApiLogisticsTrack(env, req) {
         }];
         const liveResult = { id: icao24, icao24: (a.hex || icao24), status: 'LIVE', states, fetched_at: new Date().toISOString() };
         await kvPut(env, liveKey, liveResult, { expirationTtl: 60 });
-        typeof debug === 'function' && debug('logistics:track:live', icao24, 'adsb.fi');
+        typeof debug === 'function' && debug('logistics:track:live', icao24, 'adsb.lol');
         return { ok: true, status: 200, body: { ok: true, ...liveResult } };
       }
     }
 
-    // 3. adsb.fi coverage gap (e.g. Russia/CIS) — fallback to OpenSky states/all (6 s hard limit)
+    const sourceFailed = !adsbRes.ok;
+
+    // 3. adsb.lol coverage gap (e.g. Russia/CIS) — fallback to OpenSky states/all (6 s hard limit)
     const osQParam = isCallsign
       ? `callsign=${encodeURIComponent(rawId.toUpperCase().trim())}`
       : `icao24=${encodeURIComponent(icao24)}`;
     try {
+      const osToken = await getOpenSkyToken(env);
       const osRes2 = await fetchWithTimeout(
-        `https://opensky-network.org/api/states/all?${osQParam}`, {}, 6000);
+        `https://opensky-network.org/api/states/all?${osQParam}`, osToken ? { headers: { Authorization: `Bearer ${osToken}` } } : {}, 6000);
       if (osRes2.ok) {
         const osData2 = await osRes2.json().catch(() => ({}));
         const states2 = (osData2.states || []).map(s => ({
@@ -4823,7 +4772,7 @@ async function handleApiLogisticsTrack(env, req) {
     }
 
     // 4. Not airborne on either source — send FR24 deep-link immediately.
-    return { ok: false, status: 200, body: { ok: false, reason: 'no_schedule_found', deep_link: fr24Link } };
+    return { ok: false, status: 200, body: { ok: false, reason: sourceFailed ? 'source_unavailable' : 'no_schedule_found', deep_link: fr24Link } };
 
   } catch(e) {
     typeof debug === 'function' && debug('handleApiLogisticsTrack error', e?.message || e);
@@ -6467,7 +6416,7 @@ Write a briefing of at most 450 words in Markdown with exactly these sections:
       window_h: windowH,
       region: region || 'Global',
       generated_at: new Date().toISOString(),
-      model: env.ANTHROPIC_API_KEY ? 'claude' : (env.GEMINI_API_KEY ? 'gemini' : (env.GROQ_API_KEY ? 'groq' : 'none')),
+      model: result.model || 'none',
       report_format: reportFormat, // 'SITREP' or 'DAILY_THREATSCAPE'
     };
 
@@ -6543,7 +6492,7 @@ Respond ONLY with valid JSON — no markdown, no explanation outside the JSON ob
         }),
         incident_count: countryIncidents.length,
         generated_at: new Date().toISOString(),
-        model: env.ANTHROPIC_API_KEY ? 'claude' : (env.GROQ_API_KEY ? 'groq' : 'none'),
+        model: result.model || 'none',
       },
     };
   } catch (e) {
@@ -6597,7 +6546,7 @@ Today's date (UTC): ${new Date().toISOString().slice(0, 10)}`;
       status: result.error && !result.text ? 503 : 200,
       body: {
         reply: result.text || `Sorry, the AI assistant is temporarily unavailable. (${result.error})`,
-        model: env.ANTHROPIC_API_KEY ? 'claude' : (env.GROQ_API_KEY ? 'groq' : 'none'),
+        model: result.model || 'none',
         error: result.error || null,
       },
     };
@@ -9021,8 +8970,6 @@ async function handleApiUserPrefsLoad(env, req) {
    GLOBAL FUEL PRICES — daily scrape from globalpetrolprices.com
    KV keys: fuel_prices_latest, fuel_prices_history (60-day rolling)
    ═══════════════════════════════════════════════════════════════════ */
-const FUEL_PRICES_KV      = 'fuel_prices_latest';
-const FUEL_PRICES_HIST_KV = 'fuel_prices_history';
 
 
 
