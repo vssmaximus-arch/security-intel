@@ -3771,7 +3771,9 @@ async function acquireLock(env, key, ttlSec, staleSec, force = false, maxAttempt
       let latestRaw = await env.INTEL_KV.get(key);
       let latest = null;
       try { latest = latestRaw ? JSON.parse(latestRaw) : null; } catch {}
-      if (latest && latest.id === lockId) { debug("acquireLock ok", key, lockId); return true; }
+      // Storage can answer with the old value (nothing, or an expired lock) just after a write. Only another run's fresh lock means we lost.
+      const lost = latest && latest.id !== lockId && (Date.now() - Number(latest.ts || 0)) / 1000 <= staleSec;
+      if (!lost) { debug("acquireLock ok", key, lockId); return true; }
       await sleep(50 + Math.floor(Math.random() * 200));
     } catch (e) { debug("acquireLock error", key, e?.message || e); await sleep(50 + Math.floor(Math.random() * 200)); }
   }
