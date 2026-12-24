@@ -62,7 +62,7 @@
     }).join('');
     var sb = $('#subs'); sb.hidden = S.region !== 'APJC';
     sb.innerHTML = '<button type="button" data-sub="" aria-pressed="' + !S.sub + '">All APJC</button>' + Object.keys(SUBS).map(function (k) { return '<button type="button" data-sub="' + k + '" aria-pressed="' + (S.sub === k) + '">' + SUBS[k][0] + '</button>'; }).join('');
-    breaking(); clocks();
+    breaking(); clocks(); siteAlerts();
   }
   // The running lines. The text is repeated once so the loop has no gap; the copy is hidden from screen readers.
   function run(id, html) { var e = document.getElementById(id); if (!e || e.dataset.v === html) return; e.dataset.v = html; e.innerHTML = '<span>' + html + '</span><span aria-hidden="true">' + html.replace(/<(button|a) /g, '<$1 tabindex="-1" ') + '</span>'; e.style.animationDuration = Math.max(30, Math.round(e.scrollWidth / 2 / 55)) + 's'; }
@@ -116,28 +116,70 @@
     if (sev >= 4 && k < 30) return ['Alert security team', 5]; if (sev >= 4 && k < 100) return ['Notify regional lead', 4];
     return sev >= 3 && k < 50 ? ['Monitor closely', 3] : ['For awareness', 2];
   }
-  function siteAlerts() {
+  // Every alert for the chosen region: threats first, then things to watch, then minor items nearby.
+  function collect(R) {
     var soft = function (p) { return p.catch(function () { return {}; }); };
-    Promise.all([soft(cached('/weather/disasters')), soft(cached('/gdacs/rss')), soft(cached('/aviation/disruptions'))]).then(function (d) {
-      var el = $('#alerts'); if (!el || !S.loaded) return; var R = radius(), out = [], seen = {}, gone = hiddenAlerts();
+    return Promise.all([soft(cached('/weather/disasters')), soft(cached('/gdacs/rss')), soft(cached('/aviation/disruptions'))]).then(function (d) {
+      var out = [], seen = {}, gone = hiddenAlerts();
       var ok = function (s) { return S.region === 'ALL' || s.region === S.region && inSub(s.country); };
       var near = function (la, lo) { var b = null, n = 0; SITES.forEach(function (s) { if (!ok(s)) return; var k = C.km(la, lo, s.lat, s.lon); if (k <= R) n++; if (!b || k < b.k) b = { k: k, s: s }; }); return b && { k: b.k, s: b.s, n: n }; };
       var add = function (id, x) { if (seen[x.title] || gone.indexOf(id) >= 0) return; seen[x.title] = 1; x.id = id; out.push(x); };
-      physical().forEach(function (i) {
-        if (!PHYS[i.cat] || !inRegion(i)) return; var b;
-        if (i.loc.basis === 'city') add(i.id, { k: 0, s: i.loc.sites[0], n: i.loc.sites.length, sev: i.sev, title: i.title, go: i.id, src: i.source, when: when(i), impact: i.impact });
-        else if (i.loc.basis === 'place' || i.loc.basis === 'exact') { b = near(i.loc.lat, i.loc.lon); if (b && b.k <= R) add(i.id, { k: b.k, s: b.s, n: b.n, sev: i.sev, title: i.title, go: i.id, src: i.source, when: when(i), impact: i.impact, at: i.loc.place }); }
-        if (i.sev >= 4 && i.loc.iso && /^(conflict|hazard|unrest|infra|transport)$/.test(i.cat)) { var c = SITES.filter(function (s) { return s.country === i.loc.iso && ok(s); }); if (c.length) add(i.id, { wide: true, k: 9999, s: c[0], n: c.length, country: i.loc.country, sev: i.sev, title: i.title, go: i.id, src: i.source, when: when(i), impact: i.impact }); }
+      S.data.shown.forEach(function (i) {
+        if (!PHYS[i.cat] || !inRegion(i) || !S.hist && Date.now() - i.ts > 48 * 36e5) return;
+        var x = { cat: i.cat, sev: i.sev, title: i.title, go: i.id, src: i.source, when: when(i), ts: i.ts, impact: i.impact, lat: i.loc.lat, lon: i.loc.lon }, b;
+        if (i.loc.basis === 'city') { x.k = 0; x.s = i.loc.sites[0]; add(i.id, x); }
+        else if (i.loc.basis === 'place' || i.loc.basis === 'exact') { b = near(i.loc.lat, i.loc.lon); if (b && b.k <= R) { x.k = b.k; x.s = b.s; x.at = i.loc.place; add(i.id, x); } }
+        // Only when it is not already listed by distance: an attack 13 km away must never be shown as 'whole country'.
+        if (x.k === undefined && i.sev >= 4 && i.loc.iso && /^(conflict|hazard|unrest|infra|violence)$/.test(i.cat)) { var c = SITES.filter(function (s) { return s.country === i.loc.iso && ok(s); }); if (c.length) { x.wide = true; x.k = 9999; x.s = c[0]; x.n = c.length; x.country = i.loc.country; add(i.id, x); } }
       });
-      (d[0].events || []).concat(d[1].items || []).forEach(function (e) { var la = parseFloat(e.lat), lo = parseFloat(e.lng == null ? e.lon : e.lng), ts = Date.parse(e.time || e.timestamp); if (!isFinite(la) || !isFinite(lo) || !la && !lo || !(Date.now() - ts < 3 * 864e5)) return; var b = near(la, lo); if (b && b.k <= R) add('n' + e.title, { k: b.k, s: b.s, n: b.n, sev: /red|critical/i.test(e.severity) ? 5 : /orange|high/i.test(e.severity) ? 4 : /green|low/i.test(e.severity) ? 2 : 3, title: e.title, link: e.link || e.url, src: e.source || 'GDACS', when: ago(ts) }); });
-      (d[2].disruptions || []).forEach(function (e) { if (e.lat == null) return; var b = near(+e.lat, +e.lng); if (b && b.k <= R) add('a' + e.airport_name, { k: b.k, s: b.s, n: b.n, sev: 3, title: e.airport_name + ': restricted', link: e.link, src: /ONGOING/.test(e.source_type || '') ? 'Standing entry, confirm before travel' : 'Live report', when: '' }); });
-      out.forEach(function (x) { x.act = action(x.sev, x.k, x.wide); });
-      out.sort(function (a, b) { return b.act[1] - a.act[1] || a.k - b.k || b.sev - a.sev; });
-      el.innerHTML = out.length ? out.slice(0, 40).map(function (x) {
-        return '<article class="alert sev' + x.act[1] + '"><div class="act"><i class="dot"></i>' + x.act[0] + '<button type="button" class="hide" data-hide="' + h(x.id) + '" aria-label="Hide this alert">Hide</button></div><b>' + (x.wide ? h(x.country) + ', whole country' : 'Dell ' + h(x.s.name)) + '</b><span class="km">' + (x.wide ? x.n + (x.n > 1 ? ' Dell sites' : ' Dell site') : x.k < 1 ? 'Same city' : Math.round(x.k) + ' km' + (x.at ? ', ' + h(x.at) : '')) + '</span>' +
-          (x.go ? '<button type="button" class="ttl" data-id="' + h(x.go) + '">' + h(x.title) + '</button>' : '<div class="ttl">' + link(x.link, x.title) + '</div>') + (x.impact ? '<p>' + h(x.impact) + '</p>' : '') + '<div class="meta">' + h(x.src) + (x.when ? ', ' + x.when : '') + '</div></article>';
-      }).join('') : '<p class="empty"><b>No alerts within ' + R + ' km</b>Nothing reported at or near a Dell site in this region.</p>';
+      (d[0].events || []).concat(d[1].items || []).forEach(function (e) { var la = parseFloat(e.lat), lo = parseFloat(e.lng == null ? e.lon : e.lng), ts = Date.parse(e.time || e.timestamp); if (!isFinite(la) || !isFinite(lo) || !la && !lo || !(Date.now() - ts < 3 * 864e5)) return; var b = near(la, lo); if (b && b.k <= R) add('n' + e.title, { cat: 'hazard', k: b.k, s: b.s, sev: /red|critical/i.test(e.severity) ? 5 : /orange|high/i.test(e.severity) ? 4 : /green|low/i.test(e.severity) ? 2 : 3, title: e.title, link: e.link || e.url, src: e.source || 'GDACS', when: ago(ts), ts: ts, lat: la, lon: lo }); });
+      (d[2].disruptions || []).forEach(function (e) { if (e.lat == null) return; var b = near(+e.lat, +e.lng); if (b && b.k <= R) add('a' + e.airport_name, { cat: 'transport', k: b.k, s: b.s, sev: 2, title: e.airport_name + ': restricted', link: e.link, src: /ONGOING/.test(e.source_type || '') ? 'Standing entry, confirm before travel' : 'Live report', when: '', ts: 0, lat: +e.lat, lon: +e.lng }); });
+      out.forEach(function (x) {
+        var threat = /^(violence|conflict|unrest|hazard|infra)$/.test(x.cat); x.act = action(x.sev, x.k, x.wide);
+        if (!threat && x.sev < 4) x.act = ['For awareness', 2];
+        x.tier = x.act[1] >= 5 || x.act[1] === 4 && !x.wide ? 0 : x.act[1] >= 3 ? 1 : 2;
+      });
+      return out.sort(function (a, b) { return a.tier - b.tier || b.act[1] - a.act[1] || b.sev - a.sev || a.k - b.k; });
     });
+  }
+  function placeText(x) { return x.wide ? h(x.country) + ', whole country' : 'Dell ' + h(x.s.name); }
+  function distText(x) { return x.wide ? x.n + (x.n > 1 ? ' Dell sites' : ' Dell site') : x.k < 1 ? 'Same city' : Math.round(x.k) + ' km away' + (x.at ? ', ' + h(x.at) : ''); }
+  var alerts = [];
+  function siteAlerts() {
+    if (!S.loaded) return; var R = radius();
+    collect(R).then(function (out) {
+      alerts = out; banner(); var el = $('#alerts'); if (!el) return;
+      var card = function (x) {
+        return '<article class="alert sev' + x.act[1] + '"><div class="act"><i class="dot"></i>' + x.act[0] + '<button type="button" class="hide" data-hide="' + h(x.id) + '" aria-label="Hide this alert">Hide</button></div><b>' + placeText(x) + '</b><span class="km">' + distText(x) + '</span>' +
+          '<button type="button" class="ttl" data-alert="' + h(x.id) + '">' + h(x.title) + '</button>' + (x.impact ? '<p>' + h(x.impact) + '</p>' : '') + '<div class="meta">' + h(x.src) + (x.when ? ', ' + x.when : '') + '</div></article>';
+      };
+      var sect = function (t, tier, none) { var a = out.filter(function (x) { return x.tier === tier; }); return a.length || none ? '<h3 class="tier t' + tier + '">' + t + ' <span>' + a.length + '</span></h3>' + (a.map(card).join('') || '<p class="empty">' + none + '</p>') : ''; };
+      var low = out.filter(function (x) { return x.tier === 2; });
+      el.innerHTML = sect('Threat near a site', 0, 'No serious threat reported within ' + R + ' km of a Dell site in the last 48 hours.') + sect('Watch', 1) + (low.length ? '<details class="lowd"><summary>Minor, for awareness (' + low.length + ')</summary>' + low.map(card).join('') + '</details>' : '');
+      rings();
+    });
+  }
+  // The strip at the top of every page, so a threat near a site is seen at once.
+  function banner() {
+    var b = $('#threat'), a = alerts.filter(function (x) { return x.tier === 0; }); if (!b) return; b.className = 'threat' + (a.length ? ' on' : '');
+    b.innerHTML = a.length ? '<b>Threat near ' + placeText(a[0]) + ', ' + distText(a[0]) + '</b><button type="button" data-alert="' + h(a[0].id) + '">' + h(a[0].title) + '</button><span>' + a[0].when + '</span>' + (a.length > 1 ? '<button type="button" class="more" data-r="' + S.region + '" data-home="1">' + (a.length - 1) + ' more</button>' : '') : '<span>No serious threat reported within ' + radius() + ' km of a Dell site in the last 48 hours' + (S.region === 'ALL' ? '' : ' in this region') + '.</span>';
+  }
+  // Red rings on the map around threats, with a line to the site when one is opened.
+  function rings() {
+    if (!map) return; if (map.rings) map.rings.remove(); map.rings = L.layerGroup().addTo(map);
+    alerts.filter(function (x) { return x.tier === 0; }).forEach(function (x) { L.marker([x.lat, x.lon], { icon: L.divIcon({ className: 'ring', iconSize: [44, 44], html: '<i></i>' }), interactive: false, keyboard: false }).addTo(map.rings); });
+  }
+  function openAlert(id) {
+    var x = alerts.find(function (y) { return y.id === id; }); if (!x) return;
+    var show = function () {
+      if (x.go) pick(x.go); else if (safe(x.link)) window.open(safe(x.link), '_blank', 'noopener');
+      if (!map || x.wide || x.lat == null) return; rings(); var line = [[x.s.lat, x.s.lon], [x.lat, x.lon]];
+      [10, 30].forEach(function (k) { L.circle(line[0], { radius: k * 1000, color: css('--accent'), weight: 1.2, dashArray: '4 5', fill: false, interactive: false }).addTo(map.rings); L.marker([x.s.lat + k / 111, x.s.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'ringt', iconSize: [60, 18], html: k + ' km' }) }).addTo(map.rings); });
+      if (x.k >= 1) L.polyline(line, { color: css('--s5'), weight: 3, interactive: false }).addTo(map.rings);
+      L.circleMarker(line[0], { radius: 7, color: css('--accent'), weight: 3, fillOpacity: 1, fillColor: css('--panel') }).addTo(map.rings).bindTooltip('Dell ' + h(x.s.name) + (x.k >= 1 ? ': ' + Math.round(x.k) + ' km' : ''), { permanent: true, direction: 'bottom', className: 'sitet' });
+      map.fitBounds(L.latLngBounds(line).pad(.6), { maxZoom: 11, paddingTopLeft: [20, 60], paddingBottomRight: [innerWidth > 900 ? 420 : 20, 20], animate: false });
+    };
+    if (S.view !== 'overview') { location.hash = 'overview'; setTimeout(show, 250); } else show();
   }
   function chips() {
     var e = $('#chips'); if (!e) return; var a = filtered(true), n = {}; a.forEach(function (i) { n[i.cat] = (n[i.cat] || 0) + 1; });
@@ -217,7 +259,7 @@
   function detail() {
     var el = $('#detail'), i = S.sel && find(S.sel); if (!el) return; if (!i) { el.innerHTML = ''; return; }
     var basis = { exact: 'Position published by the source', city: 'City named in the headline', country: 'Country only. No distance to a site can be given', none: 'No place named in the headline', place: 'City identified by AI. About ' + i.loc.km + ' km from Dell ' + (i.loc.near ? h(i.loc.near.name) : 'site') }[i.loc.basis];
-    el.innerHTML = '<article class="detail" aria-labelledby="dh"><button class="btn x" type="button" id="close">Close</button><div class="in"><span class="chip sev' + i.sev + '"><i class="dot"></i>' + SEV[i.sev] + ', ' + h(C.CATEGORIES[i.cat].toLowerCase()) + '</span><h2 id="dh" tabindex="-1">' + h(i.title) + '</h2>' + (i.impact ? '<p><b>Possible effect:</b> ' + h(i.impact) + '</p>' : '') + (i.summary && i.summary !== i.title ? '<p>' + h(cut(i.summary, 500)) + '</p>' : '') +
+    el.innerHTML = '<article class="detail" aria-labelledby="dh"><button class="btn x" type="button" id="close">Close</button><div class="in"><span class="chip sev' + i.sev + '"><i class="dot"></i>' + SEV[i.sev] + ', ' + h(C.CATEGORIES[i.cat].toLowerCase()) + '</span><h2 id="dh" tabindex="-1">' + h(i.title) + '</h2>' + (i.impact ? '<p><b>Possible effect:</b> ' + h(i.impact) + '</p>' : '') + (i.orig ? '<p class="meta">Translated by AI. Original: ' + h(i.orig) + '</p>' : '') + (i.summary && i.summary !== i.title ? '<p>' + h(cut(i.summary, 500)) + '</p>' : '') +
       '<dl><dt>Where</dt><dd>' + h(where(i)) + '</dd><dt>Basis</dt><dd>' + basis + '</dd><dt>Source</dt><dd>' + h(i.source) + '</dd><dt>' + (i.dated ? 'Published' : 'Collected') + '</dt><dd>' + h(i.ts ? new Date(i.ts).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }) : 'Unknown') + '</dd><dt>Why shown</dt><dd>' + h(i.why) + '</dd></dl>' +
       (i.also.length ? '<div><h3>Also reported by</h3><ul>' + i.also.slice(0, 6).map(function (a) { return '<li>' + link(a.link, a.source || 'Source') + '</li>'; }).join('') + '</ul></div>' : '') + '</div><footer>' + (i.link ? '<a class="btn main" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="' + h(i.link) + '">Open source</a>' : '') + '<button class="btn" type="button" data-vote="up">Useful</button><button class="btn" type="button" data-vote="down">Not useful</button></footer></article>';
     $('#dh').focus({ preventScroll: true });
@@ -242,14 +284,18 @@
   function day(s) { var t = Date.parse(s); if (isNaN(t)) return 'date not given'; var d = new Date(t), n = Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(d.toISOString().slice(0, 10))) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n < 7 ? n + ' days ago' : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
   function badge(l, small) { return '<span class="tl tl' + (+l || 0) + (small ? ' sm' : '') + '">' + (small ? '' : 'Level ') + (+l || '?') + '</span>'; }
   function lines(s) { return String(s || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z\u2018\u201c'"])/).filter(function (x) { return x.length > 3; }); }
+  function extra(x, sites, here) {
+    return '<section><h3>Dell sites here</h3><p>' + (sites.length ? h(sites.map(function (s) { return s.name; }).join(', ')) : 'None.') + '</p></section>' +
+          '<section><h3>Reported here in the last 48 hours</h3>' + (here.length ? '<ul>' + here.map(function (i) { return '<li>' + link(i.link, i.title) + ' <span class="meta">' + SEV[i.sev] + ', ' + when(i) + '</span></li>'; }).join('') + '</ul>' : '<p>No relevant incidents reported.</p>') + '</section>';
+  }
   function travel() {
     page('Travel advice', 'Official Australian Government advice from Smartraveller, with the United States level beside it.', '<span id="tchk" class="meta"></span>');
     cached('/traveladvisories').then(function (d) {
       var isos = {}; SITES.forEach(function (s) { (isos[s.country] = isos[s.country] || []).push(s); });
-      var a = (d.advisories || []).filter(function (x) { return x.country && x.country_code !== 'AU'; }).sort(function (x, y) { return String(x.country).localeCompare(y.country); });
-      var stamp = function (x) { return Date.parse(x.updated) || 0; }, recent = a.filter(function (x) { return Date.now() - stamp(x) < 7.5 * 864e5; }).sort(function (x, y) { return stamp(y) - stamp(x) || (isos[y.country_code] ? 1 : 0) - (isos[x.country_code] ? 1 : 0) || y.level - x.level; });
+      var a = (d.advisories || []).filter(function (x) { return x.country; }).sort(function (x, y) { return String(x.country).localeCompare(y.country); });
+      var home = function (x) { return x.country_code === 'AU'; }, stamp = function (x) { return home(x) ? 0 : Date.parse(x.updated) || 0; }, recent = a.filter(function (x) { return Date.now() - stamp(x) < 7.5 * 864e5; }).sort(function (x, y) { return stamp(y) - stamp(x) || (isos[y.country_code] ? 1 : 0) - (isos[x.country_code] ? 1 : 0) || y.level - x.level; });
       var dell = a.filter(function (x) { return isos[x.country_code]; }), high = dell.filter(function (x) { return x.level >= 3 || x.us && x.us.level >= 3; }).sort(function (x, y) { return y.level - x.level || (y.us ? y.us.level : 0) - (x.us ? x.us.level : 0); });
-      var btn = function (x, extra) { return '<li><button type="button" data-tc="' + h(x.country) + '">' + badge(x.level, 1) + '<span><b>' + h(x.country) + '</b>' + (isos[x.country_code] ? ' <em>Dell site</em>' : '') + (extra ? '<small>' + extra + '</small>' : '') + '</span></button></li>'; };
+      var btn = function (x, note) { return '<li><button type="button" data-tc="' + h(x.country) + '">' + badge(x.level, 1) + '<span><b>' + h(x.country) + '</b>' + (isos[x.country_code] ? ' <em>Dell site</em>' : '') + (note ? '<small>' + note + '</small>' : '') + '</span></button></li>'; };
       fill('travel', '<div class="trav"><div class="tleft"><label class="tpick"><span>Country</span><select class="ctl" id="tsel"><optgroup label="Countries with a Dell site">' + dell.map(function (x) { return '<option>' + h(x.country) + '</option>'; }).join('') + '</optgroup><optgroup label="All other countries">' + a.filter(function (x) { return !isos[x.country_code]; }).map(function (x) { return '<option>' + h(x.country) + '</option>'; }).join('') + '</optgroup></select></label><div id="tcard"></div></div>' +
         '<aside><section><h2>Changed in the last 7 days</h2><ul class="tlist">' + (recent.length ? recent.slice(0, 14).map(function (x) { return btn(x, 'Updated ' + day(x.updated) + '. ' + h(cut(lines(x.text)[0], 110))); }).join('') : '<li class="empty">No advice has changed.</li>') + '</ul></section>' +
         '<section><h2>Dell countries at level 3 or 4</h2><ul class="tlist">' + (high.length ? high.map(function (x) { return btn(x, isos[x.country_code].length + (isos[x.country_code].length > 1 ? ' Dell sites' : ' Dell site') + (x.us ? '. US level ' + x.us.level : '')); }).join('') : '<li class="empty">None right now.</li>') + '</ul></section></aside></div>');
@@ -258,10 +304,9 @@
         var x = a.find(function (y) { return y.country === name; }) || recent.find(function (y) { return isos[y.country_code]; }) || a[0]; if (!x || !$('#tcard')) return; store.set('ih2_country', x.country); $('#tsel').value = x.country;
         document.querySelectorAll('[data-tc]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tc === x.country); });
         var here = S.data.shown.filter(function (i) { return i.loc.iso === x.country_code || i.loc.country === x.country; }).slice(0, 6), sites = isos[x.country_code] || [], L = lines(x.text);
-        $('#tcard').innerHTML = '<article class="tcard tl-b' + (+x.level || 0) + '"><header><div>' + badge(x.level) + '<h2>' + h(x.country) + '</h2><p><b>' + h(LV[x.level] || 'Level not stated') + '</b></p><p class="meta">Smartraveller, updated ' + day(x.updated) + '</p></div>' + (x.us ? '<div class="usb"><span class="meta">United States</span>' + badge(x.us.level) + '<p>' + h(US[x.us.level]) + '</p><p class="meta">Updated ' + day(x.us.updated) + '</p></div>' : '') + '</header>' +
+        $('#tcard').innerHTML = home(x) ? '<article class="tcard"><header><div><h2>Australia</h2><p>Smartraveller covers travel outside Australia, so it gives no level for Australia itself.</p></div>' + (x.us ? '<div class="usb"><span class="meta">United States advice for Australia</span><br>' + badge(x.us.level) + '<p>' + h(US[x.us.level]) + '</p><p class="meta">Updated ' + day(x.us.updated) + '</p></div>' : '') + '</header>' + extra(x, sites, here) + '<footer>' + (x.us && safe(x.us.url) ? '<a class="btn main" target="_blank" rel="noopener noreferrer" href="' + h(x.us.url) + '">Open US advice</a>' : '') + '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.nationalsecurity.gov.au/national-threat-level">National terrorism threat level</a></footer></article>' : '<article class="tcard tl-b' + (+x.level || 0) + '"><header><div>' + badge(x.level) + '<h2>' + h(x.country) + '</h2><p><b>' + h(LV[x.level] || 'Level not stated') + '</b></p><p class="meta">Smartraveller, updated ' + day(x.updated) + '</p></div>' + (x.us ? '<div class="usb"><span class="meta">United States</span>' + badge(x.us.level) + '<p>' + h(US[x.us.level]) + '</p><p class="meta">Updated ' + day(x.us.updated) + '</p></div>' : '') + '</header>' +
           '<section><h3>What the advice says</h3><ul>' + L.map(function (s) { return '<li>' + h(s) + '</li>'; }).join('') + '</ul></section>' +
-          '<section><h3>Dell sites here</h3><p>' + (sites.length ? h(sites.map(function (s) { return s.name; }).join(', ')) : 'None.') + '</p></section>' +
-          '<section><h3>Reported here in the last 48 hours</h3>' + (here.length ? '<ul>' + here.map(function (i) { return '<li>' + link(i.link, i.title) + ' <span class="meta">' + SEV[i.sev] + ', ' + when(i) + '</span></li>'; }).join('') + '</ul>' : '<p>No relevant incidents reported.</p>') + '</section>' +
+          extra(x, sites, here) +
           '<footer>' + (safe(x.url) ? '<a class="btn main" target="_blank" rel="noopener noreferrer" href="' + h(x.url) + '">Open full advice on Smartraveller</a>' : link('https://www.smartraveller.gov.au/destinations', 'Open Smartraveller')) + (x.us && safe(x.us.url) ? '<a class="btn" target="_blank" rel="noopener noreferrer" href="' + h(x.us.url) + '">Open US advice</a>' : '') + '</footer></article>';
       };
       show(store.get('ih2_country', '')); $('#tsel').onchange = function () { show($('#tsel').value); };
@@ -302,11 +347,13 @@
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.home) { location.hash = 'overview'; return; }
     if (t.dataset.r) { S.region = t.dataset.r; store.set('ih2_region', S.region); regions(); if (S.view === 'overview') { list(); pins(); if (map) map.show(place()); } else render(); }
     else if (t.dataset.sub !== undefined) { S.sub = t.dataset.sub; regions(); if (S.view === 'overview') { list(); pins(); if (map) map.show(place()); } else render(); }
     else if (t.dataset.cat !== undefined) { S.cat = t.dataset.cat; list(); pins(); }
     else if (t.dataset.layer) { S[t.dataset.layer] = !S[t.dataset.layer]; t.setAttribute('aria-pressed', S[t.dataset.layer]); pins(); }
     else if (t.dataset.hold) { var held = document.getElementById(t.dataset.hold).classList.toggle('held'); t.setAttribute('aria-pressed', held); t.textContent = held ? 'Play' : 'Pause'; }
+    else if (t.dataset.alert) openAlert(t.dataset.alert);
     else if (t.dataset.hide) { try { sessionStorage.setItem('ih2_alerts_hidden', JSON.stringify(hiddenAlerts().concat(t.dataset.hide).slice(-200))); } catch (err) { /* private mode */ } siteAlerts(); }
     else if (t.dataset.go) { var go = t.dataset.go; if (S.view !== 'overview') { location.hash = 'overview'; setTimeout(function () { pick(go); }, 120); } else pick(go); }
     else if (t.dataset.id) pick(t.dataset.id);

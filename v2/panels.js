@@ -22,13 +22,41 @@
   /* Crisis watch */
   function pressure() {
     var by = {}, W = { conflict: 3, violence: 3, unrest: 2, hazard: 2, infra: 1, transport: 1, labour: 1, supply: 1, health: 1 };
-    S.data.shown.forEach(function (i) { if (!W[i.cat] || !i.loc.country || !I.inRegion(i)) return; var b = by[i.loc.country] = by[i.loc.country] || { c: i.loc.country, n: 0, s: 0, max: 0, cats: {}, top: i }; b.n += 1 + i.also.length; b.s += W[i.cat] * i.sev; b.cats[i.cat] = 1; if (i.sev > b.max) { b.max = i.sev; b.top = i; } });
+    S.data.shown.forEach(function (i) { if (!W[i.cat] || i.sev < 3 || !i.loc.country || !I.inRegion(i) || Date.now() - i.ts > 48 * 36e5) return; var b = by[i.loc.country] = by[i.loc.country] || { c: i.loc.country, n: 0, s: 0, max: 0, cats: {}, top: i }; b.n += 1 + i.also.length; b.s += W[i.cat] * i.sev; b.cats[i.cat] = 1; if (i.sev > b.max) { b.max = i.sev; b.top = i; } });
     return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 15);
   }
+  /* Pattern map: groups of related reports, and how they grow day by day */
+  var T = { back: 0, sel: 0, timer: null }, TREND = { rising: ['Rising', '--s5'], 'new': ['New in 24 hours', '--s4'], steady: ['Steady', '--s3'], easing: ['Easing', '--s2'] };
+  function stopPlay() { clearInterval(T.timer); T.timer = null; var b = document.getElementById('pplay'); if (b) b.textContent = 'Play 7 days'; }
+  function patternAt() { var at = Date.now() - T.back * 864e5; return C.patterns(S.data.shown.filter(I.inRegion), I.sites, at); }
+  function pname(p) { return p.kind + ' in ' + (p.places.slice(0, 2).join(' and ') || 'one area') + (p.places.length > 2 ? ' and ' + (p.places.length - 2) + ' more' : ''); }
+  function drawPatterns() {
+    var el = document.getElementById('pmap'); if (!el || !window.L) return; var P = patternAt(), at = Date.now() - T.back * 864e5;
+    if (!T.map || T.map.getContainer() !== el) { T.map = I.worldMap('pmap', { position: 'bottomright', wheel: false, region: I.place() }); minis.push(T.map); T.layer = L.layerGroup().addTo(T.map); }
+    T.layer.clearLayers(); var used = [];
+    // Faint dots: single reports that do not form a pattern yet
+    S.data.shown.filter(function (i) { return I.inRegion(i) && i.loc.lat !== null && i.cat !== 'cyber' && i.cat !== 'political' && i.ts <= at && at - i.ts < 168 * 36e5; }).forEach(function (i) { L.circleMarker([i.loc.lat, i.loc.lon], { radius: 3.5, stroke: false, fillColor: I.css('--soft'), fillOpacity: .75 }).bindTooltip(h(i.title) + '<br>' + I.when(i)).addTo(T.layer); });
+    P.slice(0, 12).forEach(function (p, n) {
+      var c = I.css(TREND[p.trend][1]), sel = n === T.sel;
+      L.circle([p.lat, p.lon], { radius: p.radius * 1000, color: c, weight: sel ? 3 : 1.5, fillColor: c, fillOpacity: sel ? .26 : .15 }).bindTooltip('<b>' + h(pname(p)) + '</b><br>' + p.reports + ' reports, ' + TREND[p.trend][0].toLowerCase()).on('click', function () { T.sel = n; drawPatterns(); }).addTo(T.layer);
+      if (p.trend === 'rising' || p.trend === 'new') L.circle([p.lat, p.lon], { radius: p.radius * 1450, color: c, weight: 1, dashArray: '3 7', fill: false, interactive: false }).addTo(T.layer);
+      var seq = p.items.slice().sort(function (a, b) { return a.ts - b.ts; }); L.polyline(seq.map(function (i) { return [i.loc.lat, i.loc.lon]; }), { color: c, weight: 1.4, dashArray: '2 5', interactive: false }).addTo(T.layer);
+      seq.forEach(function (i) { L.circleMarker([i.loc.lat, i.loc.lon], { radius: 5, color: c, weight: 2, fillColor: I.css('--panel'), fillOpacity: 1 }).bindTooltip(h(i.title) + '<br>' + I.when(i)).addTo(T.layer); });
+      L.marker([p.lat, p.lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'pnum', iconSize: [28, 28], html: '<b style="background:' + c + '">' + (n + 1) + '</b>' }) }).addTo(T.layer); used.push({ lat: p.lat, lon: p.lon, r: 15 });
+    });
+    I.sites.forEach(function (s) { L.circleMarker([s.lat, s.lon], { radius: 2.6, color: I.css('--accent'), weight: 1.5, fill: false, interactive: false }).addTo(T.layer); }); T.map.setTaken(used);
+    var day = new Date(at); put('pday', T.back ? day.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short' }) : 'Now'); var rg = document.getElementById('prange'); if (rg) rg.value = 6 - T.back;
+    put('plist', P.length ? P.slice(0, 12).map(function (p, n) {
+      var c = TREND[p.trend], ne = p.near; return '<li><button type="button" data-pat="' + n + '" aria-pressed="' + (n === T.sel) + '"><b class="pn" style="background:var(' + c[1] + ')">' + (n + 1) + '</b><span><strong>' + h(pname(p)) + '</strong><em style="color:var(' + c[1] + ')">' + c[0] + '</em><small>' + p.reports + ' reports from ' + p.sources + ' sources. ' + p.day + ' in the last day, ' + p.before + ' the day before.</small>' + (ne && (ne.wide || ne.km < 1000) ? '<small>Dell ' + h(ne.site.name) + (ne.wide ? ' is in the same country' : ' is ' + ne.km + ' km from the nearest report') + '.</small>' : '') + '</span></button>' +
+        (n === T.sel ? '<ul>' + p.items.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 6).map(function (i) { return '<li>' + link(i.link, i.title) + ' <small>' + h(i.source) + ', ' + I.when(i) + '</small></li>'; }).join('') + '</ul>' : '') + '</li>'; }).join('') : '<li class="empty">No pattern for this day and region. A pattern needs at least 3 related reports from 2 sources.</li>');
+  }
   function crisis() {
-    page('Crisis watch', 'Where security pressure is building, with live hazard and civil defence alerts.');
+    clearMinis(); T.map = null; T.sel = 0; T.back = 0; stopPlay();
+    page('Crisis watch', 'Where separate reports are starting to form a pattern, and which Dell sites are close.');
     var p = pressure(), top = p.length ? p[0].s : 1;
     fill('crisis', stack(
+      '<section class="pat"><div class="pmapw"><div id="pmap" role="img" aria-label="Map of patterns forming"></div><div class="pctl"><button class="btn" type="button" id="pplay">Play 7 days</button><input type="range" id="prange" min="0" max="6" step="1" value="6" aria-label="Day"><b id="pday">Now</b></div><div class="pkey">' + ['rising', 'new', 'steady', 'easing'].map(function (k) { return '<span><i style="background:var(' + TREND[k][1] + ')"></i>' + TREND[k][0] + '</span>'; }).join('') + '<span><i class="one"></i>Single report</span></div></div><div class="plw"><h2>Patterns forming</h2><ol id="plist"></ol></div></section>' +
+      '<p class="hint">A pattern is 3 or more related reports, from at least 2 sources, close together within 7 days. More news coverage can make a place look busier. The history started on 24 December 2026, so the trend becomes more reliable over the following week.</p>' +
       sec('Countries under most pressure', 'Scored from the last 48 hours of reports: how many, how severe and what kind. More reporting raises a score, so treat it as a prompt to look closer.',
         table(['Country', 'Pressure', 'Reports', 'Most serious report', 'AI view'], p.map(function (b) { var k = Object.keys(b.cats).map(function (c) { return C.CATEGORIES[c].toLowerCase(); }); return '<tr><td><b>' + h(b.c) + '</b><div class="meta">' + h(k.join(', ')) + '</div></td><td><span class="meter sev' + b.max + '"><i style="width:' + Math.max(4, Math.round(b.s / top * 100)) + '%"></i></span></td><td class="n">' + b.n + '</td><td>' + link(b.top.link, b.top.title) + '</td><td><button class="btn" type="button" data-risk="' + h(b.c) + '">Assess</button></td></tr>'; }), 'No reports for this region.')) +
       slot('p-conv', 'Several sources agree', 'Countries where independent sources are reporting at the same time.') +
@@ -38,6 +66,7 @@
       slot('p-oref', 'Israel civil defence alerts', 'Rocket and missile warnings from Home Front Command. Not a replacement for the official app.') +
       slot('p-rad', 'Radiation readings', 'Volunteer sensors from Safecast in the last 30 days. Not an official safety warning.') +
       slot('p-debt', 'Public debt', 'Reference figures for 2024, not live.')));
+    drawPatterns();
     cached('/convergence').then(function (d) { put('p-conv', table(['Country', 'Sources', 'Reports', 'Latest'], (d.alerts || []).slice(0, 12).map(function (x) { return '<tr><td><b>' + h(String(x.country).replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); })) + '</b></td><td class="n">' + h(x.sourceCount) + '</td><td class="n">' + h(x.incidentCount) + '</td><td>' + h(x.latestTitle) + '</td></tr>'; }), 'No country is being reported by several sources right now.')); }).catch(bad('p-conv', 'Source agreement'));
     cached('/ai/sentiment').then(function (d) { put('p-mood', table(['Region', 'Score', 'Level', 'Direction', 'Reports'], Object.keys(d.regions || {}).map(function (k) { var x = d.regions[k]; return '<tr><td><b>' + h(k) + '</b></td><td class="n">' + h(x.score) + ' of 100</td><td>' + h(I.cut(String(x.label).charAt(0) + String(x.label).slice(1).toLowerCase(), 20)) + '</td><td>' + h(x.trend) + '</td><td class="n">' + h(x.count) + '</td></tr>'; }), 'No scores right now.')); }).catch(bad('p-mood', 'Regional mood'));
     cached('/conflict/events').then(function (d) { put('p-conf', table(['Report', 'Source'], (d.events || []).slice(0, 15).map(function (x) { return '<tr><td>' + link(x.url, x.title) + '</td><td>' + h(x.source) + '</td></tr>'; }), 'No reports.')); }).catch(bad('p-conf', 'Conflict reports'));
@@ -191,16 +220,19 @@
 
   var V = I.views; V.crisis = crisis; V.attacks = attacks; V.flights = flights; V.ships = ships; V.tv = tv; V.markets = markets;
   ['flights', 'ships'].forEach(function (k) { var f = V[k]; V[k] = function () { clearMinis(); f(); }; });
-  window.addEventListener('hashchange', function () { stopTv(); if (!/^#(flights|ships)$/.test(location.hash)) clearMinis(); if (amap && location.hash !== '#attacks') { amap.remove(); amap = null; } }, true);
+  window.addEventListener('hashchange', function () { stopTv(); if (!/^#(flights|ships|crisis)$/.test(location.hash)) clearMinis(); if (amap && location.hash !== '#attacks') { amap.remove(); amap = null; } }, true);
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
     if (t.dataset.iso) { A.iso = A.iso === t.dataset.iso ? '' : t.dataset.iso; drawAttacks(A.d); } else if (t.id === 'amajor') { A.major = !A.major; t.setAttribute('aria-pressed', A.major); drawList(A.d); } else if (t.id === 'aclear') { A.iso = ''; drawAttacks(A.d); }
+    else if (t.dataset.pat) { T.sel = T.sel === +t.dataset.pat ? -1 : +t.dataset.pat; drawPatterns(); var pp = patternAt()[T.sel]; if (pp && T.map) T.map.fitBounds(L.latLng(pp.lat, pp.lon).toBounds(pp.radius * 3600), { animate: false }); else if (T.map) T.map.show(I.place()); }
+    else if (t.id === 'pplay') { if (T.timer) { stopPlay(); return; } T.back = 6; T.sel = -1; drawPatterns(); t.textContent = 'Stop'; T.timer = setInterval(function () { if (!document.getElementById('pmap') || T.back <= 0) { stopPlay(); return; } T.back--; drawPatterns(); }, 1300); }
     else if (t.dataset.tv) play(+t.dataset.tv); else if (t.dataset.risk) risk(t); else if (t.id === 'ask') chat(); else if (t.id === 'chatx') $('#chat').close(); else if (t.id === 'aibrief') aiBrief(t); else if (t.id === 'exec') exec(t);
     else if (t.dataset.watch) { var a = saved(); if (a.indexOf(t.dataset.watch) < 0) a.unshift(t.dataset.watch); I.store.set('ih2_flights', JSON.stringify(a.slice(0, 8))); t.textContent = 'Watching'; t.disabled = true; watched(); }
     else if (t.dataset.unwatch) { I.store.set('ih2_flights', JSON.stringify(saved().filter(function (x) { return x !== t.dataset.unwatch; }))); watched(); }
     else if (t.dataset.tvx) { TV.splice(+t.dataset.tvx, 1); saveTv(); stopTv(); tv(); }
   });
   document.addEventListener('change', function (e) { if (e.target.id === 'camc') cams(e.target.value); });
+  document.addEventListener('input', function (e) { if (e.target.id === 'prange') { stopPlay(); T.back = 6 - e.target.value; T.sel = -1; drawPatterns(); } });
   document.addEventListener('submit', function (e) { e.preventDefault(); var f = e.target, q = f.elements.q.value.trim(); if (!q) return; if (f.id === 'say') { f.reset(); ask(q); } else if (f.dataset.kind === 'flight') findFlight(q); else if (f.dataset.kind === 'ship') findShip(q);
     else if (f.dataset.kind === 'tv') { var y = q.match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})/); if (!y) { I.toast('That is not a YouTube video address.'); return; } TV.push([f.elements.n.value.trim().slice(0, 40), 'yt:' + y[1]]); saveTv(); stopTv(); tv(); } });
   I.start();

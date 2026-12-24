@@ -203,7 +203,8 @@
   var KIND = { conflict: 'Attacks', violence: 'Attacks', unrest: 'Unrest', labour: 'Unrest', hazard: 'Disasters', health: 'Health', infra: 'Disruption', transport: 'Disruption', supply: 'Disruption' };
   function patterns(items, sites, now) {
     now = now || Date.now(); var out = [], H = 36e5;
-    items.filter(function (i) { return KIND[i.cat] && i.sev >= 2 && i.loc.lat !== null && i.ts && i.ts <= now && now - i.ts < 168 * H; }).sort(function (a, b) { return b.sev - a.sev || b.ts - a.ts; }).forEach(function (i) {
+    // Country-only reports say nothing about closeness in a very large country, and routine trade news is not a crisis.
+    items.filter(function (i) { return KIND[i.cat] && i.sev >= (i.cat === 'supply' || i.cat === 'health' ? 3 : 2) && !(i.loc.basis === 'country' && /^(US|CA|RU|CN|BR|AU|IN)$/.test(i.loc.iso)) && i.loc.lat !== null && i.ts && i.ts <= now && now - i.ts < 168 * H; }).sort(function (a, b) { return b.sev - a.sev || b.ts - a.ts; }).forEach(function (i) {
       var kind = KIND[i.cat], best = null;
       out.forEach(function (p) {
         if (p.kind !== kind) return; var d = Math.min.apply(null, p.items.map(function (x) { return km(x.loc.lat, x.loc.lon, i.loc.lat, i.loc.lon); }));
@@ -214,7 +215,7 @@
     return out.map(function (p) {
       var hosts = {}, places = {}, n = 0, a = 0, b = 0, first = now, last = 0, lat = 0, lon = 0, w = 0;
       p.items.forEach(function (i) {
-        var c = 1 + i.also.length, age = (now - i.ts) / H; n += c; hosts[i.source] = 1; i.also.forEach(function (x) { hosts[x.source] = 1; });
+        var c = 1 + i.also.map(function (x) { return x.source; }).filter(function (s, k, l) { return s !== i.source && l.indexOf(s) === k; }).length, age = (now - i.ts) / H; n += c; hosts[i.source] = 1; i.also.forEach(function (x) { hosts[x.source] = 1; });
         if (age < 24) a += c; else if (age < 48) b += c; first = Math.min(first, i.ts); last = Math.max(last, i.ts);
         var pl = i.loc.country || i.loc.place; if (pl) places[pl] = (places[pl] || 0) + c; lat += i.loc.lat * i.sev; lon += i.loc.lon * i.sev; w += i.sev;
       });
@@ -223,9 +224,9 @@
       p.places = Object.keys(places).sort(function (x, y) { return places[y] - places[x]; }); p.trend = now - first < 24 * H ? 'new' : a >= 2 && a > b * 1.25 ? 'rising' : a < b * .75 ? 'easing' : 'steady';
       p.radius = Math.max(120, Math.min(900, Math.max.apply(null, p.items.map(function (i) { return km(p.lat, p.lon, i.loc.lat, i.loc.lon); })) + 60));
       var near = null; sites.forEach(function (s) { p.items.forEach(function (i) { var country = i.loc.basis === 'country', d = km(i.loc.lat, i.loc.lon, s.lat, s.lon); if (country) { if (s.country !== i.loc.iso) return; d = 0; } if (!near || d < near.km && !near.wide || near.wide && !country && d < 300) near = { km: Math.round(d), site: s, wide: country }; }); });
-      p.near = near; p.score = p.items.reduce(function (s, i) { return s + i.sev * (1 + i.also.length * .3) * Math.pow(.5, (now - i.ts) / H / 36); }, 0) * (p.trend === 'rising' || p.trend === 'new' ? 1.4 : 1) * (near && near.km < 500 ? 1.3 : 1);
+      p.near = near; p.score = p.items.reduce(function (s, i) { return s + i.sev * (1 + Math.min(4, i.also.length) * .3) * Math.pow(.5, (now - i.ts) / H / 36); }, 0) * (p.trend === 'rising' || p.trend === 'new' ? 1.4 : 1) * (near && near.km < 500 ? 1.3 : 1);
       return p;
-    }).filter(function (p) { return p.reports >= 3 && p.sources >= 2; }).sort(function (x, y) { return y.score - x.score; });
+    }).filter(function (p) { return p.items.length >= 2 && p.reports >= 3 && p.sources >= 2; }).sort(function (x, y) { return y.score - x.score; });
   }
 
   function nearSites(items) { return items.filter(function (i) { return i.cat !== 'cyber' && i.loc.sites.length; }); }
