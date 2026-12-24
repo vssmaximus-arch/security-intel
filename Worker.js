@@ -3639,6 +3639,8 @@ async function _addUsAdvisories(list, prev) {
 // Travel advice is read once a day. If a day's read fails, the saved time stays old, so the next hourly turn tries again.
 async function _travelDue(env, now = Date.now()) {
   const saved = await kvGetJson(env, TRAVEL_CACHE_KEY, null);
+  // Saved before the official feed was used: read that feed now, once. A failed try leaves last_error, so it is not repeated until the next day.
+  if (saved && saved.source === TRAVEL_DEFAULT_URL && !saved.last_error) return true;
   const at = Date.parse((saved && saved.updated_at) || '');
   return !(saved && saved.source !== 'fallback_static' && now - at < 23.5 * 3600000);
 }

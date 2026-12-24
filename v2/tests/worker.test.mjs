@@ -17,4 +17,5 @@ const row=(title,lv,x={})=>({title,field_overall_advice_level:lv,field_last_upda
 const many=Array.from({length:150},(_,i)=>row('Land '+i,'Do not travel')),off=W.g([row('T\u00fcrkiye','Reconsider your need to travel'),row('C\u00f4te d&#039;Ivoire (Ivory Coast)','Exercise a high degree of caution'),row('No travel advice','No travel advice'),...many]);
 t([off.length,off[0].country,off[0].country_code,off[0].level,off[1].country_code,off[1].level,off[0].updated,off[0].text],[152,'Turkey','TR',3,'CI',2,'2026-12-03T05:30:00.000Z',"Avoid protests (see 'Safety'). Stay alert. We advise: Be careful."],'official travel feed');
 let short='';try{W.g([row('Japan','Do not travel')])}catch(e){short=e.message}t(short,'official_feed_too_short_1','short feed is refused');
+const K='https://smartraveller.kevle.xyz/api/advisories';t([await W.d(kv({updated_at:ago(0.1),source:K})),await W.d(kv({updated_at:ago(0.1),source:K,last_error:{errors:['x']}}))],[true,false],'switches to the official feed once');
 l(`[WORKER-TEST] Results: ${ok}/${n} passed`);process.exit(ok===n?0:1)
