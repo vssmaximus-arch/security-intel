@@ -2212,7 +2212,7 @@ async function sendAlertEmail(env, incident, opts = {}) {
     if (prev) { globalThis.__emailSentCache.add(id); debug("sendAlertEmail: already.sent", id); return false; }
 
     // Use environment variable if available, fallback to hardcoded only as last resort
-    const rawTo = (env.ALERT_EMAIL_TO || "vssmaximus@gmail.com").trim();
+    const rawTo = (env.ALERT_EMAIL_TO || "").trim();
     const toList = rawTo ? rawTo.split(",").map(s => s.trim()).filter(Boolean) : [];
     if (toList.length === 0) { debug("sendAlertEmail: no recipients (ALERT_EMAIL_TO empty)"); return false; }
 
