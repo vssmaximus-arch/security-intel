@@ -99,11 +99,12 @@ def ask_ai(batch):
     def post(url, body, headers):
         req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "InfoHub/2.0", **headers})
         with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)
+    def gem(d): return "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"] if not p.get("thought"))
     tries = []
     if os.environ.get("GEMINI_API_KEY"):
-        tries.append(lambda: post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+        for model in (GEMINI_MODEL, "gemini-3.1-flash-lite"): tries.append(lambda model=model: gem(post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0, "maxOutputTokens": 8192, "responseMimeType": "application/json"}},
-            {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})["candidates"][0]["content"]["parts"][0]["text"])
+            {"x-goog-api-key": os.environ["GEMINI_API_KEY"]})))
     if os.environ.get("GROQ_API_KEY"):
         tries.append(lambda: post("https://api.groq.com/openai/v1/chat/completions",
             {"model": GROQ_MODEL, "temperature": 0, "max_tokens": 4096, "reasoning_effort": "low", "response_format": {"type": "json_object"}, "messages": [{"role": "user", "content": prompt}]},
@@ -112,7 +113,7 @@ def ask_ai(batch):
         try:
             return {int(x["i"]): x["c"] for x in json.loads(t()).get("r", []) if x.get("c") in NAMES}
         except Exception as e:
-            print("AI lookup failed:", type(e).__name__)
+            print("AI lookup: trying the next model,", type(e).__name__, getattr(e, "code", ""))
     return {}
 
 

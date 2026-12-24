@@ -195,7 +195,7 @@ def _call_gemini_brief(prompt: str) -> Optional[Dict[str, str]]:
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             body = json.loads(resp.read().decode("utf-8"))
-        text = body["candidates"][0]["content"]["parts"][0]["text"]
+        text = "".join(p.get("text", "") for p in body["candidates"][0]["content"]["parts"] if not p.get("thought"))
         parsed = json.loads(text)
         if "site_impact" in parsed and "rsm_action" in parsed:
             return parsed
@@ -932,7 +932,7 @@ def summarise_with_gemini(profile_label, articles):
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             body = json.loads(resp.read().decode("utf-8"))
-        return body["candidates"][0]["content"]["parts"][0]["text"]
+        return "".join(p.get("text", "") for p in body["candidates"][0]["content"]["parts"] if not p.get("thought"))
     except Exception:
         return ""
 

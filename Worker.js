@@ -3363,8 +3363,10 @@ async function callGemini(env, systemPrompt, userContent, opts = {}) {
         return { text: null, error: `http_${resp.status}: ${errText.slice(0, 200)}` };
       }
       const json = await resp.json();
-      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (!text) continue; // try next if empty
+      // An answer can arrive in several parts. Join them all, and treat a cut-off answer as a failure.
+      const cand = json?.candidates?.[0];
+      const text = (cand?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join('');
+      if (!text || cand.finishReason === 'MAX_TOKENS') continue;
       typeof debug === 'function' && debug('callGemini success', model, apiVer);
       return { text: text.trim(), error: null, model };
     } catch (e) {

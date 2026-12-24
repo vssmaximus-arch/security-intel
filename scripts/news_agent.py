@@ -353,7 +353,7 @@ Return a JSON array, one object per article:
         with urllib.request.urlopen(req, timeout=30) as resp:
             result = json.loads(resp.read().decode("utf-8"))
 
-        raw = result["candidates"][0]["content"]["parts"][0]["text"]
+        raw = "".join(p.get("text", "") for p in result["candidates"][0]["content"]["parts"] if not p.get("thought"))
         raw = re.sub(r"```json\s*|\s*```", "", raw).strip()
         assessments = json.loads(raw)
         if isinstance(assessments, dict):
