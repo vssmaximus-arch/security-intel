@@ -169,7 +169,7 @@
   function change(n) { return n == null ? '<span class="meta">Too few ships</span>' : '<span class="' + (n <= -25 ? 'fall5' : n <= -10 ? 'fall4' : '') + '">' + (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n) + '%</span>'; }
   function ships() {
     page('Shipping', 'How busy the key shipping lanes are, freight disruption, and where the monitored ships are now.', finder('ship', 'Ship name or MMSI', 'Find ship'));
-    fill('ships', stack('<div id="found"></div><div id="smap" class="mini" role="img" aria-label="Map of shipping lanes and monitored ships"></div>' + slot('p-lane', 'Shipping lanes', '<span id="lane-n">Ships passing each day, and news reports from the last 7 days.</span>') + slot('p-ship', 'Monitored ships', '') + slot('p-sup', 'Shipping and supply disruption', '')));
+    fill('ships', stack('<div id="found"></div><div id="smap" class="mini" role="img" aria-label="Map of shipping lanes and monitored ships"></div><p class="meta">Blue dots are monitored ships. Larger circles are busier lanes. Orange means traffic is down at least 25%, red at least 50%, on the last 4 weeks or last year. Yellow means recent news reports.</p>' + slot('p-lane', 'Shipping lanes', '<span id="lane-n">Ships passing each day, and news reports from the last 7 days.</span>') + slot('p-ship', 'Monitored ships', '') + slot('p-sup', 'Shipping and supply disruption', '')));
     news('p-sup', 'supply');
     var lanes = cached('/port-disruptions').then(function (d) {
       var a = (d.chokepoints || []).filter(function (x) { return typeof x.reports_7d === 'number'; });
