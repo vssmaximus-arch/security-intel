@@ -3504,7 +3504,7 @@ async function _tryFetchTravelAdvisoryInfo(url) {
   }
   throw new Error("travel_advisory_info_unexpected_shape");
 }
-// The Australian Government's own Smartraveller export. No key, no cost.
+// The Australian Government's own Smartraveller export, used as the backup. No key, no cost.
 const SMARTRAVELLER_OFFICIAL = 'https://www.smartraveller.gov.au/destinations-export';
 const TRAVEL_ISO = Object.fromEntries("Afghanistan=AF|Albania=AL|Algeria=DZ|Angola=AO|Argentina=AR|Armenia=AM|Austria=AT|Azerbaijan=AZ|Bahamas=BS|Bahrain=BH|Bangladesh=BD|Belarus=BY|Belgium=BE|Belize=BZ|Benin=BJ|Bhutan=BT|Bolivia=BO|Bosnia and Herzegovina=BA|Botswana=BW|Brazil=BR|Brunei=BN|Bulgaria=BG|Burkina Faso=BF|Burundi=BI|Cambodia=KH|Cameroon=CM|Canada=CA|Central African Republic=CF|Chad=TD|Chile=CL|China=CN|Colombia=CO|Cook Islands=CK|Costa Rica=CR|Croatia=HR|Cuba=CU|Cyprus=CY|Czech Republic=CZ|DR Congo=CD|Denmark=DK|Djibouti=DJ|Dominican Republic=DO|Ecuador=EC|Egypt=EG|El Salvador=SV|Eritrea=ER|Estonia=EE|Ethiopia=ET|Fiji=FJ|Finland=FI|France=FR|French Polynesia=PF|Gabon=GA|Gambia=GM|Georgia=GE|Germany=DE|Ghana=GH|Greece=GR|Guam=GU|Guatemala=GT|Guinea=GN|Guyana=GY|Haiti=HT|Honduras=HN|Hong Kong=HK|Hungary=HU|Iceland=IS|India=IN|Indonesia=ID|Iran=IR|Iraq=IQ|Ireland=IE|Israel=IL|Italy=IT|Ivory Coast=CI|Jamaica=JM|Japan=JP|Jordan=JO|Kazakhstan=KZ|Kenya=KE|Kuwait=KW|Kyrgyzstan=KG|Laos=LA|Latvia=LV|Lebanon=LB|Lesotho=LS|Liberia=LR|Libya=LY|Lithuania=LT|Macau=MO|Macedonia=MK|Madagascar=MG|Malawi=MW|Malaysia=MY|Maldives=MV|Mali=ML|Malta=MT|Marshall Islands=MH|Mauritania=MR|Mauritius=MU|Mexico=MX|Micronesia=FM|Moldova=MD|Mongolia=MN|Montenegro=ME|Morocco=MA|Mozambique=MZ|Myanmar=MM|Namibia=NA|Nepal=NP|Netherlands=NL|New Caledonia=NC|New Zealand=NZ|Nicaragua=NI|Niger=NE|Nigeria=NG|Niue=NU|North Korea=KP|Norway=NO|Oman=OM|Pakistan=PK|Palau=PW|Palestine=PS|Panama=PA|Papua New Guinea=PG|Paraguay=PY|Peru=PE|Philippines=PH|Poland=PL|Portugal=PT|Qatar=QA|Romania=RO|Russia=RU|Rwanda=RW|Samoa=WS|Saudi Arabia=SA|Senegal=SN|Serbia=RS|Seychelles=SC|Sierra Leone=SL|Singapore=SG|Slovakia=SK|Slovenia=SI|Solomon Islands=SB|Somalia=SO|South Africa=ZA|South Korea=KR|South Sudan=SS|Spain=ES|Sri Lanka=LK|Sudan=SD|Swaziland=SZ|Sweden=SE|Switzerland=CH|Syria=SY|Taiwan=TW|Tajikistan=TJ|Tanzania=TZ|Thailand=TH|Timor-Leste=TL|Tonga=TO|Trinidad and Tobago=TT|Tunisia=TN|Turkey=TR|Turkmenistan=TM|Uganda=UG|Ukraine=UA|United Arab Emirates=AE|United Kingdom=GB|United States=US|Uruguay=UY|Uzbekistan=UZ|Vanuatu=VU|Venezuela=VE|Vietnam=VN|Yemen=YE|Zambia=ZM|Zimbabwe=ZW".split('|').map(x => x.split('=')));
 const TRAVEL_NAMES = { "Côte d'Ivoire (Ivory Coast)": 'Ivory Coast', 'Democratic Republic of the Congo': 'DR Congo', 'Federated States of Micronesia': 'Micronesia', 'Kyrgyz Republic': 'Kyrgyzstan', 'Brunei Darussalam': 'Brunei', 'Eswatini': 'Swaziland', 'North Macedonia': 'Macedonia', "North Korea (Democratic People's Republic of Korea)": 'North Korea', 'South Korea (Republic of Korea)': 'South Korea', 'The Bahamas': 'Bahamas', 'The Gambia': 'Gambia', 'Türkiye': 'Turkey', 'United States of America': 'United States' };
@@ -3520,6 +3520,12 @@ function _parseOfficialTravel(rows) {
   }
   if (out.length < 150) throw new Error('official_feed_too_short_' + out.length);
   return out;
+}
+async function _fetchProjectTravel() {
+  const r = await _tryFetchSmartraveller(TRAVEL_DEFAULT_URL), advisories = _normalizeSmartravellerAdvisories(r.advisories || []);
+  if (advisories.length < 150) throw new Error('project_too_short_' + advisories.length);
+  if (!(Date.now() - Date.parse(r.meta.fetched) < 48 * 3600000)) throw new Error('project_too_old');
+  return { advisories, updated_at: r.meta.fetched, source: TRAVEL_DEFAULT_URL };
 }
 // The government site does not answer Cloudflare's servers, so a GitHub job reads it once a day (.github/workflows/update_travel.yml) and the Worker reads that copy.
 const TRAVEL_COPY = 'https://raw.githubusercontent.com/vssmaximus-arch/security-intel/main/data/travel_official.json';
@@ -3643,8 +3649,6 @@ async function _addUsAdvisories(list, prev) {
 // Travel advice is read once a day. If a day's read fails, the saved time stays old, so the next hourly turn tries again.
 async function _travelDue(env, now = Date.now()) {
   const saved = await kvGetJson(env, TRAVEL_CACHE_KEY, null);
-  // Saved from the backup before the daily copy existed: read the copy now, once.
-  if (saved && saved.source === TRAVEL_DEFAULT_URL && !/daily_copy/.test(JSON.stringify(saved.last_error || ''))) return true;
   const at = Date.parse((saved && saved.updated_at) || '');
   return !(saved && saved.source !== 'fallback_static' && now - at < 23.5 * 3600000);
 }
@@ -3663,9 +3667,12 @@ async function refreshTravelData(env, opts = {}) {
       else primaryUrl = configured.replace(/\/$/, "") + (configured.includes("/api") ? "" : "/api") + "/advisories";
     } else primaryUrl = TRAVEL_DEFAULT_URL;
     info("refreshTravelData: primaryUrl =", primaryUrl);
-    // First choice is the official feed. The older sources below only run if it does not answer.
-    try { finalResult = { ...(await _fetchOfficialTravel()), source: SMARTRAVELLER_OFFICIAL }; }
-    catch (e0) { errors.push(`official_failed: ${e0?.message || e0}`); warn('Official Smartraveller feed failed, using the backup', e0?.message || e0); }
+    // First choice: the GitHub project kevle1/smartraveller-api, which reads each live Smartraveller page. The government's own export runs days behind it, so that is the backup.
+    try { finalResult = await _fetchProjectTravel(); }
+    catch (e0) {
+      errors.push(`project_failed: ${e0?.message || e0}`); warn('Smartraveller project failed, using the government export', e0?.message || e0);
+      try { finalResult = { ...(await _fetchOfficialTravel()), source: SMARTRAVELLER_OFFICIAL }; } catch (e) { errors.push(`official_failed: ${e?.message || e}`); }
+    }
     if (!finalResult) try {
       const r = await _tryFetchTravelAdvisoryInfo(primaryUrl);
       debug("refreshTravelData: got travel-advisory.info result", r.meta);
