@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://server.arcgisonline.com https://cdnjs.cloudflare.com; connect-src https://osinfohub.vssmaximus.workers.dev; base-uri 'none'; form-action 'none'">
+<title>InfoHub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F6F9E'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#overview"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="currentColor"/></svg>InfoHub</a>
+  <nav aria-label="Main" id="nav">
+    <a href="#overview">Overview</a><a href="#travel">Travel</a><a href="#transport">Airports and ports</a><a href="#cyber">Cyber</a><a href="#mentions">Dell mentions</a><a href="#briefing">Briefing</a>
+  </nav>
+  <div class="tools">
+    <button id="status" class="status" type="button" aria-haspopup="dialog"><i></i><span>Connecting</span></button>
+    <button id="refresh" class="btn" type="button">Refresh</button>
+    <button id="theme" class="btn" type="button">Light</button>
+  </div>
+</header>
+<div class="regions" id="regions" role="group" aria-label="Region"></div>
+<main id="main" tabindex="-1"></main>
+<dialog id="health" aria-labelledby="health-h"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>InfoHub needs JavaScript to load live data.</noscript>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="sites.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body>
+</html>

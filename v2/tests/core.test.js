@@ -1,0 +1,27 @@
+// Run: node v2/tests/core.test.js
+const C = require('../core.js'), SITES = require('../sites.js'); let ok = 0, bad = 0;
+const t = (n, got, want) => { if (got === want) ok++; else { bad++; console.error('FAIL', n, 'got', got, 'expected', want); } };
+const M = C.siteMatchers(SITES), cat = x => C.classify(x).cat, loc = (title, o) => C.locate({ title, ...o }, SITES, M);
+t('Timberlake', cat("6 major revelations from Apple TV's Justin Timberlake docuseries"), null);
+t('UFC', cat("Retired UFC fighter Dustin Poirier reveals 'irreversible' brain damage"), null);
+t('diplomat', cat('Leila Shahid, Palestinian diplomat, dies in France aged 76'), null);
+t('tax', cat('California mulls a billionaire tax, revealing a deeply divided state'), null);
+t('robodog', cat('How a robodog triggered an Indian academic scandal'), null);
+t('vaccine', cat('US says that it will review Moderna flu vaccine it previously declined'), null);
+t('port', cat('Port closure causes container backlog at Los Angeles Port'), 'supply');
+t('shooting', cat('Two men arrested over deadly Sydney pub shooting'), 'violence');
+t('flood', cat('Flooding forces evacuations in Chennai'), 'hazard');
+t('strike', cat('Rail workers go on strike across Germany'), 'labour');
+t('cyber', cat('New ransomware group targets hospitals'), 'cyber');
+t('woman is not Oman', loc('Man jailed for running over elderly woman twice').country, null);
+t('Nigeria is not Niger', loc('Nigerian troops repel militants').country, 'Nigeria');
+t('Muscat is Oman', loc('Explosion reported in Muscat').country, 'Oman');
+t('city match', loc('Two men arrested over deadly Sydney pub shooting').sites[0].name, 'Sydney');
+t('country centre gives no distance', loc('Australian bushfires spread', { lat: -25.27, lng: 133.77, source: 'https://www.theguardian.com/x' }).km, null);
+t('victim not attacker', loc('Russian missile attacks on Ukraine kill at least 19 people').country, 'Ukraine');
+t('demonym after in', loc('Afghanistan says 12 killed in Pakistani airstrikes').country, 'Afghanistan');
+t('USGS gives distance', loc('M 6.1 earthquake near Tokyo, Japan', { lat: 35.7, lng: 139.8, source: 'https://earthquake.usgs.gov/x' }).km < 20, true);
+t('critical', C.severity('hazard', 'Landslide kills at least 23 in Peru'), 5);
+const r = C.process([{ id: 1, title: 'Riot in Paris', time: new Date().toISOString(), link: 'javascript:alert(1)' }, { id: 2, title: 'Riot in Paris', time: new Date().toISOString() }, { id: 3, title: 'Bomb in Paris' }], SITES, { disliked: ['3'] });
+t('unsafe link removed', r.shown[0].link, ''); t('disliked hidden', r.hidden.length, 1);
+console.log(`[V2-TEST] Results: ${ok}/${ok + bad} passed`); process.exit(bad ? 1 : 0);
