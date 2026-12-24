@@ -5371,6 +5371,9 @@ function _parseAisMsg(msg, targetMmsi) {
   };
 }
 
+// aisstream sends its JSON as binary frames, so read text, ArrayBuffer and Blob alike.
+async function _aisText(d) { return typeof d === 'string' ? d : new Response(d).text(); }
+
 // Single-vessel live lookup by MMSI — CF Workers WebSocket client API
 async function _aisLookupByMmsi(env, mmsi) {
   const apiKey = env.AISSTREAM_API_KEY || '';
@@ -5390,9 +5393,9 @@ async function _aisLookupByMmsi(env, mmsi) {
     }));
     return await new Promise(function(resolve) {
       const t = setTimeout(function(){ ws.close(1000,'timeout'); resolve(null); }, 8000);
-      ws.addEventListener('message', function(evt) {
+      ws.addEventListener('message', async function(evt) {
         try {
-          const pos = _parseAisMsg(JSON.parse(evt.data), mmsi);
+          const pos = _parseAisMsg(JSON.parse(await _aisText(evt.data)), mmsi);
           if (pos) { clearTimeout(t); ws.close(1000,'done'); resolve(pos); }
         } catch(e) {}
       });
@@ -5410,6 +5413,7 @@ async function _aisLookupBatch(env, mmsiList) {
   const apiKey = env.AISSTREAM_API_KEY || '';
   if (!apiKey || !mmsiList.length) return {};
   const results = {};
+  let received = 0, feedError = '';
   try {
     const resp = await fetch('https://stream.aisstream.io/v0/stream', {
       headers: { Upgrade: 'websocket' },
@@ -5425,9 +5429,11 @@ async function _aisLookupBatch(env, mmsiList) {
     }));
     await new Promise(function(resolve) {
       const t = setTimeout(function(){ ws.close(1000,'timeout'); resolve(); }, 6000);
-      ws.addEventListener('message', function(evt) {
+      ws.addEventListener('message', async function(evt) {
         try {
-          const msg  = JSON.parse(evt.data);
+          const msg  = JSON.parse(await _aisText(evt.data));
+          received++;
+          if (msg.error) feedError = String(msg.error).slice(0, 120);
           const pr   = msg.Message && msg.Message.PositionReport;
           const mmsi = String((msg.MetaData && msg.MetaData.MMSI) || '');
           if (pr && mmsi && !results[mmsi]) {
@@ -5448,6 +5454,7 @@ async function _aisLookupBatch(env, mmsiList) {
       ws.addEventListener('close', function(){ clearTimeout(t); resolve(); });
     });
   } catch(e) { typeof debug==='function'&&debug('aisstream_batch_err',e&&e.message?e.message:String(e)); }
+  console.log(`[AIS] messages=${received} ships=${Object.keys(results).length}/${mmsiList.length}${feedError ? ' error=' + feedError : ''}`);
   return results;
 }
 
