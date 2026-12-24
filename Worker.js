@@ -3230,7 +3230,7 @@ async function clearGroqFailures(env) {
 function aiModel(env, kind) {
   const d = {
     GROQ_FAST_MODEL: 'openai/gpt-oss-20b', GROQ_SMART_MODEL: 'openai/gpt-oss-120b',
-    GEMINI_FAST_MODEL: 'gemini-3.5-flash-lite', GEMINI_SMART_MODEL: 'gemini-3.8-flash',
+    GEMINI_FAST_MODEL: 'gemini-3.5-flash-lite', GEMINI_SMART_MODEL: 'gemini-4-hydrogen',
     CLAUDE_FAST_MODEL: 'claude-haiku-5-5', CLAUDE_SMART_MODEL: 'claude-sonnet-5-6',
   };
   return (env && env[kind]) || d[kind];
@@ -3332,7 +3332,7 @@ async function callGroqChat(env, messages, opts = {}) {
 async function callGemini(env, systemPrompt, userContent, opts = {}) {
   if (!env.GEMINI_API_KEY) return { text: null, error: 'no_gemini_key' };
   // Try models in order — 404 = model not available for this key/version, skip to next
-  const GEMINI_CANDIDATES = [...new Set([aiModel(env, opts.fast ? 'GEMINI_FAST_MODEL' : 'GEMINI_SMART_MODEL'), aiModel(env, 'GEMINI_FAST_MODEL'), 'gemini-3.6-flash'])].map(m => 'v1beta/' + m);
+  const GEMINI_CANDIDATES = [...new Set([aiModel(env, opts.fast ? 'GEMINI_FAST_MODEL' : 'GEMINI_SMART_MODEL'), ...(opts.fast ? [] : ['gemini-3.8-flash']), aiModel(env, 'GEMINI_FAST_MODEL'), 'gemini-3.1-flash-lite'])].map(m => 'v1beta/' + m);
   const fullPrompt = systemPrompt ? `${systemPrompt}\n\n---\n\n${userContent}` : userContent;
   const reqBody = JSON.stringify({
     contents: [{ parts: [{ text: fullPrompt }] }],
@@ -3343,7 +3343,7 @@ async function callGemini(env, systemPrompt, userContent, opts = {}) {
     const url = `https://generativelanguage.googleapis.com/${apiVer}/models/${model}:generateContent`;
     try {
       const controller = new AbortController();
-      const tid = setTimeout(() => controller.abort(), 45000);
+      const tid = setTimeout(() => controller.abort(), opts.fast ? 15000 : 25000);
       const resp = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
@@ -3355,7 +3355,7 @@ async function callGemini(env, systemPrompt, userContent, opts = {}) {
         typeof debug === 'function' && debug('callGemini 404 skip', model);
         continue; // try next candidate
       }
-      if (resp.status === 429) continue; // limits are per model, so the next one may still answer
+      if (resp.status === 429 || resp.status >= 500) continue; // limits are per model, so the next one may still answer
       if (!resp.ok) {
         const errText = await resp.text().catch(() => '');
         return { text: null, error: `http_${resp.status}: ${errText.slice(0, 200)}` };
@@ -5324,6 +5324,7 @@ function classifyVesselRisk(vessel, monEntry, aisStaleHours) {
 
 // ── Overall posture calculator ────────────────────────────────────────────────
 function _calcPosture(assessments) {
+  if (!assessments.length) return { level: 'Unknown', colorKey: 'LOW', summary: 'No live ship positions received, so exposure cannot be assessed.', counts: {}, total: 0 };
   const c = { 'Review Required':0, 'Elevated':0, 'Watch':0, 'Normal':0 };
   for (const v of assessments) c[v.status] = (c[v.status] || 0) + 1;
   let level, colorKey, summary;

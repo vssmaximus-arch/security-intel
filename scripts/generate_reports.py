@@ -13,7 +13,7 @@ from json import JSONDecodeError
 
 # ── AI config — Gemini primary, Groq fallback ────────────────────────────────
 GEMINI_API_KEY    = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL      = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
+GEMINI_MODEL      = os.environ.get("GEMINI_MODEL") or "gemini-4-hydrogen"
 GEMINI_API_BASE   = "https://generativelanguage.googleapis.com/v1beta/models"
 
 GROQ_API_KEY      = os.getenv("GROQ_API_KEY", "")

@@ -55,7 +55,7 @@ GROQ_DELAY_S       = 2.5  # 30 RPM limit → 1 call per 2s minimum; 2.5s is safe
 MIN_RELEVANCE_SCORE = 4   # 1-10 scale — below this is discarded
 
 # ── Gemini config (OPTIONAL UPGRADE) ──────────────────────────────────────────
-GEMINI_MODEL       = os.environ.get("GEMINI_MODEL") or "gemini-3.8-flash"
+GEMINI_MODEL       = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 GEMINI_API_BASE    = "https://generativelanguage.googleapis.com/v1beta/models"
 GEMINI_BATCH_SIZE  = 6    # articles per call — keep prompt compact
 GEMINI_MAX_CALLS   = 12   # 12 × 48 runs/day = 576 calls/day (well under 1500 RPD limit)

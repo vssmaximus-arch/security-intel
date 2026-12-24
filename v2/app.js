@@ -19,9 +19,9 @@
   function uid() { var u = store.get('osinfohub_user_id', ''); if (!u) { u = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); store.set('osinfohub_user_id', u); } return u; }
 
   function get(path) {
-    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 30000);
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, path.indexOf('/ai/') === 0 ? 90000 : 30000);
     return fetch(API + path, { signal: ctl.signal }).then(function (r) { if (!r.ok) throw new Error('The service answered with error ' + r.status); return r.json(); })
-      .then(function (d) { S.src[path.split('?')[0]] = { ok: true, at: Date.now() }; return d; }, function (e) { S.src[path.split('?')[0]] = { ok: false, at: Date.now(), msg: e.name === 'AbortError' ? 'No answer within 30 seconds' : (e.message || 'Could not connect') }; throw e; })
+      .then(function (d) { S.src[path.split('?')[0]] = { ok: true, at: Date.now() }; return d; }, function (e) { S.src[path.split('?')[0]] = { ok: false, at: Date.now(), msg: e.name === 'AbortError' ? 'No answer in time' : (e.message || 'Could not connect') }; throw e; })
       .finally(function () { clearTimeout(t); status(); });
   }
   function cached(path) { var c = cache[path]; if (c && Date.now() - c.at < 3e5) return c.p; var p = get(path); cache[path] = { at: Date.now(), p: p }; p.catch(function () { delete cache[path]; }); return p; }
