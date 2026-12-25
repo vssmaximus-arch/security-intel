@@ -1,26 +1,44 @@
 [
   {
-    "title": "The US is tightening its grip on AI chips. Here's what it means",
-    "url": "https://www.abc.net.au/news/2026-12-25/here-s-what-s-in-the-china-chip-curbs-bill-trump-will-sign/107536620",
-    "snippet": "US regulatory changes and chip-tracking requirements may affect hardware logistics and compliance for AI product shipments. | Stricter export controls and tracking could introduce compliance delays in Dell's global supply chain and hardware distribution channels.",
-    "body": "The bill requires chip-tracking to combat smuggling.",
+    "title": "Russian attack kills two, threatening fragile truce with Ukraine",
+    "url": "https://www.abc.net.au/news/2026-12-26/moscow-and-kyiv-trade-accusations-of-christmas-truce-violations/107537200",
+    "snippet": "Active armed conflict in the Donetsk region threatening truce stability. | Potential risk to any regional personnel or third-party contractors operating in or traveling through proximity to conflict zones.",
+    "body": "A man walks past a destroyed building in Donetsk, a Russian-controlled city of Ukraine, during the first hours of the Christmas truce.",
     "source": "abc.net.au",
-    "time": "2026-12-25T02:45:23+00:00",
-    "region": "Global",
-    "severity": 2,
-    "type": "SUPPLY CHAIN",
+    "time": "2026-12-25T13:06:13+00:00",
+    "region": "EMEA",
+    "severity": 3,
+    "type": "PHYSICAL SECURITY",
     "locations": [
-      "Washington, USA"
+      "Donetsk, Ukraine"
     ],
-    "operational_impact": "US regulatory changes and chip-tracking requirements may affect hardware logistics and compliance for AI product shipments.",
-    "second_order": "Stricter export controls and tracking could introduce compliance delays in Dell's global supply chain and hardware distribution channels.",
+    "operational_impact": "Active armed conflict in the Donetsk region threatening truce stability.",
+    "second_order": "Potential risk to any regional personnel or third-party contractors operating in or traveling through proximity to conflict zones.",
+    "ai_score": 7,
+    "gdelt": false
+  },
+  {
+    "title": "Power outages, flood rescues in wild Chistmas Day weather for NSW",
+    "url": "https://www.abc.net.au/news/2026-12-25/nsw-wild-christmas-day-weather-power-outages-flood-rescues/107536796",
+    "snippet": "Destructive winds, heavy rain, and power outages affecting New South Wales. | Power outages and severe weather in NSW may impact Dell offices or remote employees in the Sydney/regional areas, causing localized network disruptions or facility access challenges.",
+    "body": "NSW is experiencing destructive winds and pouring rain.",
+    "source": "abc.net.au",
+    "time": "2026-12-25T07:24:30+00:00",
+    "region": "APJC",
+    "severity": 2,
+    "type": "CRISIS / WEATHER",
+    "locations": [
+      "New South Wales, Australia"
+    ],
+    "operational_impact": "Destructive winds, heavy rain, and power outages affecting New South Wales.",
+    "second_order": "Power outages and severe weather in NSW may impact Dell offices or remote employees in the Sydney/regional areas, causing localized network disruptions or facility access challenges.",
     "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
     "url": "https://oilprice.com/Energy/Oil-Prices/Oil-Gives-Back-War-Premium-After-Tanker-Attacks-Spark-Rally.html",
-    "snippet": "Tanker attacks and Middle East energy facility strikes cause volatility in global oil markets, potentially impacting global shipping and logistics costs. | Fuel price volatility may increase transportation and logistics costs for Dell's global supply chain and distribution networks.",
+    "snippet": "Tanker attacks and strikes on regional energy infrastructure highlight potential maritime shipping risks and volatile energy costs. | Escalation in Middle East shipping lanes could lead to higher logistics costs and potential air or maritime freight delays for hardware shipments.",
     "body": "Oil traders put the war premium back into crude this week after attacks on tankers and reported strikes on Saudi energy facilities raised the risk to Middle East supply. By Wednesday, sellers were taking some of it back out after President Donald Trump said the U.S. had no immediate plan for new military action against Iran. The pullback erased Tuesday’s gains in WTI and Brent, but February WTI remained slightly higher for the week. A surprise build in U.S. crude inventories and a firmer dollar ",
     "source": "oilprice.com",
     "time": "2026-12-24T15:08:00+00:00",
@@ -30,47 +48,86 @@
     "locations": [
       "Middle East"
     ],
-    "operational_impact": "Tanker attacks and Middle East energy facility strikes cause volatility in global oil markets, potentially impacting global shipping and logistics costs.",
-    "second_order": "Fuel price volatility may increase transportation and logistics costs for Dell's global supply chain and distribution networks.",
-    "ai_score": 4,
-    "gdelt": false
-  },
-  {
-    "title": "Would you accept a management position at Dell today? - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9XZldERjZVTTMxaHlEQXY3MXUxcnY4T3Y0T1EyTTBmWjA0N2RGdGFyQy1sQnl2VlVYZFVMcGVpekdPbmhGWk9KbjJqS3dSQQ?oc=5",
-    "snippet": "Discussions on employee sentiment and management roles at Dell on public forums pose minor reputation and internal morale tracking interest.",
-    "body": "Would you accept a management position at Dell today? TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2026-12-24T18:31:23+00:00",
-    "region": "Global",
-    "severity": 1,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Discussions on employee sentiment and management roles at Dell on public forums pose minor reputation and internal morale tracking interest.",
-    "second_order": "",
-    "ai_score": 4,
-    "gdelt": false
-  },
-  {
-    "title": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5ELVRVcHRFUUx3bnF2V29wUUIweGVZZkMyeE5CYVNlVnNZSzdmcVdNcGthM0J1WDJQbzJFV09wbmdYWWJ3NERDSWJTT3pIZw?oc=5",
-    "snippet": "Online posts referencing Dell layoffs indicate ongoing workforce restructuring discussions that require reputation monitoring.",
-    "body": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2026-12-23T19:26:10+00:00",
-    "region": "Global",
-    "severity": 1,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Online posts referencing Dell layoffs indicate ongoing workforce restructuring discussions that require reputation monitoring.",
-    "second_order": "",
+    "operational_impact": "Tanker attacks and strikes on regional energy infrastructure highlight potential maritime shipping risks and volatile energy costs.",
+    "second_order": "Escalation in Middle East shipping lanes could lead to higher logistics costs and potential air or maritime freight delays for hardware shipments.",
     "ai_score": 5,
+    "gdelt": false
+  },
+  {
+    "title": "Uzbek president fires state oil and gas company head as fuel runs short - Reuters",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQMFZGUXNRX0xYbjRhT3ZhY2xsejlrdG1oZ2drNXVUX045djN3QjNjZ3ljY1NLRG13YldpWjd1NXY2YmVzenp0MHJEOEstdHdRWHRzOEdmdV8zbUVKVDl1dVVPWHA2U3RPVDZWNWtZWGo0Rjd3YXktME4ybWlLWGxhZFZkOXdrZUItczdfVWwzdVIxTnhMcndRYjRlclFpbWpNNDlUSVRHRm44Q0pkeU15V0FINkRqemc?oc=5",
+    "snippet": "Fuel shortages and energy instability in Uzbekistan could affect regional facility operations. | Potential localized power or heating disruptions at regional offices or partner sites in Uzbekistan.",
+    "body": "Uzbek president fires state oil and gas company head as fuel runs short Reuters",
+    "source": "news.google.com",
+    "time": "2026-12-24T13:42:20+00:00",
+    "region": "EMEA",
+    "severity": 2,
+    "type": "INFRASTRUCTURE",
+    "locations": [
+      "Uzbekistan"
+    ],
+    "operational_impact": "Fuel shortages and energy instability in Uzbekistan could affect regional facility operations.",
+    "second_order": "Potential localized power or heating disruptions at regional offices or partner sites in Uzbekistan.",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "Topics regarding layoffs at Dell Inc. - TheLayoff.com",
+    "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE1Pd0pybkl3eE5GVHFDam5FMms3SWxhSlZFWGhuUmZqVHNQckNLaGdVSXlaUENtVE0ycV9uLUdoSGRXMk9Q?oc=5",
+    "snippet": "Discussions regarding layoffs at Dell Inc. pose potential internal morale and brand reputation risks. | Internal workforce anxiety or potential insider risk due to restructuring discussions on public forums.",
+    "body": "Topics regarding layoffs at Dell Inc. TheLayoff.com",
+    "source": "news.google.com",
+    "time": "2015-04-13T02:56:05+00:00",
+    "region": "Global",
+    "severity": 2,
+    "type": "INSIDER / LEAKS",
+    "locations": [],
+    "operational_impact": "Discussions regarding layoffs at Dell Inc. pose potential internal morale and brand reputation risks.",
+    "second_order": "Internal workforce anxiety or potential insider risk due to restructuring discussions on public forums.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Photos: Christmas Celebrations Around the World",
+    "url": "https://www.nytimes.com/2026/12/25/world/americas/christmas-2026-world-photos.html",
+    "snippet": "Mentions protests and unrest linked to Hezbollah in Beirut during Christmas celebrations. | Civil unrest in Beirut poses potential localized security risks if Dell personnel or partners operate in the immediate area, though overall regional impact is minimal unless escalations occur.",
+    "body": "Fireworks in Beirut, Lebanon, on Thursday were part of a ceremony for the relighting of a Christmas tree that was burned during Hezbollah protests.",
+    "source": "nytimes.com",
+    "time": "2026-12-25T08:48:49+00:00",
+    "region": "EMEA",
+    "severity": 1,
+    "type": "PHYSICAL SECURITY",
+    "locations": [
+      "Beirut, Lebanon"
+    ],
+    "operational_impact": "Mentions protests and unrest linked to Hezbollah in Beirut during Christmas celebrations.",
+    "second_order": "Civil unrest in Beirut poses potential localized security risks if Dell personnel or partners operate in the immediate area, though overall regional impact is minimal unless escalations occur.",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "Japan's Eneos conducts unplanned shutdown of Negishi crude distillation unit - Reuters",
+    "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPSjhwZkR6WHd3cGh5V0hiSFNCQW9xZEdLRUhXV0dwUklvMzhsTW1mSkxpZER0YVRYM1RDbk0tRzB2Q3FQSGFxMk42Y0VkRmFzT1N2MHZYYVliM2owNTRZaXV4NHdXa1JFY20wTWM3OXc0MThFUGVURm1WMnRiMXhoUlFCd2JEeXNUTHZSclZGS1NSMTVydGhKMjhIM1JUcENLS2lXaFdHV2VkNUZQMWVmR3FNV05feUZzN3BMTHp2ZGplVXFYS3c?oc=5",
+    "snippet": "An unplanned refinery shutdown in Negishi, Japan impacts local energy infrastructure but has no confirmed direct effect on Dell office sites or manufacturing.",
+    "body": "Japan's Eneos conducts unplanned shutdown of Negishi crude distillation unit Reuters",
+    "source": "news.google.com",
+    "time": "2026-12-25T07:12:07+00:00",
+    "region": "APJC",
+    "severity": 1,
+    "type": "INFRASTRUCTURE",
+    "locations": [
+      "Negishi",
+      "Japan"
+    ],
+    "operational_impact": "An unplanned refinery shutdown in Negishi, Japan impacts local energy infrastructure but has no confirmed direct effect on Dell office sites or manufacturing.",
+    "second_order": "",
+    "ai_score": 4,
     "gdelt": false
   },
   {
     "title": "Dell Technologies Announces Distribution Ratio for VMware Spin-Off",
     "url": "https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-announces-distribution-ratio-vmware-spin",
-    "snippet": "Corporate restructuring involving the financial spin-off of VMware.",
+    "snippet": "Corporate restructuring announcement regarding the VMware spin-off distribution ratio.",
     "body": "Article URL: https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-announces-distribution-ratio-vmware-spin Comments URL: https://news.ycombinator.com/item?id=29081586 Points: 1 # Comments: 0",
     "source": "investors.delltechnologies.com",
     "time": "2021-11-02T14:16:01+00:00",
@@ -80,7 +137,7 @@
     "locations": [
       "Round Rock, USA"
     ],
-    "operational_impact": "Corporate restructuring involving the financial spin-off of VMware.",
+    "operational_impact": "Corporate restructuring announcement regarding the VMware spin-off distribution ratio.",
     "second_order": "",
     "ai_score": 4,
     "gdelt": false
@@ -88,7 +145,7 @@
   {
     "title": "A New Chapter for VMware: Spin‑Off from Dell Technologies Completed",
     "url": "https://news.vmware.com/releases/vmware-announces-completion-of-spin-off-from-dell-technologies",
-    "snippet": "Completion of corporate restructuring regarding the VMware separation.",
+    "snippet": "Completion of the corporate spin-off of VMware from Dell Technologies.",
     "body": "Article URL: https://news.vmware.com/releases/vmware-announces-completion-of-spin-off-from-dell-technologies Comments URL: https://news.ycombinator.com/item?id=29078579 Points: 1 # Comments: 0",
     "source": "news.vmware.com",
     "time": "2021-11-02T08:43:13+00:00",
@@ -96,10 +153,9 @@
     "severity": 1,
     "type": "INSIDER / LEAKS",
     "locations": [
-      "Round Rock, USA",
-      "Palo Alto, USA"
+      "Round Rock, USA"
     ],
-    "operational_impact": "Completion of corporate restructuring regarding the VMware separation.",
+    "operational_impact": "Completion of the corporate spin-off of VMware from Dell Technologies.",
     "second_order": "",
     "ai_score": 4,
     "gdelt": false
@@ -107,7 +163,7 @@
   {
     "title": "Dell Technologies Announces Planned VMware Spin-Off",
     "url": "https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-announces-planned-vmware-spin",
-    "snippet": "Announcement of planned corporate restructuring and spin-off.",
+    "snippet": "Announcement of planned corporate restructuring involving VMware.",
     "body": "Article URL: https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-announces-planned-vmware-spin Comments URL: https://news.ycombinator.com/item?id=26847896 Points: 1 # Comments: 0",
     "source": "investors.delltechnologies.com",
     "time": "2021-04-17T22:13:08+00:00",
@@ -117,7 +173,7 @@
     "locations": [
       "Round Rock, USA"
     ],
-    "operational_impact": "Announcement of planned corporate restructuring and spin-off.",
+    "operational_impact": "Announcement of planned corporate restructuring involving VMware.",
     "second_order": "",
     "ai_score": 4,
     "gdelt": false
