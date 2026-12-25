@@ -1,101 +1,26 @@
 [
   {
-    "title": "At least 19 people killed in suicide bombing at Pakistan funeral",
-    "url": "https://www.bbc.co.uk/news/articles/c3j44v14x8wzo?at_medium=RSS&at_campaign=rss",
-    "snippet": "Suicide bombing resulting in multiple fatalities highlights severe regional security risks. | Review security postures for any regional traveling personnel or local vendor facilities in Pakistan.",
-    "body": "Local media reports suggest the death toll from the explosion in the Khyber Pakhtunkhwa province may rise further.",
-    "source": "bbc.co.uk",
-    "time": "2026-12-24T15:31:12+00:00",
-    "region": "APJC",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Khyber Pakhtunkhwa, Pakistan"
-    ],
-    "operational_impact": "Suicide bombing resulting in multiple fatalities highlights severe regional security risks.",
-    "second_order": "Review security postures for any regional traveling personnel or local vendor facilities in Pakistan.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Christmas Eve storms bring flight chaos and flood warnings to US",
-    "url": "https://www.bbc.co.uk/news/articles/c6n88g99jy72o?at_medium=RSS&at_campaign=rss",
-    "snippet": "Severe storms causing flight chaos, travel disruptions, and flood warnings across parts of the US and Canada. | Employee travel delays and potential local office attendance drops due to severe weather and transportation disruptions in affected AMER regions.",
-    "body": "Alongside travel disruption, flood warnings were in place for coastal areas of the US and Canada, including parts of Connecticut.",
-    "source": "bbc.co.uk",
-    "time": "2026-12-24T21:22:33+00:00",
-    "region": "AMER",
-    "severity": 2,
-    "type": "CRISIS / WEATHER",
-    "locations": [
-      "United States",
-      "Canada",
-      "Connecticut"
-    ],
-    "operational_impact": "Severe storms causing flight chaos, travel disruptions, and flood warnings across parts of the US and Canada.",
-    "second_order": "Employee travel delays and potential local office attendance drops due to severe weather and transportation disruptions in affected AMER regions.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "'We're on constant combat alert': Uneasy Christmas near Ukraine front line as ceasefire begins",
-    "url": "https://www.bbc.co.uk/news/articles/cmd77n2q87qno?at_medium=RSS&at_campaign=rss",
-    "snippet": "Active armed conflict near the front lines with high alert status. | Ensure safety and tracking of any remaining personnel or contractors in the wider region.",
-    "body": "Troops near Sumy tell the BBC they won't hesitate to act if Russian forces appear to be preparing to attack.",
-    "source": "bbc.co.uk",
-    "time": "2026-12-24T20:56:02+00:00",
-    "region": "EMEA",
-    "severity": 2,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Sumy, Ukraine"
-    ],
-    "operational_impact": "Active armed conflict near the front lines with high alert status.",
-    "second_order": "Ensure safety and tracking of any remaining personnel or contractors in the wider region.",
-    "ai_score": 5,
-    "gdelt": false
-  },
-  {
-    "title": "At least 115 people killed in Congo during days of flooding",
-    "url": "https://www.abc.net.au/news/2026-12-25/kinshasa-congo-flooding/107536422",
-    "snippet": "Severe flooding and landslides resulting in at least 115 fatalities in the DRC. | While Dell may not have major facilities in the affected areas, regional supply chain logistics or partner operations dependent on Central African transport routes could experience minor disruptions.",
-    "body": "Heavy rains have triggered landslides that have damaged many homes.",
+    "title": "The US is tightening its grip on AI chips. Here's what it means",
+    "url": "https://www.abc.net.au/news/2026-12-25/here-s-what-s-in-the-china-chip-curbs-bill-trump-will-sign/107536620",
+    "snippet": "US regulatory changes and chip-tracking requirements may affect hardware logistics and compliance for AI product shipments. | Stricter export controls and tracking could introduce compliance delays in Dell's global supply chain and hardware distribution channels.",
+    "body": "The bill requires chip-tracking to combat smuggling.",
     "source": "abc.net.au",
-    "time": "2026-12-24T20:34:38+00:00",
-    "region": "EMEA",
+    "time": "2026-12-25T02:45:23+00:00",
+    "region": "Global",
     "severity": 2,
-    "type": "CRISIS / WEATHER",
+    "type": "SUPPLY CHAIN",
     "locations": [
-      "Democratic Republic of the Congo"
+      "Washington, USA"
     ],
-    "operational_impact": "Severe flooding and landslides resulting in at least 115 fatalities in the DRC.",
-    "second_order": "While Dell may not have major facilities in the affected areas, regional supply chain logistics or partner operations dependent on Central African transport routes could experience minor disruptions.",
+    "operational_impact": "US regulatory changes and chip-tracking requirements may affect hardware logistics and compliance for AI product shipments.",
+    "second_order": "Stricter export controls and tracking could introduce compliance delays in Dell's global supply chain and hardware distribution channels.",
     "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Zelensky and Putin say truce largely holding as Ukraine and allies call for extension",
-    "url": "https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&at_campaign=rss",
-    "snippet": "Ongoing armed conflict in the region, though a truce is currently holding. | Monitor regional escalation risks for any wider EMEA operational impact, though Dell has minimal direct physical footprint in active conflict zones.",
-    "body": "The Ukrainian leader said the situation was \"calm in most sectors\" while his Russian counterpart said \"minor violations\" were of \"no significant consequence\".",
-    "source": "bbc.co.uk",
-    "time": "2026-12-24T17:14:35+00:00",
-    "region": "EMEA",
-    "severity": 2,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Ukraine",
-      "Russia"
-    ],
-    "operational_impact": "Ongoing armed conflict in the region, though a truce is currently holding.",
-    "second_order": "Monitor regional escalation risks for any wider EMEA operational impact, though Dell has minimal direct physical footprint in active conflict zones.",
-    "ai_score": 4,
     "gdelt": false
   },
   {
     "title": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
     "url": "https://oilprice.com/Energy/Oil-Prices/Oil-Gives-Back-War-Premium-After-Tanker-Attacks-Spark-Rally.html",
-    "snippet": "Attacks on tankers and energy facilities in the Middle East create volatility in global oil markets, potentially impacting logistics and fuel surcharges for shipping. | Fuel price volatility may increase transportation and freight costs for Dell's global supply chain and logistics partners.",
+    "snippet": "Tanker attacks and Middle East energy facility strikes cause volatility in global oil markets, potentially impacting global shipping and logistics costs. | Fuel price volatility may increase transportation and logistics costs for Dell's global supply chain and distribution networks.",
     "body": "Oil traders put the war premium back into crude this week after attacks on tankers and reported strikes on Saudi energy facilities raised the risk to Middle East supply. By Wednesday, sellers were taking some of it back out after President Donald Trump said the U.S. had no immediate plan for new military action against Iran. The pullback erased Tuesday’s gains in WTI and Brent, but February WTI remained slightly higher for the week. A surprise build in U.S. crude inventories and a firmer dollar ",
     "source": "oilprice.com",
     "time": "2026-12-24T15:08:00+00:00",
@@ -105,81 +30,96 @@
     "locations": [
       "Middle East"
     ],
-    "operational_impact": "Attacks on tankers and energy facilities in the Middle East create volatility in global oil markets, potentially impacting logistics and fuel surcharges for shipping.",
-    "second_order": "Fuel price volatility may increase transportation and freight costs for Dell's global supply chain and logistics partners.",
-    "ai_score": 6,
+    "operational_impact": "Tanker attacks and Middle East energy facility strikes cause volatility in global oil markets, potentially impacting global shipping and logistics costs.",
+    "second_order": "Fuel price volatility may increase transportation and logistics costs for Dell's global supply chain and distribution networks.",
+    "ai_score": 4,
     "gdelt": false
   },
   {
-    "title": "Recovery work continues after train derailment in Tokyo",
-    "url": "https://www.japantimes.co.jp/news/2026/12/24/japan/recovery-work-train-derailment-tokyo/",
-    "snippet": "Train derailment and service suspension between Oshiage and Aoto stations in Tokyo affects local commuter transit. | Commute delays for Dell Tokyo office employees traveling along the affected rail lines may cause minor attendance tardiness or encourage remote work.",
-    "body": "Train services remained suspended between Oshiage and Aoto stations on the line from the start of services on Thursday.",
-    "source": "japantimes.co.jp",
-    "time": "2026-12-24T11:13:00+00:00",
-    "region": "APJC",
-    "severity": 2,
-    "type": "INFRASTRUCTURE",
-    "locations": [
-      "Tokyo, Japan"
-    ],
-    "operational_impact": "Train derailment and service suspension between Oshiage and Aoto stations in Tokyo affects local commuter transit.",
-    "second_order": "Commute delays for Dell Tokyo office employees traveling along the affected rail lines may cause minor attendance tardiness or encourage remote work.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Dell UK: CWU/UTAW Update – Statutory Process and Union Membership - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBtNG9TZlhLRHZ5eUxoX0FJNTRxa0RBcHRUZlloT3JINU1vU1hXdVVZbm9FZFJQZzZiaHBISzhxSTlzUlVHTUp3ZWVtb3RpSXB2dlRhT3Z3Vl9iblpwLUg2TDJxNzhHcEVxMEhyVHpXQmNpQQ?oc=5",
-    "snippet": "Statutory union membership updates and union activity (CWU/UTAW) involving Dell UK employees. | Potential labor organizing or industrial disputes in the UK could lead to workforce friction, protests, or potential work stoppages affecting Dell operations in Bracknell.",
-    "body": "Dell UK: CWU/UTAW Update – Statutory Process and Union Membership TheLayoff.com",
+    "title": "Would you accept a management position at Dell today? - TheLayoff.com",
+    "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9XZldERjZVTTMxaHlEQXY3MXUxcnY4T3Y0T1EyTTBmWjA0N2RGdGFyQy1sQnl2VlVYZFVMcGVpekdPbmhGWk9KbjJqS3dSQQ?oc=5",
+    "snippet": "Discussions on employee sentiment and management roles at Dell on public forums pose minor reputation and internal morale tracking interest.",
+    "body": "Would you accept a management position at Dell today? TheLayoff.com",
     "source": "news.google.com",
-    "time": "2026-11-10T08:00:00+00:00",
-    "region": "EMEA",
-    "severity": 2,
-    "type": "LABOR / WORKFORCE",
-    "locations": [
-      "Bracknell, United Kingdom"
-    ],
-    "operational_impact": "Statutory union membership updates and union activity (CWU/UTAW) involving Dell UK employees.",
-    "second_order": "Potential labor organizing or industrial disputes in the UK could lead to workforce friction, protests, or potential work stoppages affecting Dell operations in Bracknell.",
-    "ai_score": 7,
-    "gdelt": false
-  },
-  {
-    "title": "Posts mentioning hashtag #layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1tUldrbFg1RGZhd2d5aUE0Ny11Q25xak9BUWVJVDlhd1hOSVlWNW9DaDNJMXVPalZkanVnN1dkTjZqdEd4VDJiMEF0WQ?oc=5",
-    "snippet": "Discussion of layoffs on third-party forums indicates ongoing employee retention risks and brand scrutiny. | Negative sentiment regarding layoffs can impact workforce morale, increase voluntary attrition, and pose potential reputational risks for Dell.",
-    "body": "Posts mentioning hashtag #layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2015-12-28T23:36:14+00:00",
+    "time": "2026-12-24T18:31:23+00:00",
     "region": "Global",
-    "severity": 2,
+    "severity": 1,
     "type": "INSIDER / LEAKS",
-    "locations": [
-      "Global"
-    ],
-    "operational_impact": "Discussion of layoffs on third-party forums indicates ongoing employee retention risks and brand scrutiny.",
-    "second_order": "Negative sentiment regarding layoffs can impact workforce morale, increase voluntary attrition, and pose potential reputational risks for Dell.",
-    "ai_score": 6,
+    "locations": [],
+    "operational_impact": "Discussions on employee sentiment and management roles at Dell on public forums pose minor reputation and internal morale tracking interest.",
+    "second_order": "",
+    "ai_score": 4,
     "gdelt": false
   },
   {
-    "title": "Topics regarding layoffs at Dell Inc. - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE1Pd0pybkl3eE5GVHFDam5FMms3SWxhSlZFWGhuUmZqVHNQckNLaGdVSXlaUENtVE0ycV9uLUdoSGRXMk9Q?oc=5",
-    "snippet": "Unverified online forum discussions concerning layoffs at Dell Inc. may indicate internal employee sentiment or upcoming organizational changes, posing minor brand or internal morale risks. | Negative employee sentiment on public forums can sometimes elevate insider risk or prompt increased inquiries to regional security and HR teams.",
-    "body": "Topics regarding layoffs at Dell Inc. TheLayoff.com",
+    "title": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs - TheLayoff.com",
+    "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5ELVRVcHRFUUx3bnF2V29wUUIweGVZZkMyeE5CYVNlVnNZSzdmcVdNcGthM0J1WDJQbzJFV09wbmdYWWJ3NERDSWJTT3pIZw?oc=5",
+    "snippet": "Online posts referencing Dell layoffs indicate ongoing workforce restructuring discussions that require reputation monitoring.",
+    "body": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs TheLayoff.com",
     "source": "news.google.com",
-    "time": "2015-04-13T02:56:05+00:00",
+    "time": "2026-12-23T19:26:10+00:00",
     "region": "Global",
-    "severity": 2,
+    "severity": 1,
+    "type": "INSIDER / LEAKS",
+    "locations": [],
+    "operational_impact": "Online posts referencing Dell layoffs indicate ongoing workforce restructuring discussions that require reputation monitoring.",
+    "second_order": "",
+    "ai_score": 5,
+    "gdelt": false
+  },
+  {
+    "title": "Dell Technologies Announces Distribution Ratio for VMware Spin-Off",
+    "url": "https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-announces-distribution-ratio-vmware-spin",
+    "snippet": "Corporate restructuring involving the financial spin-off of VMware.",
+    "body": "Article URL: https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-announces-distribution-ratio-vmware-spin Comments URL: https://news.ycombinator.com/item?id=29081586 Points: 1 # Comments: 0",
+    "source": "investors.delltechnologies.com",
+    "time": "2021-11-02T14:16:01+00:00",
+    "region": "Global",
+    "severity": 1,
     "type": "INSIDER / LEAKS",
     "locations": [
       "Round Rock, USA"
     ],
-    "operational_impact": "Unverified online forum discussions concerning layoffs at Dell Inc. may indicate internal employee sentiment or upcoming organizational changes, posing minor brand or internal morale risks.",
-    "second_order": "Negative employee sentiment on public forums can sometimes elevate insider risk or prompt increased inquiries to regional security and HR teams.",
-    "ai_score": 6,
+    "operational_impact": "Corporate restructuring involving the financial spin-off of VMware.",
+    "second_order": "",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "A New Chapter for VMware: Spin‑Off from Dell Technologies Completed",
+    "url": "https://news.vmware.com/releases/vmware-announces-completion-of-spin-off-from-dell-technologies",
+    "snippet": "Completion of corporate restructuring regarding the VMware separation.",
+    "body": "Article URL: https://news.vmware.com/releases/vmware-announces-completion-of-spin-off-from-dell-technologies Comments URL: https://news.ycombinator.com/item?id=29078579 Points: 1 # Comments: 0",
+    "source": "news.vmware.com",
+    "time": "2021-11-02T08:43:13+00:00",
+    "region": "Global",
+    "severity": 1,
+    "type": "INSIDER / LEAKS",
+    "locations": [
+      "Round Rock, USA",
+      "Palo Alto, USA"
+    ],
+    "operational_impact": "Completion of corporate restructuring regarding the VMware separation.",
+    "second_order": "",
+    "ai_score": 4,
+    "gdelt": false
+  },
+  {
+    "title": "Dell Technologies Announces Planned VMware Spin-Off",
+    "url": "https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-announces-planned-vmware-spin",
+    "snippet": "Announcement of planned corporate restructuring and spin-off.",
+    "body": "Article URL: https://investors.delltechnologies.com/news-releases/news-release-details/dell-technologies-announces-planned-vmware-spin Comments URL: https://news.ycombinator.com/item?id=26847896 Points: 1 # Comments: 0",
+    "source": "investors.delltechnologies.com",
+    "time": "2021-04-17T22:13:08+00:00",
+    "region": "Global",
+    "severity": 1,
+    "type": "INSIDER / LEAKS",
+    "locations": [
+      "Round Rock, USA"
+    ],
+    "operational_impact": "Announcement of planned corporate restructuring and spin-off.",
+    "second_order": "",
+    "ai_score": 4,
     "gdelt": false
   }
 ]
