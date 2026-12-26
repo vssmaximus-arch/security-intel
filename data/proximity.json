@@ -1,5 +1,33 @@
 {
-  "generated_at": "2026-12-26T12:40:03.734819+00:00",
+  "generated_at": "2026-12-26T21:33:32.041594+00:00",
   "radius_km": 50,
-  "alerts": []
+  "alerts": [
+    {
+      "article_title": "Two women killed in Riyadh by shrapnel from intercepted Houthi missile - Reuters",
+      "article_source": "news.google.com",
+      "article_timestamp": "2026-12-26T17:11:21+00:00",
+      "article_link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNYXJwSWxxSFVQNFc0SjVCa3k4WFNaWlFidGtreXdDYzNyQTlOTS11a1lOUkNESy10T1YySG1PRVNPUXZQa2dPZFFLM0RKdXFIWnhFc0JoR2loMDg5c1RFbkJYeU0xUjZQYkd5bWtrN2NmRUZlSUdTUC1zbU41TDVrd1FQeHp3cHFSNGdSVWkwcHhxeXc4OFFmU2FoZks2RV81RlcxclJrNnJPV2VuVmNLRmpiaGp4bFJueGRxdjdXLURha21lUjJuZA?oc=5",
+      "category": "GENERAL",
+      "severity": 3,
+      "site_name": "Dell Riyadh",
+      "site_region": "EMEA",
+      "site_country": "SA",
+      "site_type": "Commercial Office",
+      "distance_km": 0.0,
+      "lat": 24.6895,
+      "lon": 46.6811,
+      "site_impact": "The fatal shrapnel incident from the intercepted Houthi missile in Riyadh directly threatens the physical safety of the Dell Riyadh workforce and disrupts normal commercial office operations. Because this is a city-level proximity match, executive safety and employee attendance are immediately affected as personnel face elevated security risks during commutes and while working on-site.",
+      "rsm_action": "1. Contact the Dell Riyadh site security lead to verify building structural integrity and confirm access control status. 2. Activate the employee check-in protocol to account for all staff assigned to the Riyadh commercial office. 3. Issue a travel advisory suspending all non-essential local employee transit and await further guidance from EMEA Security leadership.",
+      "second_order": "Employees working in Riyadh may face heightened anxiety, potential office access restrictions, or localized transit disruptions depending on the trajectory of any subsequent military escalations.",
+      "ai_enriched": true,
+      "ai_model": "gemini-3.5-flash-lite",
+      "nearest_asset_name": "Dell Riyadh",
+      "nearest_asset_type": "Building",
+      "nearest_asset_distance_km": 0.0,
+      "nearest_10_assets": [],
+      "affected_count_by_type": {},
+      "event_type_taxonomy": "",
+      "notification_status": "New"
+    }
+  ]
 }
