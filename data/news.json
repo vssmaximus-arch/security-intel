@@ -1,159 +1,130 @@
 [
   {
-    "title": "Object shot down likely a Russian cruise missile, Finland says",
-    "url": "https://www.abc.net.au/news/2026-12-26/finland-says-object-shot-down-likely-russian-cruise-missile/107537940",
-    "snippet": "Interception of an unidentified aerial object/cruise missile in Finland heightens regional geopolitical tension. | Increased security awareness and monitoring required for any Dell personnel or operations operating in Finland or the broader Baltic region.",
-    "body": "The Finnish Air Force intercepted a suspected \"unmanned aircraft\" in central Finland.",
-    "source": "abc.net.au",
-    "time": "2026-12-26T04:35:16+00:00",
+    "title": "Russia resumes strikes across Ukraine after ceasefire ends",
+    "url": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss",
+    "snippet": "Resumed missile and air strikes across major Ukrainian cities following the end of a ceasefire pose immediate lethal risks to personnel. | Active kinetic strikes in Kyiv, Zaporizhzhia, and Odessa threaten the safety of any remaining Dell personnel or contractors, requiring adherence to shelter-in-place protocols and suspension of local physical operations.",
+    "body": "One person was killed and 13 others injured in a strike in Kyiv, with attacks also reported in Zaporizhzhia and Odessa.",
+    "source": "bbc.co.uk",
+    "time": "2026-12-26T09:35:19+00:00",
     "region": "EMEA",
-    "severity": 2,
+    "severity": 4,
     "type": "PHYSICAL SECURITY",
     "locations": [
-      "Finland"
+      "Kyiv, Ukraine",
+      "Zaporizhzhia, Ukraine",
+      "Odessa, Ukraine"
     ],
-    "operational_impact": "Interception of an unidentified aerial object/cruise missile in Finland heightens regional geopolitical tension.",
-    "second_order": "Increased security awareness and monitoring required for any Dell personnel or operations operating in Finland or the broader Baltic region.",
-    "ai_score": 5,
+    "operational_impact": "Resumed missile and air strikes across major Ukrainian cities following the end of a ceasefire pose immediate lethal risks to personnel.",
+    "second_order": "Active kinetic strikes in Kyiv, Zaporizhzhia, and Odessa threaten the safety of any remaining Dell personnel or contractors, requiring adherence to shelter-in-place protocols and suspension of local physical operations.",
+    "ai_score": 9,
     "gdelt": false
   },
   {
-    "title": "Firefighters praised for saving town on Christmas Day",
-    "url": "https://www.abc.net.au/news/2026-12-26/firefighters-praised-for-saving-ongerup-from-bushfire/107537690",
-    "snippet": "Bushfire activity near Ongerup poses localized environmental hazards, though no direct Dell facilities are known to be impacted. | If fires expand toward regional transport corridors, local employee travel or remote supply logistics could experience minor delays.",
-    "body": "The main street of Ongerup was blanketed in smoke during a bushfire on Christmas Day.",
-    "source": "abc.net.au",
-    "time": "2026-12-26T02:23:38+00:00",
-    "region": "APJC",
+    "title": "Ecuador landslides triggered by heavy rains kill 17 - Reuters",
+    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPRTlBdEQ0QWlyQzQtZWZqYjhPeTZQdmgzdzVyX1p5OFJhWUhsd011RGVJbjkwaFIydmFQVENaTGpkLTlTZWtXTGFPU2dqRXUtWE9pTGVsS3RabDBDcU9wX1FIOGN0YjJYNHZMV2stbFllb25nMXAwQkIzVWI2NWR6ODRXMXp4WGxnalFoRzhTRkxCR0x3OGZsV2VOa1I3bi1VbEM1b29TM2ZiYTNL?oc=5",
+    "snippet": "Severe landslides triggered by heavy rains in Ecuador resulting in multiple fatalities pose localized infrastructure and transit risks. | Assess transit routes and local personnel safety if Dell maintains physical offices, remote staff, or critical logistics corridors in affected regions of Ecuador.",
+    "body": "Ecuador landslides triggered by heavy rains kill 17 Reuters",
+    "source": "news.google.com",
+    "time": "2026-12-26T11:40:36+00:00",
+    "region": "LATAM",
     "severity": 2,
     "type": "CRISIS / WEATHER",
     "locations": [
-      "Ongerup, Australia"
+      "Ecuador"
     ],
-    "operational_impact": "Bushfire activity near Ongerup poses localized environmental hazards, though no direct Dell facilities are known to be impacted.",
-    "second_order": "If fires expand toward regional transport corridors, local employee travel or remote supply logistics could experience minor delays.",
-    "ai_score": 4,
-    "gdelt": false
-  },
-  {
-    "title": "Severance? - post regarding Dell Inc. layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5LN0xLd3BhR0pFYi10OVQzVmJjNGFhbkpOU3hKUTlVNjZkVW8wMXZTTDZBVWdRbm9uWkh3ZGZpeWZCbk1HU3hiZVNqUEt1dw?oc=5",
-    "snippet": "Discussions on employee forums regarding Dell layoffs and severance packages indicate internal workforce anxiety and potential morale impacts. | Increased risk of insider threat or localized unrest/protests at corporate campuses if restructuring measures escalate.",
-    "body": "Severance? - post regarding Dell Inc. layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2026-12-25T19:35:15+00:00",
-    "region": "Global",
-    "severity": 2,
-    "type": "INSIDER / LEAKS",
-    "locations": [
-      "Global"
-    ],
-    "operational_impact": "Discussions on employee forums regarding Dell layoffs and severance packages indicate internal workforce anxiety and potential morale impacts.",
-    "second_order": "Increased risk of insider threat or localized unrest/protests at corporate campuses if restructuring measures escalate.",
+    "operational_impact": "Severe landslides triggered by heavy rains in Ecuador resulting in multiple fatalities pose localized infrastructure and transit risks.",
+    "second_order": "Assess transit routes and local personnel safety if Dell maintains physical offices, remote staff, or critical logistics corridors in affected regions of Ecuador.",
     "ai_score": 6,
     "gdelt": false
   },
   {
-    "title": "Kyrgyzstan curbs economic activity and power use to tackle fuel 'crisis' - Reuters",
-    "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPaUVMUVZ1WTZTbEt2c2k4QlFiRFhfNG9yVENPdkJ5V09JNk9xNmNBM1ktN254a0ZrdV9iWDJ2TUtHQjFPS3ZWRDNyRmNDLW9iTHpXUVYzNks0cm5NNjlZTDZNY2VUMzRRemYyWmw3cmNsN2c0UEc5a2tLSGpuYjRyVVRiWWNLNmZJS3J3YXZHN3dHVXRRWkNVYVlzNU5zVV9YaWtic1JzWWZXQWNXSEpDXzVUVm4zUQ?oc=5",
-    "snippet": "Energy restrictions and power curbs in Kyrgyzstan could impact local vendor or office operations if Dell has presence in the region. | Power limitations may affect local partner reliability, though Dell's direct footprint in Kyrgyzstan is minimal.",
-    "body": "Kyrgyzstan curbs economic activity and power use to tackle fuel 'crisis' Reuters",
+    "title": "Thousands protest in Bangladesh as ousted PM Hasina plans return from exile",
+    "url": "https://www.channelnewsasia.com/asia/bangladesh-protest-thousands-hasina-returns-exile-6737521",
+    "snippet": "Mass protests and political demonstrations in Bangladesh pose potential travel and site security risks for personnel in the region. | Civil unrest and demonstrations could disrupt local transport, potentially impacting office attendance or requiring remote work protocols for Dell personnel in Dhaka.",
+    "body": "",
+    "source": "channelnewsasia.com",
+    "time": "2026-12-26T10:03:58+00:00",
+    "region": "APJC",
+    "severity": 2,
+    "type": "CIVIL UNREST",
+    "locations": [
+      "Dhaka, Bangladesh"
+    ],
+    "operational_impact": "Mass protests and political demonstrations in Bangladesh pose potential travel and site security risks for personnel in the region.",
+    "second_order": "Civil unrest and demonstrations could disrupt local transport, potentially impacting office attendance or requiring remote work protocols for Dell personnel in Dhaka.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Congo says Ebola outbreak death toll tops 7,000 - Reuters",
+    "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOVjRUVm82a3ZSbFotTDBFRl96REpHeER2TmNRaFBtc2I3dndjSnM1RldQYzE4QWNNSzBRcmdwemkzYjRYVUV4b2dSS0xQSnJ3RC1SMDFFLVVGaUJuTkc1UnQyeXYxY1RrUjVlNXNYZERfYTdCYUFaQ3hmNEhyeEt6dWJEeVNfMk1BRERwU3QtYzBHQTk3a1l0V0FjUGE3U0tsUy1IMWd6NVVWNFR1d0tKR0QxUFBGa3FPMF9MUmNCbmJ0ajBuZ3dFQVNadw?oc=5",
+    "snippet": "Ongoing Ebola outbreak severity in the DRC requires health and safety monitoring for any local personnel or essential travel. | Review travel advisories for the DRC; ensure health protocols are active for any staff or contractors operating in the affected country to prevent workforce availability loss.",
+    "body": "Congo says Ebola outbreak death toll tops 7,000 Reuters",
     "source": "news.google.com",
-    "time": "2026-12-25T08:40:47+00:00",
+    "time": "2026-12-26T09:34:06+00:00",
     "region": "EMEA",
     "severity": 2,
-    "type": "INFRASTRUCTURE",
+    "type": "HEALTH / SAFETY",
     "locations": [
-      "Kyrgyzstan"
+      "Democratic Republic of the Congo"
     ],
-    "operational_impact": "Energy restrictions and power curbs in Kyrgyzstan could impact local vendor or office operations if Dell has presence in the region.",
-    "second_order": "Power limitations may affect local partner reliability, though Dell's direct footprint in Kyrgyzstan is minimal.",
+    "operational_impact": "Ongoing Ebola outbreak severity in the DRC requires health and safety monitoring for any local personnel or essential travel.",
+    "second_order": "Review travel advisories for the DRC; ensure health protocols are active for any staff or contractors operating in the affected country to prevent workforce availability loss.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Snow leads Japanese airlines to scrap over 100 flights",
+    "url": "https://www.channelnewsasia.com/east-asia/japan-snow-airlines-flights-cancelled-6737491",
+    "snippet": "Severe weather causing flight cancellations across Japanese airports, potentially delaying business travel and executive movements. | Flight cancellations and weather disruptions may prevent traveling employees from arriving at Dell offices or client sites in Japan, causing scheduling delays.",
+    "body": "",
+    "source": "channelnewsasia.com",
+    "time": "2026-12-26T08:49:00+00:00",
+    "region": "APJC",
+    "severity": 2,
+    "type": "CRISIS / WEATHER",
+    "locations": [
+      "Japan"
+    ],
+    "operational_impact": "Severe weather causing flight cancellations across Japanese airports, potentially delaying business travel and executive movements.",
+    "second_order": "Flight cancellations and weather disruptions may prevent traveling employees from arriving at Dell offices or client sites in Japan, causing scheduling delays.",
+    "ai_score": 5,
+    "gdelt": false
+  },
+  {
+    "title": "Magnitude 5.5 earthquake strikes Minahasa, Sulawesi in Indonesia - Reuters",
+    "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNQnNEa3g4T2NSenVBbmNoQXFqdnEzbUE2OGhpM0dsM2VmOGhQV3RjTXBDZjlqTWNNaG5DdXI0RzRfdkpEZEtYREt0cEotWTVHaWRhekNueE05OHp4S25tTTE4b3V4bXh6V1BVZEplbkN1M3FHc3hSc3B2NTNycmRONVliek1vN0lqTVpKbXhUOVBQMHVhSThNMzcwQzRpaGwtcG5IemVJUkdhTlZxOHExQzNfbkE1d0k?oc=5",
+    "snippet": "A magnitude 5.5 earthquake struck Minahasa, Sulawesi, with low immediate potential for major facility impact based on magnitude. | Monitor local facilities or channel partners in Sulawesi for minor infrastructure checks, though significant operational disruption is unlikely.",
+    "body": "Magnitude 5.5 earthquake strikes Minahasa, Sulawesi in Indonesia Reuters",
+    "source": "news.google.com",
+    "time": "2026-12-25T22:15:55+00:00",
+    "region": "APJC",
+    "severity": 1,
+    "type": "CRISIS / WEATHER",
+    "locations": [
+      "Minahasa, Indonesia",
+      "Sulawesi, Indonesia"
+    ],
+    "operational_impact": "A magnitude 5.5 earthquake struck Minahasa, Sulawesi, with low immediate potential for major facility impact based on magnitude.",
+    "second_order": "Monitor local facilities or channel partners in Sulawesi for minor infrastructure checks, though significant operational disruption is unlikely.",
     "ai_score": 4,
     "gdelt": false
   },
   {
     "title": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
     "url": "https://oilprice.com/Energy/Oil-Prices/Oil-Gives-Back-War-Premium-After-Tanker-Attacks-Spark-Rally.html",
-    "snippet": "Attacks on tankers and energy facilities in the Middle East create volatility in global oil markets, potentially affecting logistics and transportation fuel costs. | Potential increase in airfreight and logistics costs globally if regional conflict escalates and impacts broader transportation fuel surcharges.",
+    "snippet": "Attacks on tankers and energy facilities in the Middle East cause fluctuations in oil markets and regional security tension. | Potential regional travel disruptions or elevated risk for employee travel to the Middle East, though no immediate direct impact on Dell physical assets.",
     "body": "Oil traders put the war premium back into crude this week after attacks on tankers and reported strikes on Saudi energy facilities raised the risk to Middle East supply. By Wednesday, sellers were taking some of it back out after President Donald Trump said the U.S. had no immediate plan for new military action against Iran. The pullback erased Tuesday’s gains in WTI and Brent, but February WTI remained slightly higher for the week. A surprise build in U.S. crude inventories and a firmer dollar ",
     "source": "oilprice.com",
     "time": "2026-12-24T15:08:00+00:00",
-    "region": "Global",
-    "severity": 2,
+    "region": "EMEA",
+    "severity": 1,
     "type": "INFRASTRUCTURE",
     "locations": [
       "Middle East"
     ],
-    "operational_impact": "Attacks on tankers and energy facilities in the Middle East create volatility in global oil markets, potentially affecting logistics and transportation fuel costs.",
-    "second_order": "Potential increase in airfreight and logistics costs globally if regional conflict escalates and impacts broader transportation fuel surcharges.",
-    "ai_score": 5,
-    "gdelt": false
-  },
-  {
-    "title": "UK Unions - post regarding Dell Inc. layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5MenU0QXRrUFNWaFFVMjd5a0F5UGlvbUJQbXBRU3d0Tm9zM0NtTVZLdnVfX1ZEbVZJQkVhbEswaXJiSEt6TkFQQUM5ZnR4dFFKdjFnX0ZodnUtQlNXRTI0MnNxeU9ITHRDVWxGVUpXc0h2dw?oc=5",
-    "snippet": "Discussions involving UK unions and Dell layoffs suggest potential labor friction or union involvement in the UK region. | Union involvement in layoffs could lead to localized protests, labor disputes, or workforce actions affecting UK site operations.",
-    "body": "UK Unions - post regarding Dell Inc. layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2026-12-06T08:00:00+00:00",
-    "region": "EMEA",
-    "severity": 2,
-    "type": "INSIDER / LEAKS",
-    "locations": [
-      "London, United Kingdom"
-    ],
-    "operational_impact": "Discussions involving UK unions and Dell layoffs suggest potential labor friction or union involvement in the UK region.",
-    "second_order": "Union involvement in layoffs could lead to localized protests, labor disputes, or workforce actions affecting UK site operations.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Topics regarding layoffs at Dell Inc. - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE1Pd0pybkl3eE5GVHFDam5FMms3SWxhSlZFWGhuUmZqVHNQckNLaGdVSXlaUENtVE0ycV9uLUdoSGRXMk9Q?oc=5",
-    "snippet": "Discussion board focusing on Dell layoffs presents internal morale and potential reputational or insider risk indicators. | Employee anxiety around rumored layoffs could lead to decreased productivity or potential insider threat vulnerabilities.",
-    "body": "Topics regarding layoffs at Dell Inc. TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2015-04-13T02:56:05+00:00",
-    "region": "Global",
-    "severity": 2,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Discussion board focusing on Dell layoffs presents internal morale and potential reputational or insider risk indicators.",
-    "second_order": "Employee anxiety around rumored layoffs could lead to decreased productivity or potential insider threat vulnerabilities.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Your guide to summer break travel this week",
-    "url": "https://www.abc.net.au/news/2026-12-26/summer-travel-fuel-prices-domestic-international-travel/107523146",
-    "snippet": "General advisory for travelers to arrive early at airports due to seasonal summer break congestion. | Dell personnel traveling for business may experience minor airport delays, requiring them to factor in extra transit time to avoid missing flights.",
-    "body": "Travellers are warned to get to the airport extra early during this busy travel period.",
-    "source": "abc.net.au",
-    "time": "2026-12-26T04:39:00+00:00",
-    "region": "Global",
-    "severity": 1,
-    "type": "TRAVEL ADVISORY",
-    "locations": [],
-    "operational_impact": "General advisory for travelers to arrive early at airports due to seasonal summer break congestion.",
-    "second_order": "Dell personnel traveling for business may experience minor airport delays, requiring them to factor in extra transit time to avoid missing flights.",
-    "ai_score": 4,
-    "gdelt": false
-  },
-  {
-    "title": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9FeVdqOTY2SFFvNkRycEh3cVhwanFRbnpqVjhKWFZKRFJFd0RITTUtOGFNMnRFdmN4eFltNkthS0U4TFB4TWwxaC1saEQxTWRuNlpjZ2dZS2xtLWo0cVJiTWlCZ1FrUnVPNjJYcS1KbndkZw?oc=5",
-    "snippet": "Online chatter regarding Dell layoffs and company rankings on employment forums.",
-    "body": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2026-12-23T19:26:10+00:00",
-    "region": "Global",
-    "severity": 1,
-    "type": "INSIDER / LEAKS",
-    "locations": [
-      "Global"
-    ],
-    "operational_impact": "Online chatter regarding Dell layoffs and company rankings on employment forums.",
-    "second_order": "",
+    "operational_impact": "Attacks on tankers and energy facilities in the Middle East cause fluctuations in oil markets and regional security tension.",
+    "second_order": "Potential regional travel disruptions or elevated risk for employee travel to the Middle East, though no immediate direct impact on Dell physical assets.",
     "ai_score": 4,
     "gdelt": false
   }
