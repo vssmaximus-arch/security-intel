@@ -1,5 +1,33 @@
 {
-  "generated_at": "2026-12-27T12:51:45.196719+00:00",
+  "generated_at": "2026-12-27T22:00:46.748837+00:00",
   "radius_km": 50,
-  "alerts": []
+  "alerts": [
+    {
+      "article_title": "Houthi attack kills two and injures dozens in Riyadh",
+      "article_source": "japantimes.co.jp",
+      "article_timestamp": "2026-12-27T12:38:00+00:00",
+      "article_link": "https://www.japantimes.co.jp/news/2026/12/27/world/houthi-riyadh-attack-kills-two/",
+      "category": "GENERAL",
+      "severity": 4,
+      "site_name": "Dell Riyadh",
+      "site_region": "EMEA",
+      "site_country": "SA",
+      "site_type": "Commercial Office",
+      "distance_km": 0.0,
+      "lat": 24.6895,
+      "lon": 46.6811,
+      "site_impact": "The Houthi attack in Riyadh directly impacts Dell Riyadh operations, heightening physical security risks for staff and visitors at the commercial office. While the facility itself sustained no direct impact, the resulting fatalities and injuries necessitate immediate reviews of workforce attendance and regional travel safety. This deadly cross-border escalation threatens executive safety and routine building access within the Saudi capital.",
+      "rsm_action": "1. Contact the Dell Riyadh site security lead immediately to confirm building access status and local security posture. 2. Activate the employee check-in protocol to account for all staff and travelers currently based in or visiting Riyadh. 3. Coordinate with regional leadership to evaluate the necessity of temporary office closures and travel restrictions.",
+      "second_order": "Heightened threat levels and potential defensive measures in Riyadh may trigger temporary office closures, transport disruptions, and restricted executive travel for staff visiting the Saudi capital.",
+      "ai_enriched": true,
+      "ai_model": "gemini-3.5-flash-lite",
+      "nearest_asset_name": "Dell Riyadh",
+      "nearest_asset_type": "Building",
+      "nearest_asset_distance_km": 0.0,
+      "nearest_10_assets": [],
+      "affected_count_by_type": {},
+      "event_type_taxonomy": "",
+      "notification_status": "New"
+    }
+  ]
 }
