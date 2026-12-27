@@ -1,33 +1,5 @@
 {
-  "generated_at": "2026-12-27T04:48:18.284062+00:00",
+  "generated_at": "2026-12-27T12:51:45.196719+00:00",
   "radius_km": 50,
-  "alerts": [
-    {
-      "article_title": "Two women killed in Riyadh by shrapnel from intercepted Houthi missile - Reuters",
-      "article_source": "news.google.com",
-      "article_timestamp": "2026-12-26T17:11:21+00:00",
-      "article_link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNYXJwSWxxSFVQNFc0SjVCa3k4WFNaWlFidGtreXdDYzNyQTlOTS11a1lOUkNESy10T1YySG1PRVNPUXZQa2dPZFFLM0RKdXFIWnhFc0JoR2loMDg5c1RFbkJYeU0xUjZQYkd5bWtrN2NmRUZlSUdTUC1zbU41TDVrd1FQeHp3cHFSNGdSVWkwcHhxeXc4OFFmU2FoZks2RV81RlcxclJrNnJPV2VuVmNLRmpiaGp4bFJueGRxdjdXLURha21lUjJuZA?oc=5",
-      "category": "GENERAL",
-      "severity": 3,
-      "site_name": "Dell Riyadh",
-      "site_region": "EMEA",
-      "site_country": "SA",
-      "site_type": "Commercial Office",
-      "distance_km": 0.0,
-      "lat": 24.6895,
-      "lon": 46.6811,
-      "site_impact": "The fatal shrapnel incident in Riyadh from an intercepted Houthi missile directly threatens the executive safety and workforce attendance of Dell Riyadh personnel. This kinetic event impacts normal business operations and requires immediate verification of staff whereabouts in the capital region.",
-      "rsm_action": "1. Issue an immediate safety advisory to all Dell Riyadh personnel instructing them to review shelter protocols and shelter-in-place if necessary.\n2. Activate the employee check-in protocol to account for all staff based in or traveling through Riyadh.\n3. Contact the local facilities lead to verify building structural integrity and confirm the operational status of the Riyadh commercial office.",
-      "second_order": "Potential implementation of regional airspace restrictions or heightened security posture across Riyadh, impacting local executive travel and client-facing meetings.",
-      "ai_enriched": true,
-      "ai_model": "gemini-3.5-flash-lite",
-      "nearest_asset_name": "Dell Riyadh",
-      "nearest_asset_type": "Building",
-      "nearest_asset_distance_km": 0.0,
-      "nearest_10_assets": [],
-      "affected_count_by_type": {},
-      "event_type_taxonomy": "",
-      "notification_status": "New"
-    }
-  ]
+  "alerts": []
 }
