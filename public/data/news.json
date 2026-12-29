@@ -1,209 +1,135 @@
 [
   {
-    "title": "Why has the US attacked Cuba now?",
-    "url": "https://www.abc.net.au/news/2026-12-29/why-has-trump-attacked-cuba-with-us-military-fighter-jets/107542258",
-    "snippet": "US military strikes in Havana cause direct physical security risks and infrastructure damage in the region. | Escalating military conflict in the region could impact regional travel safety, communications, and emergency response for any local personnel or supply chain routes.",
-    "body": "Military personnel inspect the damage at a naval shipyard hit by US strikes in Havana.",
-    "source": "abc.net.au",
-    "time": "2026-12-28T23:59:39+00:00",
+    "title": "Law Experts Condemn Strike on Cuba",
+    "url": "https://www.nytimes.com/2026/12/29/world/americas/cuba-us-strikes-law-experts.html",
+    "snippet": "US military strike on a naval shipyard in Havana introduces severe regional geopolitical instability and security risks. | Escalation of military conflict in the Caribbean/Latin America region could disrupt regional travel routes, logistics lanes, and safety of personnel traveling through or based in nearby areas.",
+    "body": "Members of the Cuban military on Monday at the scene of the American strike on a Havana naval shipyard.",
+    "source": "nytimes.com",
+    "time": "2026-12-29T14:11:25+00:00",
     "region": "LATAM",
-    "severity": 4,
+    "severity": 3,
     "type": "PHYSICAL SECURITY",
     "locations": [
       "Havana, Cuba"
     ],
-    "operational_impact": "US military strikes in Havana cause direct physical security risks and infrastructure damage in the region.",
-    "second_order": "Escalating military conflict in the region could impact regional travel safety, communications, and emergency response for any local personnel or supply chain routes.",
-    "ai_score": 9,
+    "operational_impact": "US military strike on a naval shipyard in Havana introduces severe regional geopolitical instability and security risks.",
+    "second_order": "Escalation of military conflict in the Caribbean/Latin America region could disrupt regional travel routes, logistics lanes, and safety of personnel traveling through or based in nearby areas.",
+    "ai_score": 7,
     "gdelt": false
   },
   {
-    "title": "Live: Victoria and South Australia brace for catastrophic fire danger",
-    "url": "https://www.abc.net.au/news/2026-12-29/victoria-south-australia-extreme-heat-bushfire-danger/107541346",
-    "snippet": "Catastrophic fire danger weather conditions pose immediate life safety risks and potential disruption to Dell facilities and employee commutes in Victoria and South Australia. | Severe bushfire threats may prompt local emergency evacuations, road closures, and power grid failures, forcing Dell employees to work remotely and potentially impacting facility operations in Melbourne or surrounding areas.",
-    "body": "A blazing orange sun sits above golden clouds.",
+    "title": "The U.S. Attack on Cuba",
+    "url": "https://www.nytimes.com/2026/12/29/podcasts/the-daily/us-attack-cuba.html",
+    "snippet": "U.S. military strikes on Havana pose severe regional security risks and potential damage to local infrastructure. | Escalation in Cuba could severely disrupt local communications, regional stability, and any operational continuity for personnel or assets in the area.",
+    "body": "Military personnel inspected the damage at a shipyard hit by U.S. strikes in Havana on Monday.",
+    "source": "nytimes.com",
+    "time": "2026-12-29T11:00:05+00:00",
+    "region": "LATAM",
+    "severity": 3,
+    "type": "PHYSICAL SECURITY",
+    "locations": [
+      "Havana, Cuba"
+    ],
+    "operational_impact": "U.S. military strikes on Havana pose severe regional security risks and potential damage to local infrastructure.",
+    "second_order": "Escalation in Cuba could severely disrupt local communications, regional stability, and any operational continuity for personnel or assets in the area.",
+    "ai_score": 8,
+    "gdelt": false
+  },
+  {
+    "title": "Taipei alarmed after Trump describes Taiwan as part of China",
+    "url": "https://www.abc.net.au/news/2026-12-30/trump-says-taiwan-is-part-of-china/107544256",
+    "snippet": "Geopolitical statements regarding Taiwan's status can heighten regional tensions and potentially trigger political demonstrations or diplomatic rhetoric affecting the region. | Escalated geopolitical rhetoric in Taiwan could heighten security posture requirements for Dell facilities in Taipei, though no immediate physical threat or operational disruption is currently indicated.",
+    "body": "US President Donald Trump has raised eyebrows in Taiwan after saying the island is a part of China.",
     "source": "abc.net.au",
-    "time": "2026-12-28T23:48:14+00:00",
+    "time": "2026-12-29T14:05:21+00:00",
     "region": "APJC",
-    "severity": 3,
-    "type": "CRISIS / WEATHER",
-    "locations": [
-      "Victoria, Australia",
-      "South Australia, Australia"
-    ],
-    "operational_impact": "Catastrophic fire danger weather conditions pose immediate life safety risks and potential disruption to Dell facilities and employee commutes in Victoria and South Australia.",
-    "second_order": "Severe bushfire threats may prompt local emergency evacuations, road closures, and power grid failures, forcing Dell employees to work remotely and potentially impacting facility operations in Melbourne or surrounding areas.",
-    "ai_score": 8,
-    "gdelt": false
-  },
-  {
-    "title": "Amid U.S. Strikes, Cuba Has No Good Choices",
-    "url": "https://www.nytimes.com/2026/12/28/world/americas/cuba-us-strike-options.html",
-    "snippet": "US military airstrikes on Cuban military installations in Havana escalate regional geopolitical tensions and pose security risks to nearby personnel or travelers. | Heightened geopolitical friction and potential regional instability could impact travel advisories for Cuba and surrounding Caribbean regions, requiring review of executive travel safety protocols.",
-    "body": "The capitol building in Havana after the U.S. conducted airstrikes on a Cuban military installation on Monday.",
-    "source": "nytimes.com",
-    "time": "2026-12-28T23:45:17+00:00",
-    "region": "LATAM",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Havana, Cuba"
-    ],
-    "operational_impact": "US military airstrikes on Cuban military installations in Havana escalate regional geopolitical tensions and pose security risks to nearby personnel or travelers.",
-    "second_order": "Heightened geopolitical friction and potential regional instability could impact travel advisories for Cuba and surrounding Caribbean regions, requiring review of executive travel safety protocols.",
-    "ai_score": 7,
-    "gdelt": false
-  },
-  {
-    "title": "Satellite Images of Cuba Naval Facility Reveal More About Damage From Strikes",
-    "url": "https://www.nytimes.com/2026/12/28/world/americas/cuba-strikes-satellite-photos-damage.html",
-    "snippet": "Satellite analysis confirms damage from military strikes in Havana, indicating an active geopolitical conflict zone. | Escalation in Cuba may prompt broader US-Cuba travel restrictions or regional maritime disruptions affecting regional logistics channels or personnel transit.",
-    "body": "The scene after U.S. strikes on a Cuban military installation in Havana on Monday.",
-    "source": "nytimes.com",
-    "time": "2026-12-28T23:33:20+00:00",
-    "region": "LATAM",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Havana, Cuba"
-    ],
-    "operational_impact": "Satellite analysis confirms damage from military strikes in Havana, indicating an active geopolitical conflict zone.",
-    "second_order": "Escalation in Cuba may prompt broader US-Cuba travel restrictions or regional maritime disruptions affecting regional logistics channels or personnel transit.",
-    "ai_score": 7,
-    "gdelt": false
-  },
-  {
-    "title": "After U.S. Strikes Cuba, Trump Warns ‘We’re Not Finished’",
-    "url": "https://www.nytimes.com/2026/12/28/world/americas/cuba-us-strikes-trump.html",
-    "snippet": "U.S. military strikes in Havana raise regional security concerns and escalation risks in the Caribbean. | Potential regional travel restrictions or security posture changes for any Dell personnel or operations in surrounding areas.",
-    "body": "Military personnel inspect the damage at a military shipyard after the United States on Monday struck military facilities in Havana.",
-    "source": "nytimes.com",
-    "time": "2026-12-28T22:42:55+00:00",
-    "region": "LATAM",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Havana, Cuba"
-    ],
-    "operational_impact": "U.S. military strikes in Havana raise regional security concerns and escalation risks in the Caribbean.",
-    "second_order": "Potential regional travel restrictions or security posture changes for any Dell personnel or operations in surrounding areas.",
-    "ai_score": 7,
-    "gdelt": false
-  },
-  {
-    "title": "Houthi Attack Kills 2, Injures Dozens in Riyadh",
-    "url": "https://www.rigzone.com/news/wire/houthi_attack_kills_2_injures_dozens_in_riyadh-28-dec-2026-185413-article/?rss=true",
-    "snippet": "Direct kinetic attack in Riyadh poses immediate physical safety risks to Dell personnel and facilities in the city. | Potential need to account for local Dell employees, restrict non-essential travel to Riyadh, and review security postures at local offices.",
-    "body": "A Houthi attack on the Saudi capital of Riyadh killed two women and injured two dozen other people on Saturday.",
-    "source": "rigzone.com",
-    "time": "2026-12-28T20:00:00+00:00",
-    "region": "EMEA",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Riyadh, Saudi Arabia"
-    ],
-    "operational_impact": "Direct kinetic attack in Riyadh poses immediate physical safety risks to Dell personnel and facilities in the city.",
-    "second_order": "Potential need to account for local Dell employees, restrict non-essential travel to Riyadh, and review security postures at local offices.",
-    "ai_score": 8,
-    "gdelt": false
-  },
-  {
-    "title": "Eisenkot creates task force to tackle violence after 100 arrested during riots",
-    "url": "https://www.japantimes.co.jp/news/2026/12/29/world/politics/eisenkot-israel-100-arrested-riots/",
-    "snippet": "Protests and riots in Tel Aviv pose localized safety risks for Dell personnel and may cause localized transit delays around office facilities. | Employees commuting to the Tel Aviv office may experience transit disruptions or safety concerns due to street clashes, potentially impacting daily attendance and requiring remote work posture.",
-    "body": "Thousands took part in protests, called for by former Israeli premier Benjamin Netanyahu, that led to clashes with police in Tel Aviv.",
-    "source": "japantimes.co.jp",
-    "time": "2026-12-29T01:06:00+00:00",
-    "region": "EMEA",
-    "severity": 2,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Tel Aviv, Israel"
-    ],
-    "operational_impact": "Protests and riots in Tel Aviv pose localized safety risks for Dell personnel and may cause localized transit delays around office facilities.",
-    "second_order": "Employees commuting to the Tel Aviv office may experience transit disruptions or safety concerns due to street clashes, potentially impacting daily attendance and requiring remote work posture.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "CNA Now: US strikes on Cuba draw criticism and calls for restraint from allies, plus other news as it happens",
-    "url": "https://www.channelnewsasia.com/singapore/cna-now-dec-29-live-blog-cuba-6739686",
-    "snippet": "Geopolitical tensions and military strikes involving Cuba draw international friction, posing potential diplomatic and travel security considerations. | Heightened geopolitical friction may lead to travel advisories or regional security posture reviews for any operations or travel linked to the Caribbean or US diplomatic relations.",
-    "body": "Stay on top of the day's biggest stories with CNA Now, which brings you breaking news and major developments from Singapore and around the world.",
-    "source": "channelnewsasia.com",
-    "time": "2026-12-29T01:04:00+00:00",
-    "region": "AMER",
     "severity": 2,
     "type": "CIVIL UNREST",
     "locations": [
-      "Cuba",
-      "United States"
+      "Taipei, Taiwan"
     ],
-    "operational_impact": "Geopolitical tensions and military strikes involving Cuba draw international friction, posing potential diplomatic and travel security considerations.",
-    "second_order": "Heightened geopolitical friction may lead to travel advisories or regional security posture reviews for any operations or travel linked to the Caribbean or US diplomatic relations.",
+    "operational_impact": "Geopolitical statements regarding Taiwan's status can heighten regional tensions and potentially trigger political demonstrations or diplomatic rhetoric affecting the region.",
+    "second_order": "Escalated geopolitical rhetoric in Taiwan could heighten security posture requirements for Dell facilities in Taipei, though no immediate physical threat or operational disruption is currently indicated.",
     "ai_score": 7,
     "gdelt": false
   },
   {
-    "title": "Is the U.S. attack on Cuba legal?",
-    "url": "https://www.japantimes.co.jp/news/2026/12/29/world/us-cuba-attack-legal/",
-    "snippet": "Escalating geopolitical tensions and U.S. strikes involving Cuba heighten regional travel risks and potential sanctions impacting regional operations. | Corporate travel to Cuba or surrounding high-risk Caribbean jurisdictions should be restricted or suspended to ensure executive and employee safety.",
-    "body": "The strikes capped a monthslong pressure campaign beginning after the U.S. seized former Venezuelan President Nicolas Maduro, a key ally of Cuba.",
-    "source": "japantimes.co.jp",
-    "time": "2026-12-29T00:56:00+00:00",
-    "region": "LATAM",
-    "severity": 2,
-    "type": "TRAVEL ADVISORY",
-    "locations": [
-      "Havana, Cuba",
-      "Washington, USA"
-    ],
-    "operational_impact": "Escalating geopolitical tensions and U.S. strikes involving Cuba heighten regional travel risks and potential sanctions impacting regional operations.",
-    "second_order": "Corporate travel to Cuba or surrounding high-risk Caribbean jurisdictions should be restricted or suspended to ensure executive and employee safety.",
-    "ai_score": 4,
-    "gdelt": false
-  },
-  {
-    "title": "Protests against the U.S. attack on Cuba break out in cities around the world.",
-    "url": "https://www.nytimes.com/live/2026/12/28/world/cuba-us-strikes-attack-military/protests-against-the-us-attack-on-cuba-break-out-in-cities-around-the-world",
-    "snippet": "Global protests against U.S. military actions may disrupt local transit and cause security incidents near diplomatic or U.S. corporate offices. | Protests near city centers globally could cause temporary transit delays or require Dell local offices to issue safety advisories and increase site security posture.",
-    "body": "",
+    "title": "Europe’s Far-right Parties Split on Trump’s Cuba Strike",
+    "url": "https://www.nytimes.com/live/2026/12/29/world/cuba-us-strikes-trump/europes-far-right-parties-not-quite-unified-on-us-strike-in-cuba",
+    "snippet": "Political division across European far-right parties regarding US military strikes on Cuba, with potential for localized protests or political demonstrations outside US/allied diplomatic missions in Spain and Europe. | Political demonstrations in European cities near Dell regional offices (e.g., Madrid) could cause minor transit disruptions or security posture elevations, though immediate workforce impact remains low.",
+    "body": "Santiago Abascal, the leader of the Vox party in Spain, was the only prominent hard-right European leader who appeared to endorse the American military strikes on Cuba.",
     "source": "nytimes.com",
-    "time": "2026-12-28T22:44:30+00:00",
-    "region": "Global",
+    "time": "2026-12-29T12:44:40+00:00",
+    "region": "EMEA",
     "severity": 2,
     "type": "CIVIL UNREST",
     "locations": [
-      "Global"
+      "Madrid, Spain",
+      "Europe"
     ],
-    "operational_impact": "Global protests against U.S. military actions may disrupt local transit and cause security incidents near diplomatic or U.S. corporate offices.",
-    "second_order": "Protests near city centers globally could cause temporary transit delays or require Dell local offices to issue safety advisories and increase site security posture.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Petroecuador Halts Output at Key Refinery",
-    "url": "https://www.rigzone.com/news/wire/petroecuador_halts_output_at_key_refinery-28-dec-2026-185412-article/?rss=true",
-    "snippet": "El Niño-induced flooding halting key industrial output in Ecuador, signaling broader environmental hazards in the region. | Monitor local weather alerts and potential regional fuel/transportation cost impacts affecting Dell logistics or local staff commuting in Ecuador.",
-    "body": "Petroecuador suspended operations at Ecuador's largest oil refinery on Friday and activated emergency protocol as a result of flooding from El Niño.",
-    "source": "rigzone.com",
-    "time": "2026-12-28T15:21:41+00:00",
-    "region": "LATAM",
-    "severity": 2,
-    "type": "CRISIS / WEATHER",
-    "locations": [
-      "Ecuador"
-    ],
-    "operational_impact": "El Niño-induced flooding halting key industrial output in Ecuador, signaling broader environmental hazards in the region.",
-    "second_order": "Monitor local weather alerts and potential regional fuel/transportation cost impacts affecting Dell logistics or local staff commuting in Ecuador.",
+    "operational_impact": "Political division across European far-right parties regarding US military strikes on Cuba, with potential for localized protests or political demonstrations outside US/allied diplomatic missions in Spain and Europe.",
+    "second_order": "Political demonstrations in European cities near Dell regional offices (e.g., Madrid) could cause minor transit disruptions or security posture elevations, though immediate workforce impact remains low.",
     "ai_score": 5,
+    "gdelt": false
+  },
+  {
+    "title": "U.S. Attack on Cuba Comes After Year of Economic Crisis and Blackouts",
+    "url": "https://www.nytimes.com/2026/12/29/world/americas/cuba-strikes-blackouts-food-economy.html",
+    "snippet": "Ongoing economic crisis and power blackouts in Havana impact basic facility operations and local communication links. | Prolonged power outages could disrupt local facilities and remote workforce connectivity, requiring reliance on backup generators.",
+    "body": "A darkened street during a power outage in Havana earlier this year.",
+    "source": "nytimes.com",
+    "time": "2026-12-29T10:01:52+00:00",
+    "region": "LATAM",
+    "severity": 2,
+    "type": "INFRASTRUCTURE",
+    "locations": [
+      "Havana, Cuba"
+    ],
+    "operational_impact": "Ongoing economic crisis and power blackouts in Havana impact basic facility operations and local communication links.",
+    "second_order": "Prolonged power outages could disrupt local facilities and remote workforce connectivity, requiring reliance on backup generators.",
+    "ai_score": 7,
+    "gdelt": false
+  },
+  {
+    "title": "Hasina's foiled homecoming tests India's gamble on Bangladesh",
+    "url": "https://www.bbc.co.uk/news/articles/c68jj8vmkvpko?at_medium=RSS&at_campaign=rss",
+    "snippet": "Political instability and strained diplomatic ties in Bangladesh create potential civil unrest risks near local operations. | Political protests or demonstrations in Dhaka could cause localized transit disruptions, impacting employee commutes and office attendance.",
+    "body": "Hasina’s failed homecoming exposes India’s risky bet on the Awami League and strains ties with Dhaka.",
+    "source": "bbc.co.uk",
+    "time": "2026-12-29T00:02:30+00:00",
+    "region": "APJC",
+    "severity": 2,
+    "type": "CIVIL UNREST",
+    "locations": [
+      "Dhaka, Bangladesh"
+    ],
+    "operational_impact": "Political instability and strained diplomatic ties in Bangladesh create potential civil unrest risks near local operations.",
+    "second_order": "Political protests or demonstrations in Dhaka could cause localized transit disruptions, impacting employee commutes and office attendance.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Putin admits Russian cruise missile entered Finnish airspace",
+    "url": "https://www.bbc.co.uk/news/articles/c9m223jg817po?at_medium=RSS&at_campaign=rss",
+    "snippet": "Russian airspace incursion into Finland heightens regional geopolitical tensions and security posture in the Baltics/Nordics. | Increased regional tensions could prompt heightened security alerts or border concerns, though immediate impact on Dell offices in Finland remains low.",
+    "body": "The Russian president claimed a technical error was responsible for the incursion after a phone call with Finnish President Alexander Stubb.",
+    "source": "bbc.co.uk",
+    "time": "2026-12-28T20:03:17+00:00",
+    "region": "EMEA",
+    "severity": 2,
+    "type": "PHYSICAL SECURITY",
+    "locations": [
+      "Helsinki, Finland"
+    ],
+    "operational_impact": "Russian airspace incursion into Finland heightens regional geopolitical tensions and security posture in the Baltics/Nordics.",
+    "second_order": "Increased regional tensions could prompt heightened security alerts or border concerns, though immediate impact on Dell offices in Finland remains low.",
+    "ai_score": 7,
     "gdelt": false
   },
   {
     "title": "ODW ISG Launch - post regarding Dell Inc. layoffs - TheLayoff.com",
     "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBoNzhYalF6NlU2Z2pXbkNaWnEzUmhjb0h0bWoxLWhVVW9oMVZoYUpRRElmcWdiNUlobG4waTdzMkMwbTBNTXBWdmo0QXl6QQ?oc=5",
-    "snippet": "Forum posts discussing Dell Inc. layoffs and ISG (Infrastructure Solutions Group) operations. | Uncertainty surrounding ISG restructuring may impact team focus and retention in engineering and sales divisions.",
+    "snippet": "Specific forum discussions targeting Dell's ISG (Infrastructure Solutions Group) regarding layoffs or restructuring initiatives. | Targeted organizational changes within ISG may cause workforce friction or retention concerns, requiring facility security teams to remain vigilant for disgruntled employee indicators.",
     "body": "ODW ISG Launch - post regarding Dell Inc. layoffs TheLayoff.com",
     "source": "news.google.com",
     "time": "2026-12-26T08:46:35+00:00",
@@ -211,15 +137,15 @@
     "severity": 2,
     "type": "INSIDER / LEAKS",
     "locations": [],
-    "operational_impact": "Forum posts discussing Dell Inc. layoffs and ISG (Infrastructure Solutions Group) operations.",
-    "second_order": "Uncertainty surrounding ISG restructuring may impact team focus and retention in engineering and sales divisions.",
-    "ai_score": 7,
+    "operational_impact": "Specific forum discussions targeting Dell's ISG (Infrastructure Solutions Group) regarding layoffs or restructuring initiatives.",
+    "second_order": "Targeted organizational changes within ISG may cause workforce friction or retention concerns, requiring facility security teams to remain vigilant for disgruntled employee indicators.",
+    "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "Topics regarding layoffs at Dell Inc. - TheLayoff.com",
     "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE1Pd0pybkl3eE5GVHFDam5FMms3SWxhSlZFWGhuUmZqVHNQckNLaGdVSXlaUENtVE0ycV9uLUdoSGRXMk9Q?oc=5",
-    "snippet": "Discussions regarding internal layoffs at Dell Inc. present potential internal morale and brand reputation risks. | Employee anxiety regarding layoffs may lead to decreased productivity or potential insider threats across global sites.",
+    "snippet": "Discussion forums tracking potential layoffs or restructuring at Dell can indicate internal sentiment issues and potential reputation risk. | Internal employee anxiety regarding layoffs could lead to decreased morale, productivity dips, or isolated insider risk incidents requiring monitoring by HR and SRO.",
     "body": "Topics regarding layoffs at Dell Inc. TheLayoff.com",
     "source": "news.google.com",
     "time": "2015-04-13T02:56:05+00:00",
@@ -227,59 +153,25 @@
     "severity": 2,
     "type": "INSIDER / LEAKS",
     "locations": [],
-    "operational_impact": "Discussions regarding internal layoffs at Dell Inc. present potential internal morale and brand reputation risks.",
-    "second_order": "Employee anxiety regarding layoffs may lead to decreased productivity or potential insider threats across global sites.",
-    "ai_score": 7,
+    "operational_impact": "Discussion forums tracking potential layoffs or restructuring at Dell can indicate internal sentiment issues and potential reputation risk.",
+    "second_order": "Internal employee anxiety regarding layoffs could lead to decreased morale, productivity dips, or isolated insider risk incidents requiring monitoring by HR and SRO.",
+    "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "TheLayoff.com - Layoffs Discussion Board - TheLayoff.com",
     "url": "https://news.google.com/rss/articles/CBMiP0FVX3lxTE5fd0gyTUNtQ0V0QVZxXzM2SkxOQlJWZnNrbHYxVWFWQWRsQjNWbWxsWlQ2QVJrRUczRVFZT0ZnMA?oc=5",
-    "snippet": "Discussion board focusing on layoffs and restructuring topics that may pertain to Dell brand perception or workforce sentiment. | Negative employee sentiment or rumor propagation on layoff forums could temporarily impact internal workforce morale and attrition rates.",
+    "snippet": "General discussion board chatter regarding layoffs, posing potential reputational or insider risk. | Employee anxiety around layoffs discussed on public forums could elevate insider threat risks or minor morale issues across global sites, though no specific site actions are indicated.",
     "body": "TheLayoff.com - Layoffs Discussion Board TheLayoff.com",
     "source": "news.google.com",
     "time": "2015-04-13T01:51:13+00:00",
     "region": "Global",
-    "severity": 2,
+    "severity": 1,
     "type": "INSIDER / LEAKS",
     "locations": [],
-    "operational_impact": "Discussion board focusing on layoffs and restructuring topics that may pertain to Dell brand perception or workforce sentiment.",
-    "second_order": "Negative employee sentiment or rumor propagation on layoff forums could temporarily impact internal workforce morale and attrition rates.",
-    "ai_score": 5,
-    "gdelt": false
-  },
-  {
-    "title": "Thousands rally in Europe against U.S. strikes on Cuba",
-    "url": "https://www.japantimes.co.jp/news/2026/12/29/world/politics/europe-rally-us-strikes-cuba/",
-    "snippet": "Demonstrations at Place de la Republique in Paris may cause localized traffic disruptions near public gathering points. | Dell employees commuting through or working near central Paris may experience minor transit delays due to crowd management and police presence, though direct impact on Dell offices is minimal.",
-    "body": "Several hundred demonstrators gathered in the evening at Paris's Place de la Republique, a popular protest site, in support of Cuban \"resistance.\"",
-    "source": "japantimes.co.jp",
-    "time": "2026-12-29T01:22:00+00:00",
-    "region": "EMEA",
-    "severity": 1,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Paris, France"
-    ],
-    "operational_impact": "Demonstrations at Place de la Republique in Paris may cause localized traffic disruptions near public gathering points.",
-    "second_order": "Dell employees commuting through or working near central Paris may experience minor transit delays due to crowd management and police presence, though direct impact on Dell offices is minimal.",
+    "operational_impact": "General discussion board chatter regarding layoffs, posing potential reputational or insider risk.",
+    "second_order": "Employee anxiety around layoffs discussed on public forums could elevate insider threat risks or minor morale issues across global sites, though no specific site actions are indicated.",
     "ai_score": 4,
-    "gdelt": false
-  },
-  {
-    "title": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9FeVdqOTY2SFFvNkRycEh3cVhwanFRbnpqVjhKWFZKRFJFd0RITTUtOGFNMnRFdmN4eFltNkthS0U4TFB4TWwxaC1saEQxTWRuNlpjZ2dZS2xtLWo0cVJiTWlCZ1FrUnVPNjJYcS1KbndkZw?oc=5",
-    "snippet": "Online speculation and commentary regarding Dell workforce reductions. | Elevated social chatter regarding layoffs requires monitoring by HR and communications to manage employee sentiment.",
-    "body": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2026-12-23T19:26:10+00:00",
-    "region": "Global",
-    "severity": 1,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Online speculation and commentary regarding Dell workforce reductions.",
-    "second_order": "Elevated social chatter regarding layoffs requires monitoring by HR and communications to manage employee sentiment.",
-    "ai_score": 6,
     "gdelt": false
   }
 ]
