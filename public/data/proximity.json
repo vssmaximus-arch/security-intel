@@ -1,5 +1,33 @@
 {
-  "generated_at": "2026-12-28T15:51:19.688944+00:00",
+  "generated_at": "2026-12-29T01:37:51.790739+00:00",
   "radius_km": 50,
-  "alerts": []
+  "alerts": [
+    {
+      "article_title": "Houthi Attack Kills 2, Injures Dozens in Riyadh",
+      "article_source": "rigzone.com",
+      "article_timestamp": "2026-12-28T20:00:00+00:00",
+      "article_link": "https://www.rigzone.com/news/wire/houthi_attack_kills_2_injures_dozens_in_riyadh-28-dec-2026-185413-article/?rss=true",
+      "category": "GENERAL",
+      "severity": 3,
+      "site_name": "Dell Riyadh",
+      "site_region": "EMEA",
+      "site_country": "SA",
+      "site_type": "Commercial Office",
+      "distance_km": 0.0,
+      "lat": 24.6895,
+      "lon": 46.6811,
+      "site_impact": "The Houthi ballistic/military attack in Riyadh, which killed two and injured dozens, poses an immediate physical safety risk to Dell Riyadh personnel and threatens operational continuity at the commercial office. Because the incident occurred directly within the city, workforce attendance and executive safety are directly affected by the ongoing threat radius.",
+      "rsm_action": "1. Contact Dell Riyadh site security lead immediately to confirm building structural and access status.\n2. Activate employee check-in protocol to account for all staff based in or traveling through Riyadh.\n3. Restrict all non-essential corporate travel to the Riyadh office until a formal security reassessment is complete.",
+      "second_order": "Heightened security postures across the capital may lead to localized transport disruptions and increased government or enterprise client access restrictions.",
+      "ai_enriched": true,
+      "ai_model": "gemini-3.5-flash-lite",
+      "nearest_asset_name": "Dell Riyadh",
+      "nearest_asset_type": "Building",
+      "nearest_asset_distance_km": 0.0,
+      "nearest_10_assets": [],
+      "affected_count_by_type": {},
+      "event_type_taxonomy": "",
+      "notification_status": "New"
+    }
+  ]
 }
