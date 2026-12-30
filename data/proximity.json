@@ -1,5 +1,33 @@
 {
-  "generated_at": "2026-12-30T05:26:09.827952+00:00",
+  "generated_at": "2026-12-30T13:53:07.068760+00:00",
   "radius_km": 50,
-  "alerts": []
+  "alerts": [
+    {
+      "article_title": "China making strides in options for invading Taiwan, Pentagon report says",
+      "article_source": "japantimes.co.jp",
+      "article_timestamp": "2026-12-30T07:29:00+00:00",
+      "article_link": "https://www.japantimes.co.jp/news/2026/12/30/asia-pacific/pentagon-china-military-power-2026-taiwan/",
+      "category": "GENERAL",
+      "severity": 3,
+      "site_name": "Dell Taipei",
+      "site_region": "APJC",
+      "site_country": "TW",
+      "site_type": "Commercial Office",
+      "distance_km": 0.0,
+      "lat": 25.0268,
+      "lon": 121.5431,
+      "site_impact": "Pentagon reporting regarding China's advancing options for invading Taiwan directly threatens the regional stability surrounding Dell Taipei. While this city-level proximity does not demand an immediate physical evacuation, it introduces severe strategic risks to semiconductor procurement, ODM partner operations, and the long-term safety of the commercial office workforce.",
+      "rsm_action": "1. Review and verify the business continuity and communication protocols for all personnel assigned to Dell Taipei. 2. Liaise with local semiconductor and ODM partner relationship leads to assess potential supply chain vulnerabilities. 3. Brief the APJC Security Director on regional threat intelligence and monitor updates from the U.S. Defense Department.",
+      "second_order": "Escalated military readiness in the Taiwan Strait could trigger rapid semiconductor allocation shortages and logistics blockades, severely impacting Dell's hardware delivery timelines.",
+      "ai_enriched": true,
+      "ai_model": "gemini-3.5-flash-lite",
+      "nearest_asset_name": "Dell Taipei",
+      "nearest_asset_type": "Building",
+      "nearest_asset_distance_km": 0.0,
+      "nearest_10_assets": [],
+      "affected_count_by_type": {},
+      "event_type_taxonomy": "",
+      "notification_status": "New"
+    }
+  ]
 }
