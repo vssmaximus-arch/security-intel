@@ -162,7 +162,16 @@
   // The strip at the top of every page, so a threat near a site is seen at once.
   function banner() {
     var b = $('#threat'), a = alerts.filter(function (x) { return x.tier === 0; }); if (!b) return; b.className = 'threat' + (a.length ? ' on' : '');
-    b.innerHTML = a.length ? '<b>Threat near ' + placeText(a[0]) + ', ' + distText(a[0]) + '</b><button type="button" data-alert="' + h(a[0].id) + '">' + h(a[0].title) + '</button><span>' + a[0].when + '</span>' + (a.length > 1 ? '<button type="button" class="more" data-r="' + S.region + '" data-home="1">' + (a.length - 1) + ' more</button>' : '') : '<span>No serious threat reported within ' + radius() + ' km of a Dell site in the last 48 hours' + (S.region === 'ALL' ? '' : ' in this region') + '.</span>';
+    if (a.length < 2) S.more = false;
+    b.innerHTML = a.length ? '<b>Threat near ' + placeText(a[0]) + ', ' + distText(a[0]) + '</b><button type="button" data-alert="' + h(a[0].id) + '">' + h(a[0].title) + '</button><span>' + a[0].when + '</span>' + (a.length > 1 ? '<button type="button" class="more" id="tmoreb" aria-controls="tmore" aria-expanded="' + !!S.more + '">' + (S.more ? 'Close list' : (a.length - 1) + ' more') + '</button>' : '') : '<span>No serious threat reported within ' + radius() + ' km of a Dell site in the last 48 hours' + (S.region === 'ALL' ? '' : ' in this region') + '.</span>';
+    moreThreats();
+  }
+  // The other threats, listed under the strip. It lies over the page, so the map does not jump.
+  function moreThreats() {
+    var e = $('#tmore'), b = $('#threat'), a = alerts.filter(function (x) { return x.tier === 0; }).slice(1); if (!e || !b) return;
+    if (!a.length) S.more = false; e.hidden = !S.more; if (e.hidden) { e.innerHTML = ''; return; }
+    e.style.top = b.getBoundingClientRect().bottom + 'px';
+    e.innerHTML = '<ul>' + a.map(function (x) { return '<li><b>' + placeText(x) + '</b><span class="km">' + distText(x) + '</span><button type="button" data-alert="' + h(x.id) + '">' + h(x.title) + '</button><span class="meta">' + h(x.src) + (x.when ? ', ' + x.when : '') + '</span></li>'; }).join('') + '</ul>';
   }
   // Red rings on the map around threats, with a line to the site when one is opened.
   function rings() {
@@ -170,7 +179,7 @@
     alerts.filter(function (x) { return x.tier === 0; }).forEach(function (x) { L.marker([x.lat, x.lon], { icon: L.divIcon({ className: 'ring', iconSize: [44, 44], html: '<i></i>' }), interactive: false, keyboard: false }).addTo(map.rings); });
   }
   function openAlert(id) {
-    var x = alerts.find(function (y) { return y.id === id; }); if (!x) return;
+    var x = alerts.find(function (y) { return y.id === id; }); if (!x) return; if (S.more) { S.more = false; banner(); }
     var show = function () {
       if (x.go) pick(x.go); else if (safe(x.link)) window.open(safe(x.link), '_blank', 'noopener');
       if (!map || x.wide || x.lat == null) return; rings(); var line = [[x.s.lat, x.s.lon], [x.lat, x.lon]];
@@ -363,12 +372,13 @@
     else if (t.id === 'theme') { theme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'); if (S.view === 'overview') render(); }
     else if (t.id === 'refresh') { cache = {}; t.disabled = true; t.textContent = 'Refreshing'; load().then(function () { if (S.view !== 'overview') render(); }).finally(function () { t.disabled = false; t.textContent = 'Refresh'; }); }
     else if (t.id === 'status') health(); else if (t.id === 'hclose') $('#health').close();
+    else if (t.id === 'tmoreb') { S.more = !S.more; banner(); $('#tmoreb').focus(); }
     else if (t.id === 'print') window.print();
     else if (t.id === 'copy') { var p = $('#paper'); if (p) navigator.clipboard.writeText(p.innerText).then(function () { toast('Briefing copied'); }, function () { toast('Copying is blocked in this browser'); }); }
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value.trim(); list(); pins(); } });
   document.addEventListener('change', function (e) { var t = e.target; if (t.id === 'radius') { store.set('ih2_radius', t.value); siteAlerts(); } else if (t.id === 'sort') { S.sort = t.value; list(); } else if (t.id === 'hday') pickDay(t.value); else if (t.id === 'day') { S.brief = t.value; render(); } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sel && $('#close')) $('#close').click(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.more) { S.more = false; banner(); return; } if (e.key === 'Escape' && S.sel && $('#close')) $('#close').click(); });
   window.addEventListener('hashchange', route);
   window.IH2 = { API: API, S: S, C: C, $: $, h: h, cut: cut, link: link, safe: safe, ago: ago, get: get, cached: cached, page: page, fill: fill, fail: fail, table: table, toast: toast, where: where, when: when, inRegion: inRegion, css: css, worldMap: worldMap, place: place, store: store, cat: C.CATEGORIES, sites: SITES, SEV: SEV, views: VIEWS, render: render,
     start: function () {
