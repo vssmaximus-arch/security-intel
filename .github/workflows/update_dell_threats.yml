@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "41 */4 * * *"
   workflow_dispatch:
+    inputs:
+      test:
+        description: Only test the AI with invented posts
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -20,8 +25,9 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/update_dell_threats.py
+        run: ${{ inputs.test && 'python v2/tests/dell_talk_test.py' || 'python scripts/update_dell_threats.py' }}
       - name: Commit
+        if: ${{ !inputs.test }}
         run: |
           git config user.name "sro-intel-bot"
           git config user.email "sro-intel-bot@users.noreply.github.com"
