@@ -1,65 +1,8 @@
 [
   {
-    "title": "Russian strikes plunge parts of Ukraine into darkness before New Year truce",
-    "url": "https://www.abc.net.au/news/2026-12-30/russia-strikes-ukraine-ahead-of-new-year-truce/107546466",
-    "snippet": "Russian military strikes causing widespread power outages and infrastructure damage across parts of Ukraine. | Severe disruption to local Dell personnel, contractors, and regional office facilities due to loss of power, heating, and communications, requiring emergency safety checks and activation of business continuity plans.",
-    "body": "Russia unleashed a wave of strikes across Ukraine on the eve of a US-brokered New Year truce.",
-    "source": "abc.net.au",
-    "time": "2026-12-30T12:46:29+00:00",
-    "region": "EMEA",
-    "severity": 3,
-    "type": "INFRASTRUCTURE",
-    "locations": [
-      "Ukraine"
-    ],
-    "operational_impact": "Russian military strikes causing widespread power outages and infrastructure damage across parts of Ukraine.",
-    "second_order": "Severe disruption to local Dell personnel, contractors, and regional office facilities due to loss of power, heating, and communications, requiring emergency safety checks and activation of business continuity plans.",
-    "ai_score": 9,
-    "gdelt": false
-  },
-  {
-    "title": "Houthis Claim Attacks on Saudi Energy Facilities as Tanker Is Hit",
-    "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Claim-Attacks-on-Saudi-Energy-Facilities-as-Tanker-Is-Hit.html",
-    "snippet": "Houthi attacks on Saudi energy facilities and threats to Red Sea ports create regional maritime security risks and potential logistics disruptions. | Potential maritime shipping disruptions in the Red Sea could affect inbound/outbound freight lanes connecting manufacturing hubs in Asia to EMEA markets, requiring logistics rerouting.",
-    "body": "The Iran-backed Houthis in Yemen have claimed attacks on energy facilities in Saudi Arabia and warned that all Saudi ports on the Red Sea could become a “theatre of military operations”, amid ongoing hostilities and threats to the Middle East’s oil supply.  The Houthis have attacked two energy storage facilities at Jazan and Najran in southwestern Saudi Arabia, Houthi military spokesman Yahya Saree said, as carried by Al Jazeera. The Iran-aligned group also claimed responsibility for attacks on ",
-    "source": "oilprice.com",
-    "time": "2026-12-30T10:45:00+00:00",
-    "region": "EMEA",
-    "severity": 3,
-    "type": "SUPPLY CHAIN",
-    "locations": [
-      "Saudi Arabia",
-      "Yemen",
-      "Red Sea"
-    ],
-    "operational_impact": "Houthi attacks on Saudi energy facilities and threats to Red Sea ports create regional maritime security risks and potential logistics disruptions.",
-    "second_order": "Potential maritime shipping disruptions in the Red Sea could affect inbound/outbound freight lanes connecting manufacturing hubs in Asia to EMEA markets, requiring logistics rerouting.",
-    "ai_score": 7,
-    "gdelt": false
-  },
-  {
-    "title": "Iran Says Two More Oil Tankers Explode Near the Strait of Hormuz",
-    "url": "https://oilprice.com/Latest-Energy-News/World-News/Iran-Says-Two-More-Oil-Tankers-Explode-Near-the-Strait-of-Hormuz.html",
-    "snippet": "Tanker explosions near the Strait of Hormuz escalate regional shipping risks and threat levels for maritime transport in the Persian Gulf. | Escalation in the Strait of Hormuz can increase regional shipping insurance and freight rates, and potentially impact air/sea freight schedules transiting the broader Middle East corridor.",
-    "body": "Two oil tankers that had used a route through the Strait of Hormuz without authorization from Iran exploded early on Wednesday, local time, the Islamic Revolutionary Guard Corps (IRGC) Navy said. One of the tankers exploded near Oman’s Musandam Peninsula east of the Strait of Hormuz, while the other exploded west of the chokepoint, the IRGC Navy said in a statement carried by Iranian media today. The tankers, which were “smuggling oil via unauthorized, fabricated routes south of the Strait of Ho",
-    "source": "oilprice.com",
-    "time": "2026-12-30T09:30:00+00:00",
-    "region": "EMEA",
-    "severity": 3,
-    "type": "SUPPLY CHAIN",
-    "locations": [
-      "Strait of Hormuz",
-      "Oman"
-    ],
-    "operational_impact": "Tanker explosions near the Strait of Hormuz escalate regional shipping risks and threat levels for maritime transport in the Persian Gulf.",
-    "second_order": "Escalation in the Strait of Hormuz can increase regional shipping insurance and freight rates, and potentially impact air/sea freight schedules transiting the broader Middle East corridor.",
-    "ai_score": 7,
-    "gdelt": false
-  },
-  {
     "title": "China making strides in options for invading Taiwan, Pentagon report says",
     "url": "https://www.japantimes.co.jp/news/2026/12/30/asia-pacific/pentagon-china-military-power-2026-taiwan/",
-    "snippet": "Escalating geopolitical tensions regarding Taiwan pose significant strategic and operational risks to Dell's manufacturing and supply chain partners in the region. | Increased military readiness or conflict risk in the Taiwan Strait could severely disrupt Dell manufacturing hubs, semiconductor supply chains, and employee safety in Taiwan, requiring activation of regional contingency and evacuation plans.",
+    "snippet": "Pentagon report highlights increased risks regarding cross-strait tensions and potential invasion capabilities affecting Taiwan. | Escalation in the Taiwan Strait threatens regional manufacturing, supply chain routes, and the physical safety of Dell employees in Taipei, requiring continuous monitoring and contingency planning for regional evacuation.",
     "body": "The U.S. Defense Department also hinted that its earlier estimate of China possessing 1,000 nuclear warheads by 2030 was now in question.",
     "source": "japantimes.co.jp",
     "time": "2026-12-30T07:29:00+00:00",
@@ -70,90 +13,88 @@
       "Taipei, Taiwan",
       "Beijing, China"
     ],
-    "operational_impact": "Escalating geopolitical tensions regarding Taiwan pose significant strategic and operational risks to Dell's manufacturing and supply chain partners in the region.",
-    "second_order": "Increased military readiness or conflict risk in the Taiwan Strait could severely disrupt Dell manufacturing hubs, semiconductor supply chains, and employee safety in Taiwan, requiring activation of regional contingency and evacuation plans.",
+    "operational_impact": "Pentagon report highlights increased risks regarding cross-strait tensions and potential invasion capabilities affecting Taiwan.",
+    "second_order": "Escalation in the Taiwan Strait threatens regional manufacturing, supply chain routes, and the physical safety of Dell employees in Taipei, requiring continuous monitoring and contingency planning for regional evacuation.",
     "ai_score": 8,
     "gdelt": false
   },
   {
-    "title": "He Was Injured in the Cuba Strike. He’s Feeling Better Now",
-    "url": "https://www.nytimes.com/2026/12/29/world/americas/cuba-attack-injured-man.html",
-    "snippet": "Confirmed U.S. military strikes hitting naval military facilities in Havana create a high-risk security environment for any regional personnel or assets. | Active military strikes in Havana present immediate physical safety risks to any local Dell personnel, contractors, or travel assets in the vicinity.",
-    "body": "Members of Cuba’s armed forces inspect the damage at a naval military facility hit by U.S. strikes in Havana, on Monday.",
-    "source": "nytimes.com",
-    "time": "2026-12-30T07:20:55+00:00",
-    "region": "LATAM",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Havana, Cuba"
-    ],
-    "operational_impact": "Confirmed U.S. military strikes hitting naval military facilities in Havana create a high-risk security environment for any regional personnel or assets.",
-    "second_order": "Active military strikes in Havana present immediate physical safety risks to any local Dell personnel, contractors, or travel assets in the vicinity.",
-    "ai_score": 8,
-    "gdelt": false
-  },
-  {
-    "title": "LNG Tankers Change Course After Trump’s Strikes on Cuba",
-    "url": "https://oilprice.com/Latest-Energy-News/World-News/LNG-Tankers-Change-Course-After-Trumps-Strikes-on-Cuba.html",
-    "snippet": "Geopolitical military actions near Cuba have prompted LNG carrier rerouting through the Yucatan Channel. | Rerouting of maritime traffic in the Caribbean/Florida Straits could cause minor delays in regional shipping lanes, though direct impact on Dell's tech supply chain is limited.",
-    "body": "Two liquefied natural gas carriers sailing to the Florida Straits changed course earlier this week, now en route to the Yucatan Channel, according to Kpler data cited by MarineTraffic. The re-routing took place after the United States’ attack on Cuba on Monday, with President Trump citing security concerns. Analysts have questioned the motive for the strikes, but the change of direction of the two LNG tankers suggests there may now be concern about the security of maritime traffic near Cuba. Sti",
+    "title": "Germany Faces Daily Attacks on Its Grids",
+    "url": "https://oilprice.com/Latest-Energy-News/World-News/Germany-Faces-Daily-Attacks-on-Its-Grids.html",
+    "snippet": "German power grid operators are facing daily cyber and physical attacks, posing potential risks to local facility stability. | Grid instability or localized power failures in Germany could impact Dell office operations, data center reliability, and employee commute or remote work capabilities in the region.",
+    "body": "German grid operators face attempts at cyber and physical attacks on their assets every day, which has become the new normal, the top executive of the biggest grid operator in Germany told the Financial Times, amid growing threats to the power and financial systems in many European countries.  “Nowadays we are in a hybrid situation — it’s both cyber and physical,” TenneT Germany’s CEO Tim Meyerjürgens told FT in an interview published on Wednesday. “And we see incidents every day in our grid,”…",
     "source": "oilprice.com",
-    "time": "2026-12-30T08:15:00+00:00",
-    "region": "AMER",
+    "time": "2026-12-30T16:30:00+00:00",
+    "region": "EMEA",
     "severity": 2,
-    "type": "SUPPLY CHAIN",
+    "type": "INFRASTRUCTURE",
     "locations": [
-      "Florida Straits",
-      "Yucatan Channel",
-      "Cuba"
+      "Germany"
     ],
-    "operational_impact": "Geopolitical military actions near Cuba have prompted LNG carrier rerouting through the Yucatan Channel.",
-    "second_order": "Rerouting of maritime traffic in the Caribbean/Florida Straits could cause minor delays in regional shipping lanes, though direct impact on Dell's tech supply chain is limited.",
-    "ai_score": 6,
+    "operational_impact": "German power grid operators are facing daily cyber and physical attacks, posing potential risks to local facility stability.",
+    "second_order": "Grid instability or localized power failures in Germany could impact Dell office operations, data center reliability, and employee commute or remote work capabilities in the region.",
+    "ai_score": 7,
     "gdelt": false
   },
   {
-    "title": "Trump says US talking to Cuba 'on daily basis' after strikes",
-    "url": "https://www.bbc.co.uk/news/articles/cm4gg0p7ljnyo?at_medium=RSS&at_campaign=rss",
-    "snippet": "U.S. military strikes on Cuba draw international condemnation and diplomatic friction, increasing the risk of local demonstrations or retaliatory civil unrest. | Public protests or anti-U.S. demonstrations could emerge in the region, causing localized transit disruptions that may affect employee commuting and facility security.",
-    "body": "The attack has drawn international criticism, with UN chief Guterres saying it was in \"violation of international law\".",
+    "title": "Cuba 'will not kneel before the empire', President Díaz-Canel says",
+    "url": "https://www.bbc.co.uk/news/articles/c5y448l1mv9ko?at_medium=RSS&at_campaign=rss",
+    "snippet": "Heightened political rhetoric and retaliatory posture following US military strikes in Havana. | Monitor for potential anti-US civil unrest or demonstrations in the broader Latin America region that could pose minor security risks to regional personnel or traveling staff.",
+    "body": "The Cuban president strikes a defiant note two days after the US military launched an attack against a shipyard in Havana.",
     "source": "bbc.co.uk",
-    "time": "2026-12-30T07:34:28+00:00",
+    "time": "2026-12-30T16:12:12+00:00",
     "region": "LATAM",
     "severity": 2,
     "type": "CIVIL UNREST",
     "locations": [
       "Havana, Cuba"
     ],
-    "operational_impact": "U.S. military strikes on Cuba draw international condemnation and diplomatic friction, increasing the risk of local demonstrations or retaliatory civil unrest.",
-    "second_order": "Public protests or anti-U.S. demonstrations could emerge in the region, causing localized transit disruptions that may affect employee commuting and facility security.",
-    "ai_score": 7,
+    "operational_impact": "Heightened political rhetoric and retaliatory posture following US military strikes in Havana.",
+    "second_order": "Monitor for potential anti-US civil unrest or demonstrations in the broader Latin America region that could pose minor security risks to regional personnel or traveling staff.",
+    "ai_score": 6,
     "gdelt": false
   },
   {
-    "title": "Trump Hosts Latin American Leaders in Florida a Day After Cuba Strike",
-    "url": "https://www.nytimes.com/2026/12/29/world/americas/cuba-us-strike-trump-latin-american-leaders.html",
-    "snippet": "Political and diplomatic fallout following U.S. military strikes in Cuba increases regional geopolitical tensions affecting diplomatic relations and travel advisories. | Heightened diplomatic tensions between the U.S. and Cuba could prompt travel restrictions for personnel transiting the region or dealing with local operations.",
-    "body": "President Trump meeting with Latin American leaders at Mar-a-Lago in Florida on Tuesday.",
+    "title": "Manager leads recovery efforts in quake-hit Wakura Onsen",
+    "url": "https://www.japantimes.co.jp/news/2026/12/30/japan/ishikawa-quake-manager-recovery-efforts/",
+    "snippet": "Ongoing recovery efforts in earthquake-hit regions of Japan could pose regional supply chain or infrastructure friction. | Monitor for localized transport or supplier disruptions if Dell partners or logistics routes operate through the Noto Peninsula region.",
+    "body": "Facing Nanao Bay in the central part of the Noto Peninsula, the Wakura Onsen resort has a 1,200-year history.",
+    "source": "japantimes.co.jp",
+    "time": "2026-12-30T11:35:00+00:00",
+    "region": "APJC",
+    "severity": 2,
+    "type": "CRISIS / WEATHER",
+    "locations": [
+      "Wakura Onsen, Japan",
+      "Noto Peninsula, Japan"
+    ],
+    "operational_impact": "Ongoing recovery efforts in earthquake-hit regions of Japan could pose regional supply chain or infrastructure friction.",
+    "second_order": "Monitor for localized transport or supplier disruptions if Dell partners or logistics routes operate through the Noto Peninsula region.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "He Was Injured in the Cuba Strike. He’s Feeling Better Now",
+    "url": "https://www.nytimes.com/2026/12/29/world/americas/cuba-attack-injured-man.html",
+    "snippet": "Military strikes in Havana heighten regional security tensions in the Caribbean basin. | Potential increase in regional security posture for personnel or travel advisories affecting Cuba and surrounding areas, though Dell footprint in Cuba is non-existent.",
+    "body": "Members of Cuba’s armed forces inspect the damage at a naval military facility hit by U.S. strikes in Havana, on Monday.",
     "source": "nytimes.com",
-    "time": "2026-12-30T03:55:36+00:00",
+    "time": "2026-12-30T07:20:55+00:00",
     "region": "LATAM",
     "severity": 2,
-    "type": "TRAVEL ADVISORY",
+    "type": "PHYSICAL SECURITY",
     "locations": [
-      "Havana, Cuba",
-      "Florida, United States"
+      "Havana, Cuba"
     ],
-    "operational_impact": "Political and diplomatic fallout following U.S. military strikes in Cuba increases regional geopolitical tensions affecting diplomatic relations and travel advisories.",
-    "second_order": "Heightened diplomatic tensions between the U.S. and Cuba could prompt travel restrictions for personnel transiting the region or dealing with local operations.",
-    "ai_score": 7,
+    "operational_impact": "Military strikes in Havana heighten regional security tensions in the Caribbean basin.",
+    "second_order": "Potential increase in regional security posture for personnel or travel advisories affecting Cuba and surrounding areas, though Dell footprint in Cuba is non-existent.",
+    "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "Yemen's Houthis say they attacked energy facilities across Saudi Arabia - Reuters",
     "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQVUdSSkk2elVkYTRmY29uYjdSQ3ZON0FWdWJ0RFhWRmNpZ0RhODRyVmpla1U0TWNNLWt0R1FpNVBEdml5aWwwcmczTzVySm9oT0V4bXNOQi1qOFR2bXJrR21udnBEY3hMNTJ2YlpIbGY4SGV4LWNwcUZOUmkwVTNiUXVxME5JbTRydjhQQ1prWDNaRmNhNFc3RHMybUlwaVV3Skk5dngwM1RCcHIzZU40dnUzSVhQUlhyNkZ0bWw5N2Y5UQ?oc=5",
-    "snippet": "Houthi attacks targeting energy facilities in Saudi Arabia pose a localized physical security risk to regional operations and personnel. | Potential regional airspace disruptions and heightened security posture at Dell facilities in Saudi Arabia, impacting executive travel and staff safety.",
+    "snippet": "Houthi attacks on energy infrastructure in Saudi Arabia pose potential regional security concerns for Dell personnel and facilities in the Kingdom. | Regional escalation could impact local travel safety for Dell personnel in Saudi Arabia and regional supply chains if energy supplies or logistics routes are temporarily disrupted.",
     "body": "Yemen's Houthis say they attacked energy facilities across Saudi Arabia Reuters",
     "source": "news.google.com",
     "time": "2026-12-29T23:40:15+00:00",
@@ -161,98 +102,28 @@
     "severity": 2,
     "type": "PHYSICAL SECURITY",
     "locations": [
-      "Riyadh, Saudi Arabia",
+      "Saudi Arabia",
       "Yemen"
     ],
-    "operational_impact": "Houthi attacks targeting energy facilities in Saudi Arabia pose a localized physical security risk to regional operations and personnel.",
-    "second_order": "Potential regional airspace disruptions and heightened security posture at Dell facilities in Saudi Arabia, impacting executive travel and staff safety.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Oil prices dip despite Gulf tanker attacks - Reuters",
-    "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPc2lIcTZLdTJpUDFtQ2JUTlp0LThNbUVjZ094RHE1X2ZmSmJ1LS16ZFNoYkFRZjFIelpYaEpMYmlIVkxsZ2RVLUNuazFSc0FWRDdrYnpTMDBTQ2dSMWFrc3NHY0tSNjNwQ0RLZGdyLXZONkJsV3dHX1NQdU1LSU5Gd2w1SFQyWTdBREs0OVBGX0I0VjJZVFNZYkhyVmljYTZ5ZEE?oc=5",
-    "snippet": "Gulf tanker attacks present potential maritime security risks for logistics lanes transiting the region. | Potential maritime insurance cost increases and routing delays for freight moving through Gulf shipping lanes.",
-    "body": "Oil prices dip despite Gulf tanker attacks Reuters",
-    "source": "news.google.com",
-    "time": "2026-12-29T22:33:19+00:00",
-    "region": "Global",
-    "severity": 2,
-    "type": "SUPPLY CHAIN",
-    "locations": [
-      "Persian Gulf"
-    ],
-    "operational_impact": "Gulf tanker attacks present potential maritime security risks for logistics lanes transiting the region.",
-    "second_order": "Potential maritime insurance cost increases and routing delays for freight moving through Gulf shipping lanes.",
-    "ai_score": 5,
-    "gdelt": false
-  },
-  {
-    "title": "Cubans tell of anxiety and fears over what could follow US strikes",
-    "url": "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss",
-    "snippet": "Civilian anxiety and uncertainty following U.S. strikes raise general safety concerns and potential operational volatility in the local area. | Widespread anxiety and potential disruptions in local infrastructure or communications could impact workforce availability and localized business continuity.",
-    "body": "The US strike on a Havana shipyard has left Cubans feeling uncertain about what will happen next.",
-    "source": "bbc.co.uk",
-    "time": "2026-12-29T21:34:32+00:00",
-    "region": "LATAM",
-    "severity": 2,
-    "type": "CIVIL UNREST",
-    "locations": [
-      "Havana, Cuba"
-    ],
-    "operational_impact": "Civilian anxiety and uncertainty following U.S. strikes raise general safety concerns and potential operational volatility in the local area.",
-    "second_order": "Widespread anxiety and potential disruptions in local infrastructure or communications could impact workforce availability and localized business continuity.",
+    "operational_impact": "Houthi attacks on energy infrastructure in Saudi Arabia pose potential regional security concerns for Dell personnel and facilities in the Kingdom.",
+    "second_order": "Regional escalation could impact local travel safety for Dell personnel in Saudi Arabia and regional supply chains if energy supplies or logistics routes are temporarily disrupted.",
     "ai_score": 7,
-    "gdelt": false
-  },
-  {
-    "title": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9FeVdqOTY2SFFvNkRycEh3cVhwanFRbnpqVjhKWFZKRFJFd0RITTUtOGFNMnRFdmN4eFltNkthS0U4TFB4TWwxaC1saEQxTWRuNlpjZ2dZS2xtLWo0cVJiTWlCZ1FrUnVPNjJYcS1KbndkZw?oc=5",
-    "snippet": "Employee discussions and social sentiment regarding Dell workforce reductions. | Potential employee unrest, reputational risk, and heightened need for physical facility security awareness regarding disgruntled personnel.",
-    "body": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2026-12-23T19:26:10+00:00",
-    "region": "Global",
-    "severity": 2,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Employee discussions and social sentiment regarding Dell workforce reductions.",
-    "second_order": "Potential employee unrest, reputational risk, and heightened need for physical facility security awareness regarding disgruntled personnel.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Topics regarding layoffs at Dell Inc. - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE1Pd0pybkl3eE5GVHFDam5FMms3SWxhSlZFWGhuUmZqVHNQckNLaGdVSXlaUENtVE0ycV9uLUdoSGRXMk9Q?oc=5",
-    "snippet": "Discussion forums indicating employee sentiment and chatter regarding Dell internal restructuring and layoffs. | Potential internal workforce dissatisfaction, morale drops, or localized insider security risks requiring monitoring by regional security teams.",
-    "body": "Topics regarding layoffs at Dell Inc. TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2015-04-13T02:56:05+00:00",
-    "region": "Global",
-    "severity": 2,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Discussion forums indicating employee sentiment and chatter regarding Dell internal restructuring and layoffs.",
-    "second_order": "Potential internal workforce dissatisfaction, morale drops, or localized insider security risks requiring monitoring by regional security teams.",
-    "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "TheLayoff.com - Layoffs Discussion Board - TheLayoff.com",
     "url": "https://news.google.com/rss/articles/CBMiP0FVX3lxTE5fd0gyTUNtQ0V0QVZxXzM2SkxOQlJWZnNrbHYxVWFWQWRsQjNWbWxsWlQ2QVJrRUczRVFZT0ZnMA?oc=5",
-    "snippet": "Discussion board activity regarding layoffs may signal internal workforce anxiety or potential leaks concerning Dell staffing. | May lead to increased internal security monitoring, reputational discussion online, and potential insider threat or employee sentiment monitoring needs for HR and SRO.",
+    "snippet": "Generic discussions on layoff forums, requiring routine brand and insider risk monitoring.",
     "body": "TheLayoff.com - Layoffs Discussion Board TheLayoff.com",
     "source": "news.google.com",
     "time": "2015-04-13T01:51:13+00:00",
     "region": "Global",
-    "severity": 2,
+    "severity": 1,
     "type": "INSIDER / LEAKS",
-    "locations": [
-      "Global"
-    ],
-    "operational_impact": "Discussion board activity regarding layoffs may signal internal workforce anxiety or potential leaks concerning Dell staffing.",
-    "second_order": "May lead to increased internal security monitoring, reputational discussion online, and potential insider threat or employee sentiment monitoring needs for HR and SRO.",
-    "ai_score": 7,
+    "locations": [],
+    "operational_impact": "Generic discussions on layoff forums, requiring routine brand and insider risk monitoring.",
+    "second_order": "",
+    "ai_score": 4,
     "gdelt": false
   }
 ]

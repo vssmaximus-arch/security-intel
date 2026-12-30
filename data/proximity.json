@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T13:53:07.068760+00:00",
+  "generated_at": "2026-12-30T23:25:55.884796+00:00",
   "radius_km": 50,
   "alerts": [
     {
@@ -16,9 +16,9 @@
       "distance_km": 0.0,
       "lat": 25.0268,
       "lon": 121.5431,
-      "site_impact": "Pentagon reporting regarding China's advancing options for invading Taiwan directly threatens the regional stability surrounding Dell Taipei. While this city-level proximity does not demand an immediate physical evacuation, it introduces severe strategic risks to semiconductor procurement, ODM partner operations, and the long-term safety of the commercial office workforce.",
-      "rsm_action": "1. Review and verify the business continuity and communication protocols for all personnel assigned to Dell Taipei. 2. Liaise with local semiconductor and ODM partner relationship leads to assess potential supply chain vulnerabilities. 3. Brief the APJC Security Director on regional threat intelligence and monitor updates from the U.S. Defense Department.",
-      "second_order": "Escalated military readiness in the Taiwan Strait could trigger rapid semiconductor allocation shortages and logistics blockades, severely impacting Dell's hardware delivery timelines.",
+      "site_impact": "The Pentagon report detailing China's advancing options for invading Taiwan directly impacts Dell Taipei by raising regional security risks and long-term supply chain uncertainties. While this strategic military threat does not require immediate facility evacuation, it necessitates heightened situational awareness for workforce safety and continuity in semiconductor and ODM partner operations.",
+      "rsm_action": "1. Review and update emergency communication channels with the Dell Taipei site security lead to ensure readiness. 2. Verify business continuity and contingency plans with key local semiconductor and ODM partners. 3. Monitor ongoing updates from the APJC Security Director regarding cross-strait developments and brief regional leadership.",
+      "second_order": "Escalation in the Taiwan Strait threatens regional manufacturing schedules and logistics routes tied to key ODM partners, potentially impacting hardware delivery timelines.",
       "ai_enriched": true,
       "ai_model": "gemini-3.5-flash-lite",
       "nearest_asset_name": "Dell Taipei",
