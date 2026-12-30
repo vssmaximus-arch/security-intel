@@ -122,6 +122,33 @@
     put('p-cnews', table(['Headline', 'Source', 'Published'], S.data.shown.filter(function (i) { return i.cat === 'cyber'; }).slice(0, 25).map(function (i) { return '<tr><td>' + link(i.link, i.title) + '</td><td>' + h(i.source) + '</td><td class="n">' + I.when(i) + '</td></tr>'; }), 'No cyber news in the feed.'));
   }
 
+  /* Threats to Dell */
+  var M = { cat: '', d: null }, SCOPE = { dell: '', supplier: 'Supplier', sector: 'Other tech company' };
+  function dellData() {
+    if (M.d && Date.now() - M.at < 6e5) return Promise.resolve(M.d);
+    var urls = ['../data/dell_threats.json', 'https://raw.githubusercontent.com/vssmaximus-arch/security-intel/main/data/dell_threats.json']; if (location.protocol === 'file:') urls.shift();
+    var next = function (i) { return fetch(urls[i], { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { if (i + 1 < urls.length) return next(i + 1); throw e; }); };
+    return next(0).then(function (d) { M.d = d; M.at = Date.now(); return d; });
+  }
+  function dellThreats() {
+    page('Dell threats', 'Public reports of threats to Dell from the last 90 days: leaks, executives, product flaws, scams, suppliers, insiders, theft, protests and legal action.');
+    dellData().then(function (d) { if (S.view === 'mentions') drawDell(); }).catch(I.fail('mentions', 'Dell threats'));
+  }
+  function dday(x) { return new Date(x + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function drawDell() {
+    var d = M.d, all = d.items || [], week = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), n = function (f) { return all.filter(f).length; }, a = all.filter(function (x) { return !M.cat || x.cat === M.cat; });
+    var card = function (x) {
+      var src = x.links || [], confirm = x.reports > 1 ? 'Reported by ' + x.reports + ' outlets' : /^(CISA|NVD)$/.test((src[0] || {}).s) ? 'Official source' : 'One source only, check it';
+      return '<article class="dt sev' + x.sev + '"><div class="dt-h"><span class="dot" role="img" aria-label="' + h(I.SEV[x.sev]) + '"></span><span>' + h(I.SEV[x.sev]) + '</span><span>' + h(d.categories[x.cat] || '') + '</span>' + (SCOPE[x.scope] ? '<span>' + SCOPE[x.scope] + '</span>' : '') + (x.last >= week ? '<b class="new">New this week</b>' : '') + '<time>' + dday(x.last) + '</time></div><h3>' + link((src[0] || {}).u, x.title) + '</h3>' + (x.why ? '<p>' + h(x.why) + '</p>' : '') +
+        '<p class="meta">' + confirm + ': ' + src.map(function (s) { return link(s.u, s.s); }).join(', ') + (x.first !== x.last ? '. First seen ' + dday(x.first) : '') + '</p></article>'; };
+    var sect = function (t, f) { var b = a.filter(f).sort(function (x, y) { return y.last < x.last ? -1 : y.last > x.last ? 1 : y.sev - x.sev; }); return b.length ? '<section><h2>' + t + ' (' + b.length + ')</h2><div class="dts">' + b.map(card).join('') + '</div></section>' : ''; };
+    var own = function (x) { return x.scope === 'dell'; };
+    fill('mentions', stack('<p class="lead"><b>' + n(own) + ' threats to Dell itself</b>, ' + n(function (x) { return own(x) && x.sev >= 4; }) + ' of them high or critical. ' + n(function (x) { return x.last >= week; }) + ' new in the last 7 days. ' + n(function (x) { return !own(x); }) + ' more about suppliers and other tech companies.</p>' +
+      '<div class="tcats" role="group" aria-label="Type of threat"><button type="button" data-dcat="" aria-pressed="' + !M.cat + '">All <b>' + all.length + '</b></button>' + Object.keys(d.categories).map(function (k) { return '<button type="button" data-dcat="' + k + '" aria-pressed="' + (M.cat === k) + '">' + h(d.categories[k]) + ' <b>' + n(function (x) { return x.cat === k; }) + '</b></button>'; }).join('') + '</div>' +
+      (a.length ? sect('Act on or check', function (x) { return own(x) && x.sev >= 4; }) + sect('Watch', function (x) { return own(x) && x.sev < 4; }) + sect('Suppliers and other tech companies', function (x) { return !own(x); }) : '<div class="sheet"><p class="empty">Nothing found in the last 90 days.</p></div>') +
+      '<div class="note"><b>What this covers.</b> News in ' + d.sources.news[1] + ' searches, official product flaw lists and public ransomware trackers, read every 4 hours, last ' + ago(Date.parse(d.updated_at)) + '. AI sorts the reports and can be wrong, so check the source before acting. It cannot see private forums, closed chat groups or the dark web: that needs a paid service or Dell\u2019s own cyber team.' + (d.flaws_30d && d.flaws_30d.all ? ' Dell published ' + d.flaws_30d.all + ' product flaws in the last 30 days; only the ' + d.flaws_30d.critical + ' critical ones are listed from that source.' : '') + '</div>'));
+  }
+
   /* Airports and flights */
   var ICAO = { QF: 'QFA', VA: 'VOZ', JQ: 'JST', NZ: 'ANZ', SQ: 'SIA', EK: 'UAE', QR: 'QTR', EY: 'ETD', CX: 'CPA', MH: 'MAS', TG: 'THA', BA: 'BAW', AA: 'AAL', UA: 'UAL', DL: 'DAL', LH: 'DLH', AF: 'AFR', KL: 'KLM', EI: 'EIN', AI: 'AIC', JL: 'JAL', NH: 'ANA', KE: 'KAL', TK: 'THY', FX: 'FDX', '5X': 'UPS', WN: 'SWA', FR: 'RYR', AC: 'ACA', '6E': 'IGO' };
   function flights() {
@@ -253,12 +280,13 @@
     }).catch(function () { I.toast('The executive report is not available right now.'); }).finally(function () { btn.disabled = false; btn.textContent = 'Executive report'; });
   }
 
-  var V = I.views; V.crisis = crisis; V.attacks = attacks; V.flights = flights; V.ships = ships; V.tv = tv; V.markets = markets;
+  var V = I.views; V.crisis = crisis; V.attacks = attacks; V.mentions = dellThreats; V.flights = flights; V.ships = ships; V.tv = tv; V.markets = markets;
   ['flights', 'ships'].forEach(function (k) { var f = V[k]; V[k] = function () { clearMinis(); f(); }; });
   window.addEventListener('hashchange', function () { if (location.hash !== '#tv') stopTv(); if (!/^#(flights|ships|crisis)$/.test(location.hash)) clearMinis(); if (amap && location.hash !== '#attacks') { amap.remove(); amap = null; } }, true);
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
     if (t.dataset.iso) { A.iso = A.iso === t.dataset.iso ? '' : t.dataset.iso; drawAttacks(A.d); } else if (t.id === 'amajor') { A.major = !A.major; t.setAttribute('aria-pressed', A.major); drawList(A.d); } else if (t.id === 'aclear') { A.iso = ''; drawAttacks(A.d); }
+    else if (t.dataset.dcat !== undefined) { M.cat = t.dataset.dcat; drawDell(); var tb = $('[data-dcat="' + M.cat + '"]'); if (tb) tb.focus(); }
     else if (t.dataset.pat) { T.sel = T.sel === +t.dataset.pat ? -1 : +t.dataset.pat; drawPatterns(); var pp = patternAt()[T.sel]; if (pp && T.map) T.map.fitBounds(L.latLng(pp.lat, pp.lon).toBounds(pp.radius * 3600), { animate: false }); else if (T.map) T.map.show(I.place()); }
     else if (t.id === 'pplay') { if (T.timer) { stopPlay(); return; } T.back = 6; T.sel = -1; drawPatterns(); t.textContent = 'Stop'; T.timer = setInterval(function () { if (!document.getElementById('pmap') || T.back <= 0) { stopPlay(); return; } T.back--; drawPatterns(); }, 1300); }
     else if (t.dataset.tv) play(+t.dataset.tv); else if (t.dataset.risk) risk(t); else if (t.id === 'ask') chat(); else if (t.id === 'chatx') $('#chat').close(); else if (t.id === 'aibrief') aiBrief(t); else if (t.id === 'exec') exec(t);

@@ -13,7 +13,7 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 RULES, DAYS, MAX_NEW = 2, 90, 600
 GEMINI = [os.environ.get("GEMINI_LITE_MODEL") or "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 GROQ = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
-CATS = {"leak": "Data leaks and extortion", "exec": "Executive threats", "flaw": "Dell product flaws under attack", "fraud": "Scams and impersonation",
+CATS = {"leak": "Data leaks and extortion", "exec": "Executive threats", "flaw": "Dell product flaws", "fraud": "Scams and impersonation",
         "supplier": "Suppliers and partners", "insider": "Insiders and workforce", "physical": "Theft, counterfeits and sites", "protest": "Protests and activism", "legal": "Legal and regulators"}
 SUPPLIERS = '(Foxconn OR Wistron OR Compal OR "Quanta Computer" OR Pegatron OR Inventec OR Wiwynn OR Jabil OR Celestica)'
 LEADERS = '("Michael Dell" OR "Jeff Clarke" OR "Dell CEO" OR "Dell executive" OR "Dell executives")'
@@ -28,6 +28,8 @@ SEARCHES = [
     '"Dell" (fined OR lawsuit OR sued OR regulator OR probe OR "export controls") (data OR privacy OR security OR servers)']
 SECTOR_SEARCH = 5   # the search about other technology leaders: its headlines often give only a person's name
 NAMED = re.compile(r"\bdell\b|dell'?s|델|戴尔|戴爾|デル|делл|alienware|poweredge|foxconn|hon hai|wistron|compal|quanta|pegatron|inventec|wiwynn|jabil|celestica", re.I)
+PRIVATE = re.compile(r"\b(daughters?|sons?|children|kids|heiress|net worth|mansion)\b", re.I)   # family and wealth stories are not collected
+CYBER = re.compile(r"hack|cyber|ransom|breach|data|stolen", re.I)
 REDATED = {"techpana"}   # republishes old stories with a new date
 UA = {"User-Agent": "Mozilla/5.0 (compatible; InfoHub/2.0; +https://github.com/vssmaximus-arch/security-intel)"}
 
@@ -177,6 +179,14 @@ def merge(rows):
     for i in range(len(rows)):
         for j in range(i):
             if words[i] and words[j] and rows[i]["cat"] != "flaw" and len(words[i] & words[j]) / len(words[i] | words[j]) >= .5: lead[root(i)] = root(j)
+    # One supplier, one cyber incident: reports within three weeks of each other belong together.
+    last = {}
+    for i, r in enumerate(rows):
+        m = NAMED.search(r["title"])
+        if r["scope"] != "supplier" or not m or "dell" in m.group(0).lower() or not CYBER.search(r["title"]) or "chip" in r["title"].lower(): continue
+        j = last.get(m.group(0).lower().replace("hon hai", "foxconn"))
+        if j is not None and (datetime.fromisoformat(rows[j]["date"]) - datetime.fromisoformat(r["date"])).days <= 21: lead[root(i)] = root(j)
+        last[m.group(0).lower().replace("hon hai", "foxconn")] = i
     if len(rows) > 1:
         got = ask(GROUP + json.dumps([{"i": i, "date": r["date"], "title": r["title"]} for i, r in enumerate(rows[:220])], ensure_ascii=False))
         for g in (got or {}).get("g", []) if isinstance(got, dict) else []:
@@ -219,6 +229,7 @@ def main():
     keep = []
     for r in rows:
         k = r if "cat" in r else known.get(r["id"], {})
+        if k.get("cat") == "exec" and PRIVATE.search(r["title"]): continue
         if k.get("cat") in CATS and r["title"]: keep.append({**r, **{x: k[x] for x in ("cat", "scope", "sev", "why")}, "title": k.get("title", r["title"])})
     items, live = merge(keep), {r["id"] for r in rows}
     json.dump({"updated_at": now.isoformat()[:19] + "Z", "window_days": DAYS, "categories": CATS, "read": len(rows), "waiting": failed, "flaws_30d": flaw_count,
