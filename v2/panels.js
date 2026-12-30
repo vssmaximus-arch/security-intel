@@ -194,7 +194,7 @@
   }
 
   /* Live TV and webcams */
-  var TV = [['Al Jazeera', 'https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8'], ['DW News', 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/stream01/streamPlaylist.m3u8'], ['France 24', 'https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_2300.m3u8'], ['CGTN (Chinese state media)', 'https://english-livebkali.cgtn.com/live/encgtn.m3u8'], ['Euronews', 'yt:pykpO5kQJ98']], players = [], FIXED = TV.length, tvEye = null;
+  var TV = [['Al Jazeera', 'https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8'], ['DW News', 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/stream01/streamPlaylist.m3u8'], ['France 24', 'https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_2300.m3u8'], ['CGTN (Chinese state media)', 'https://english-livebkali.cgtn.com/live/encgtn.m3u8'], ['Euronews', 'yt:pykpO5kQJ98'], ['CNA (Asia, from Singapore)', 'ytc:UC83jt4dlz1Gjl58fzQrrKZg']], players = [], FIXED = TV.length, tvEye = null;
   try { JSON.parse(I.store.get('ih2_tv', '[]')).slice(0, 6).forEach(function (c) { if (/^[\w-]{11}$/.test(c[1])) TV.push([String(c[0]).slice(0, 40), 'yt:' + c[1]]); }); } catch (e) { /* nothing saved */ }
   function saveTv() { I.store.set('ih2_tv', JSON.stringify(TV.slice(FIXED).map(function (c) { return [c[0], c[1].slice(3)]; }))); }
   function stopTv() { if (tvEye) { tvEye.disconnect(); tvEye = null; } document.querySelectorAll('.screen iframe').forEach(function (f) { f.remove(); }); players.forEach(function (p) { try { p.destroy(); } catch (e) { /* already gone */ } }); players = []; }
@@ -210,7 +210,7 @@
     TV.forEach(function (c, i) { tvEye.observe(document.getElementById('tv' + i)); });
   }
   function play(i) {
-    var c = TV[i], el = document.getElementById('tv' + i); if (c[1].indexOf('yt:') === 0) { el.innerHTML = '<iframe title="' + h(c[0]) + ' live" allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="https://www.youtube-nocookie.com/embed/' + c[1].slice(3) + '?autoplay=1&amp;mute=1"></iframe>'; return; }
+    var c = TV[i], el = document.getElementById('tv' + i); if (/^ytc?:/.test(c[1])) { el.innerHTML = '<iframe title="' + h(c[0]) + ' live" allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="https://www.youtube-nocookie.com/embed/' + (c[1].indexOf('ytc:') === 0 ? 'live_stream?channel=' + c[1].slice(4) + '&amp;' : c[1].slice(3) + '?') + 'autoplay=1&amp;mute=1"></iframe>'; return; }
     el.innerHTML = '<video controls muted autoplay playsinline aria-label="' + h(c[0]) + ' live"></video>'; var v = $('video', el); v.muted = true; var off = function () { el.innerHTML = '<p class="empty"><b>' + h(c[0]) + ' is not available</b>The channel may be blocked in your country.<br><button class="btn" type="button" data-tv="' + i + '">Try again</button></p>'; };
     if (window.Hls && Hls.isSupported()) { var p = new Hls({ maxBufferLength: 20, capLevelToPlayerSize: true }); players.push(p); p.on(Hls.Events.ERROR, function (e, x) { if (x.fatal) { p.destroy(); off(); } }); p.loadSource(c[1]); p.attachMedia(v); } else { v.src = c[1]; v.onerror = off; }
     var t = v.play(); if (t && t.catch) t.catch(function () { /* the person can press play */ });
