@@ -1,128 +1,58 @@
 [
   {
-    "title": "China making strides in options for invading Taiwan, Pentagon report says",
-    "url": "https://www.japantimes.co.jp/news/2026/12/30/asia-pacific/pentagon-china-military-power-2026-taiwan/",
-    "snippet": "Pentagon report highlights increased risks regarding cross-strait tensions and potential invasion capabilities affecting Taiwan. | Escalation in the Taiwan Strait threatens regional manufacturing, supply chain routes, and the physical safety of Dell employees in Taipei, requiring continuous monitoring and contingency planning for regional evacuation.",
-    "body": "The U.S. Defense Department also hinted that its earlier estimate of China possessing 1,000 nuclear warheads by 2030 was now in question.",
-    "source": "japantimes.co.jp",
-    "time": "2026-12-30T07:29:00+00:00",
-    "region": "APJC",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Taipei, Taiwan",
-      "Beijing, China"
-    ],
-    "operational_impact": "Pentagon report highlights increased risks regarding cross-strait tensions and potential invasion capabilities affecting Taiwan.",
-    "second_order": "Escalation in the Taiwan Strait threatens regional manufacturing, supply chain routes, and the physical safety of Dell employees in Taipei, requiring continuous monitoring and contingency planning for regional evacuation.",
-    "ai_score": 8,
-    "gdelt": false
-  },
-  {
-    "title": "Germany Faces Daily Attacks on Its Grids",
-    "url": "https://oilprice.com/Latest-Energy-News/World-News/Germany-Faces-Daily-Attacks-on-Its-Grids.html",
-    "snippet": "German power grid operators are facing daily cyber and physical attacks, posing potential risks to local facility stability. | Grid instability or localized power failures in Germany could impact Dell office operations, data center reliability, and employee commute or remote work capabilities in the region.",
-    "body": "German grid operators face attempts at cyber and physical attacks on their assets every day, which has become the new normal, the top executive of the biggest grid operator in Germany told the Financial Times, amid growing threats to the power and financial systems in many European countries.  “Nowadays we are in a hybrid situation — it’s both cyber and physical,” TenneT Germany’s CEO Tim Meyerjürgens told FT in an interview published on Wednesday. “And we see incidents every day in our grid,”…",
-    "source": "oilprice.com",
-    "time": "2026-12-30T16:30:00+00:00",
-    "region": "EMEA",
+    "title": "Oil Price Forecast: Houthi Attacks Lift Prices Despite US Crude Build - FXEmpire",
+    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQRjRYQlZWWDdkWTVwcklvVHZhc0ItQjlRdzdFLVNBZDBXbEdaSXphc2d4X1lxR3RJTGV0aUJxeW4wUU1MWWlmMVlDYk41Nk9Sbk9oWmQzbVR6LUhEUHpndmNXdW9GdDhMOTB3TEZzRkF3NE9IRElpT3hSZnJCamdFZVBxRXJlWURKclViM1Z4Yl9FNTM2QVpTOVFLdlVETGM2Yk1ycExrcFU2dXVveU9XendBYnV1SFlHdlRJ?oc=5",
+    "snippet": "Houthi attacks impacting maritime shipping routes can cause transit delays for global logistics and freight carrying Dell components. | Maritime freight delays via the Red Sea/Suez Canal route may extend component delivery times for manufacturing and fulfillment, requiring supply chain logistics rerouting.",
+    "body": "Oil Price Forecast: Houthi Attacks Lift Prices Despite US Crude Build FXEmpire",
+    "source": "news.google.com",
+    "time": "2026-12-31T04:54:44+00:00",
+    "region": "Global",
     "severity": 2,
-    "type": "INFRASTRUCTURE",
+    "type": "SUPPLY CHAIN",
     "locations": [
-      "Germany"
+      "Red Sea",
+      "Middle East"
     ],
-    "operational_impact": "German power grid operators are facing daily cyber and physical attacks, posing potential risks to local facility stability.",
-    "second_order": "Grid instability or localized power failures in Germany could impact Dell office operations, data center reliability, and employee commute or remote work capabilities in the region.",
-    "ai_score": 7,
+    "operational_impact": "Houthi attacks impacting maritime shipping routes can cause transit delays for global logistics and freight carrying Dell components.",
+    "second_order": "Maritime freight delays via the Red Sea/Suez Canal route may extend component delivery times for manufacturing and fulfillment, requiring supply chain logistics rerouting.",
+    "ai_score": 5,
     "gdelt": false
   },
   {
-    "title": "Cuba 'will not kneel before the empire', President Díaz-Canel says",
-    "url": "https://www.bbc.co.uk/news/articles/c5y448l1mv9ko?at_medium=RSS&at_campaign=rss",
-    "snippet": "Heightened political rhetoric and retaliatory posture following US military strikes in Havana. | Monitor for potential anti-US civil unrest or demonstrations in the broader Latin America region that could pose minor security risks to regional personnel or traveling staff.",
-    "body": "The Cuban president strikes a defiant note two days after the US military launched an attack against a shipyard in Havana.",
-    "source": "bbc.co.uk",
-    "time": "2026-12-30T16:12:12+00:00",
-    "region": "LATAM",
-    "severity": 2,
-    "type": "CIVIL UNREST",
-    "locations": [
-      "Havana, Cuba"
-    ],
-    "operational_impact": "Heightened political rhetoric and retaliatory posture following US military strikes in Havana.",
-    "second_order": "Monitor for potential anti-US civil unrest or demonstrations in the broader Latin America region that could pose minor security risks to regional personnel or traveling staff.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Manager leads recovery efforts in quake-hit Wakura Onsen",
-    "url": "https://www.japantimes.co.jp/news/2026/12/30/japan/ishikawa-quake-manager-recovery-efforts/",
-    "snippet": "Ongoing recovery efforts in earthquake-hit regions of Japan could pose regional supply chain or infrastructure friction. | Monitor for localized transport or supplier disruptions if Dell partners or logistics routes operate through the Noto Peninsula region.",
-    "body": "Facing Nanao Bay in the central part of the Noto Peninsula, the Wakura Onsen resort has a 1,200-year history.",
-    "source": "japantimes.co.jp",
-    "time": "2026-12-30T11:35:00+00:00",
+    "title": "Magnitude 6.0 earthquake strikes off Indonesia's Java island",
+    "url": "https://www.channelnewsasia.com/asia/magnitude-6-earthquake-indonesia-java-island-6744206",
+    "snippet": "Magnitude 6.0 earthquake struck off Java, damaging government buildings and felt across Bali and Lombok, posing potential facility and life-safety risks to nearby personnel. | Assess potential minor structural impacts or telecommunications/power blips for Dell offices or channel partners in East Java and surrounding areas.",
+    "body": "The magnitude 6.0 earthquake damaged several government buildings in East Java and was felt in Bali and Lombok.",
+    "source": "channelnewsasia.com",
+    "time": "2026-12-31T04:31:09+00:00",
     "region": "APJC",
     "severity": 2,
     "type": "CRISIS / WEATHER",
     "locations": [
-      "Wakura Onsen, Japan",
-      "Noto Peninsula, Japan"
+      "Java, Indonesia",
+      "Bali, Indonesia"
     ],
-    "operational_impact": "Ongoing recovery efforts in earthquake-hit regions of Japan could pose regional supply chain or infrastructure friction.",
-    "second_order": "Monitor for localized transport or supplier disruptions if Dell partners or logistics routes operate through the Noto Peninsula region.",
+    "operational_impact": "Magnitude 6.0 earthquake struck off Java, damaging government buildings and felt across Bali and Lombok, posing potential facility and life-safety risks to nearby personnel.",
+    "second_order": "Assess potential minor structural impacts or telecommunications/power blips for Dell offices or channel partners in East Java and surrounding areas.",
     "ai_score": 6,
     "gdelt": false
   },
   {
-    "title": "He Was Injured in the Cuba Strike. He’s Feeling Better Now",
-    "url": "https://www.nytimes.com/2026/12/29/world/americas/cuba-attack-injured-man.html",
-    "snippet": "Military strikes in Havana heighten regional security tensions in the Caribbean basin. | Potential increase in regional security posture for personnel or travel advisories affecting Cuba and surrounding areas, though Dell footprint in Cuba is non-existent.",
-    "body": "Members of Cuba’s armed forces inspect the damage at a naval military facility hit by U.S. strikes in Havana, on Monday.",
-    "source": "nytimes.com",
-    "time": "2026-12-30T07:20:55+00:00",
-    "region": "LATAM",
-    "severity": 2,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Havana, Cuba"
-    ],
-    "operational_impact": "Military strikes in Havana heighten regional security tensions in the Caribbean basin.",
-    "second_order": "Potential increase in regional security posture for personnel or travel advisories affecting Cuba and surrounding areas, though Dell footprint in Cuba is non-existent.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Yemen's Houthis say they attacked energy facilities across Saudi Arabia - Reuters",
-    "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQVUdSSkk2elVkYTRmY29uYjdSQ3ZON0FWdWJ0RFhWRmNpZ0RhODRyVmpla1U0TWNNLWt0R1FpNVBEdml5aWwwcmczTzVySm9oT0V4bXNOQi1qOFR2bXJrR21udnBEY3hMNTJ2YlpIbGY4SGV4LWNwcUZOUmkwVTNiUXVxME5JbTRydjhQQ1prWDNaRmNhNFc3RHMybUlwaVV3Skk5dngwM1RCcHIzZU40dnUzSVhQUlhyNkZ0bWw5N2Y5UQ?oc=5",
-    "snippet": "Houthi attacks on energy infrastructure in Saudi Arabia pose potential regional security concerns for Dell personnel and facilities in the Kingdom. | Regional escalation could impact local travel safety for Dell personnel in Saudi Arabia and regional supply chains if energy supplies or logistics routes are temporarily disrupted.",
-    "body": "Yemen's Houthis say they attacked energy facilities across Saudi Arabia Reuters",
-    "source": "news.google.com",
-    "time": "2026-12-29T23:40:15+00:00",
-    "region": "EMEA",
-    "severity": 2,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Saudi Arabia",
-      "Yemen"
-    ],
-    "operational_impact": "Houthi attacks on energy infrastructure in Saudi Arabia pose potential regional security concerns for Dell personnel and facilities in the Kingdom.",
-    "second_order": "Regional escalation could impact local travel safety for Dell personnel in Saudi Arabia and regional supply chains if energy supplies or logistics routes are temporarily disrupted.",
-    "ai_score": 7,
-    "gdelt": false
-  },
-  {
-    "title": "TheLayoff.com - Layoffs Discussion Board - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiP0FVX3lxTE5fd0gyTUNtQ0V0QVZxXzM2SkxOQlJWZnNrbHYxVWFWQWRsQjNWbWxsWlQ2QVJrRUczRVFZT0ZnMA?oc=5",
-    "snippet": "Generic discussions on layoff forums, requiring routine brand and insider risk monitoring.",
-    "body": "TheLayoff.com - Layoffs Discussion Board TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2015-04-13T01:51:13+00:00",
-    "region": "Global",
+    "title": "Takaichi’s military buildup casts shadow over thaw with China",
+    "url": "https://www.japantimes.co.jp/news/2026/12/31/japan/politics/china-japan-relations-defense-takaichi/",
+    "snippet": "Geopolitical friction between Japan and China due to military buildup could introduce long-term diplomatic or trade tensions affecting regional operations. | Escalation in bilateral tensions could eventually lead to localized protests near diplomatic missions or shifts in trade policies affecting Dell's regional supply chain.",
+    "body": "The very country Takaichi seeks to bring back to the negotiating table is also the one against which much of Japan's military buildup is geared.",
+    "source": "japantimes.co.jp",
+    "time": "2026-12-31T02:48:00+00:00",
+    "region": "APJC",
     "severity": 1,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Generic discussions on layoff forums, requiring routine brand and insider risk monitoring.",
-    "second_order": "",
+    "type": "CIVIL UNREST",
+    "locations": [
+      "Tokyo, Japan",
+      "Beijing, China"
+    ],
+    "operational_impact": "Geopolitical friction between Japan and China due to military buildup could introduce long-term diplomatic or trade tensions affecting regional operations.",
+    "second_order": "Escalation in bilateral tensions could eventually lead to localized protests near diplomatic missions or shifts in trade policies affecting Dell's regional supply chain.",
     "ai_score": 4,
     "gdelt": false
   }

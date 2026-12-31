@@ -1,33 +1,5 @@
 {
-  "generated_at": "2026-12-30T23:25:55.884796+00:00",
+  "generated_at": "2026-12-31T05:28:45.182458+00:00",
   "radius_km": 50,
-  "alerts": [
-    {
-      "article_title": "China making strides in options for invading Taiwan, Pentagon report says",
-      "article_source": "japantimes.co.jp",
-      "article_timestamp": "2026-12-30T07:29:00+00:00",
-      "article_link": "https://www.japantimes.co.jp/news/2026/12/30/asia-pacific/pentagon-china-military-power-2026-taiwan/",
-      "category": "GENERAL",
-      "severity": 3,
-      "site_name": "Dell Taipei",
-      "site_region": "APJC",
-      "site_country": "TW",
-      "site_type": "Commercial Office",
-      "distance_km": 0.0,
-      "lat": 25.0268,
-      "lon": 121.5431,
-      "site_impact": "The Pentagon report detailing China's advancing options for invading Taiwan directly impacts Dell Taipei by raising regional security risks and long-term supply chain uncertainties. While this strategic military threat does not require immediate facility evacuation, it necessitates heightened situational awareness for workforce safety and continuity in semiconductor and ODM partner operations.",
-      "rsm_action": "1. Review and update emergency communication channels with the Dell Taipei site security lead to ensure readiness. 2. Verify business continuity and contingency plans with key local semiconductor and ODM partners. 3. Monitor ongoing updates from the APJC Security Director regarding cross-strait developments and brief regional leadership.",
-      "second_order": "Escalation in the Taiwan Strait threatens regional manufacturing schedules and logistics routes tied to key ODM partners, potentially impacting hardware delivery timelines.",
-      "ai_enriched": true,
-      "ai_model": "gemini-3.5-flash-lite",
-      "nearest_asset_name": "Dell Taipei",
-      "nearest_asset_type": "Building",
-      "nearest_asset_distance_km": 0.0,
-      "nearest_10_assets": [],
-      "affected_count_by_type": {},
-      "event_type_taxonomy": "",
-      "notification_status": "New"
-    }
-  ]
+  "alerts": []
 }
