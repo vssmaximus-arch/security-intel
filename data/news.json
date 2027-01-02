@@ -1,49 +1,11 @@
 [
   {
-    "title": "Live: Explosions heard in Iran as Trump reportedly weighs strike",
-    "url": "https://www.abc.net.au/news/2027-01-02/explosions-heard-iran-tehran-mashhad-donald-trump-us/107551110",
-    "snippet": "Escalating military conflict in the Middle East poses severe regional security risks and potential airspace closures affecting executive travel and regional personnel. | Heightened regional tensions could lead to airspace closures or flight cancellations, impacting any regional business travelers and triggering security posture reviews for facilities in adjacent Middle Eastern operational areas.",
-    "body": "Donald Trump in a call with service members at the Mar-a-Lago estate in Florida.",
-    "source": "abc.net.au",
-    "time": "2027-01-01T23:08:27+00:00",
-    "region": "EMEA",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Iran"
-    ],
-    "operational_impact": "Escalating military conflict in the Middle East poses severe regional security risks and potential airspace closures affecting executive travel and regional personnel.",
-    "second_order": "Heightened regional tensions could lead to airspace closures or flight cancellations, impacting any regional business travelers and triggering security posture reviews for facilities in adjacent Middle Eastern operational areas.",
-    "ai_score": 8,
-    "gdelt": false
-  },
-  {
-    "title": "U.S. and Israel launch fresh strikes on Iran, reports say",
-    "url": "https://www.japantimes.co.jp/news/2027/01/02/world/iran-us-israel-attacks/",
-    "snippet": "Military strikes and armed conflict in Iran pose severe security risks to personnel and regional stability. | Escalation of conflict in the Middle East may impact regional travel safety for Dell employees, disrupt regional flight corridors, and elevate threat levels for facilities in neighboring countries.",
-    "body": "Explosions were reported in Isfahan — home to some of Iran's major nuclear sites — and Tehran and Mashhad.",
-    "source": "japantimes.co.jp",
-    "time": "2027-01-01T23:04:00+00:00",
-    "region": "EMEA",
-    "severity": 3,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Tehran, Iran",
-      "Isfahan, Iran",
-      "Mashhad, Iran"
-    ],
-    "operational_impact": "Military strikes and armed conflict in Iran pose severe security risks to personnel and regional stability.",
-    "second_order": "Escalation of conflict in the Middle East may impact regional travel safety for Dell employees, disrupt regional flight corridors, and elevate threat levels for facilities in neighboring countries.",
-    "ai_score": 9,
-    "gdelt": false
-  },
-  {
-    "title": "US-Israeli forces launch fresh military strikes against Iran: Reports",
-    "url": "https://www.channelnewsasia.com/world/us-israeli-forces-launch-fresh-military-strikes-against-iran-reports-6746186",
-    "snippet": "Military strikes involving US-Israeli forces and Iran escalate regional conflict in the Middle East, posing direct security risks to personnel and facilities in the region. | Escalation in the Middle East may lead to airspace closures, travel restrictions, and security alerts affecting Dell travelers and regional offices, as well as potential supply chain disruptions if regional logistics hubs are impacted.",
-    "body": "",
-    "source": "channelnewsasia.com",
-    "time": "2027-01-01T22:48:00+00:00",
+    "title": "US, Israel launch airstrikes against Iran in major escalation of conflict - Reuters",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZV9BSjkwOG1SWG8zZVExRVg0U0N1Mk1TSGN5cGJGREFnWFBWQzlqclNOUFR0YXNQTUVIQWMtYnBSckJ3a2VqOHNaOEFDN0dEb2J6bFIyMUhWclk0NEl0V3p2bDVxNXhseTFqNTRWSkxRUndtaTg5VVlFVFRQc2VzSDlLN0ZPQjhoZHh0c0lTT0dWSVRVQkd4b0xJMmlYREMxZlpIR2d4OXJXNUE?oc=5",
+    "snippet": "Major military escalation and airstrikes involving the US, Israel, and Iran raise immediate security concerns across the Middle East region. | Potential retaliatory actions, disruption of regional travel routes, airspace restrictions affecting business travel, and heightened security posture required at regional offices.",
+    "body": "US, Israel launch airstrikes against Iran in major escalation of conflict Reuters",
+    "source": "news.google.com",
+    "time": "2027-01-02T04:23:43+00:00",
     "region": "EMEA",
     "severity": 3,
     "type": "PHYSICAL SECURITY",
@@ -51,15 +13,70 @@
       "Tehran, Iran",
       "Tel Aviv, Israel"
     ],
-    "operational_impact": "Military strikes involving US-Israeli forces and Iran escalate regional conflict in the Middle East, posing direct security risks to personnel and facilities in the region.",
-    "second_order": "Escalation in the Middle East may lead to airspace closures, travel restrictions, and security alerts affecting Dell travelers and regional offices, as well as potential supply chain disruptions if regional logistics hubs are impacted.",
+    "operational_impact": "Major military escalation and airstrikes involving the US, Israel, and Iran raise immediate security concerns across the Middle East region.",
+    "second_order": "Potential retaliatory actions, disruption of regional travel routes, airspace restrictions affecting business travel, and heightened security posture required at regional offices.",
+    "ai_score": 9,
+    "gdelt": false
+  },
+  {
+    "title": "What I Saw at the Cuban Site Bombed by the U.S.",
+    "url": "https://www.nytimes.com/video/world/americas/100000011375389/what-i-saw-at-the-cuban-site-bombed-by-the-us.html",
+    "snippet": "U.S. military strikes on a Cuban military complex heighten regional geopolitical tensions and armed conflict risks in the Caribbean. | Potential escalation of regional security posture; direct travel restrictions for any Dell personnel visiting or operating near the affected area.",
+    "body": "Our reporter Jack Nicas visited the Cuban military complex hit by U.S. bombs. Here’s what he saw on the tour arranged by the Cuban military.",
+    "source": "nytimes.com",
+    "time": "2027-01-02T04:18:09+00:00",
+    "region": "LATAM",
+    "severity": 3,
+    "type": "PHYSICAL SECURITY",
+    "locations": [
+      "Cuba"
+    ],
+    "operational_impact": "U.S. military strikes on a Cuban military complex heighten regional geopolitical tensions and armed conflict risks in the Caribbean.",
+    "second_order": "Potential escalation of regional security posture; direct travel restrictions for any Dell personnel visiting or operating near the affected area.",
+    "ai_score": 7,
+    "gdelt": false
+  },
+  {
+    "title": "Iran military launch missile, drone attacks against US military infrastructure",
+    "url": "https://www.channelnewsasia.com/world/iran-revolutionary-guards-launching-missile-drone-attacks-us-israel-6746311",
+    "snippet": "Military strikes by Iran against US military infrastructure pose regional security risks for Dell facilities and personnel in the affected area. | Escalating regional conflict may disrupt travel, threaten regional Dell offices or personnel, and require travel restrictions or sheltering protocols for staff in proximity to targeted infrastructure.",
+    "body": "US President Donald Trump had warned Iran against attacking regional energy infrastructure.",
+    "source": "channelnewsasia.com",
+    "time": "2027-01-02T01:21:00+00:00",
+    "region": "EMEA",
+    "severity": 3,
+    "type": "PHYSICAL SECURITY",
+    "locations": [
+      "Middle East"
+    ],
+    "operational_impact": "Military strikes by Iran against US military infrastructure pose regional security risks for Dell facilities and personnel in the affected area.",
+    "second_order": "Escalating regional conflict may disrupt travel, threaten regional Dell offices or personnel, and require travel restrictions or sheltering protocols for staff in proximity to targeted infrastructure.",
+    "ai_score": 9,
+    "gdelt": false
+  },
+  {
+    "title": "Trump says US struck Iran in missile, aerial and drone attack - Reuters",
+    "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQeGhzNktlaTl1TWk2MS1ITzhhQjBIcGJraTR0SF94aVhuNmwzOHU3VGk4cm4tME1UVW0ya1dnYUhNU0tDSUp1eWhNc0dsY2ZvVmpIYl9JREpmWi1NNHBXNXhhV1hGYjkwY29FX0pyY2xrMWZxdjZxLUZBMFNfZ3FwU0RvU2xoZlR4UjY3SVhPZ25CS0JvaHp1OFUxUnBGdVVoOUUwbGw0M1daU0E?oc=5",
+    "snippet": "Major military escalation involving the US and Iran increases geopolitical tensions and security risks across the Middle East. | Potential regional airspace closures, travel disruptions for executives visiting the Middle East, and heightened security vigilance required for Dell personnel and facilities in adjacent countries.",
+    "body": "Trump says US struck Iran in missile, aerial and drone attack Reuters",
+    "source": "news.google.com",
+    "time": "2027-01-01T23:31:43+00:00",
+    "region": "EMEA",
+    "severity": 3,
+    "type": "PHYSICAL SECURITY",
+    "locations": [
+      "Tehran, Iran",
+      "Washington, USA"
+    ],
+    "operational_impact": "Major military escalation involving the US and Iran increases geopolitical tensions and security risks across the Middle East.",
+    "second_order": "Potential regional airspace closures, travel disruptions for executives visiting the Middle East, and heightened security vigilance required for Dell personnel and facilities in adjacent countries.",
     "ai_score": 9,
     "gdelt": false
   },
   {
     "title": "At Least 31 Killed in Colombia Airstrike Targeting Paramilitaries",
     "url": "https://www.nytimes.com/2027/01/01/world/americas/colombia-airstrike-kills-29-suspected-paramilitaries.html",
-    "snippet": "Armed conflict and violence in Colombia present potential physical security risks for travelers and local operations. | Increased travel risk for any personnel operating in or transiting through affected regions in Colombia.",
+    "snippet": "Airstrikes and armed clashes involving paramilitary and guerrilla groups in Colombia present localized safety risks. | Increased security risk for travel or remote field operations in Colombia, requiring heightened vigilance and potential route adjustments for local staff.",
     "body": "A damaged house after an attack attributed to the ELN guerrilla group in Pamplona, Colombia, on Friday.",
     "source": "nytimes.com",
     "time": "2027-01-01T23:17:52+00:00",
@@ -69,70 +86,34 @@
     "locations": [
       "Pamplona, Colombia"
     ],
-    "operational_impact": "Armed conflict and violence in Colombia present potential physical security risks for travelers and local operations.",
-    "second_order": "Increased travel risk for any personnel operating in or transiting through affected regions in Colombia.",
+    "operational_impact": "Airstrikes and armed clashes involving paramilitary and guerrilla groups in Colombia present localized safety risks.",
+    "second_order": "Increased security risk for travel or remote field operations in Colombia, requiring heightened vigilance and potential route adjustments for local staff.",
     "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "Carney Weighs Pushing Back, as Trump Escalates Trade War With Canada",
     "url": "https://www.nytimes.com/2027/01/01/world/americas/carney-trump-canada-tariffs.html",
-    "snippet": "Trade tensions and potential border restrictions impacting the Gordie Howe International Bridge corridor could cause cross-border logistics delays. | Potential transit delays for hardware and component shipments moving between the US and Canada.",
+    "snippet": "Escalating trade tensions between the US and Canada threatening cross-border logistics via key infrastructure like the Gordie Howe International Bridge. | Potential customs delays or border slowdowns affecting cross-border hardware shipping and logistics between US and Canadian facilities.",
     "body": "Vehicles crossing the Gordie Howe International Bridge connecting Windsor, Ontario, and Detroit.",
     "source": "nytimes.com",
-    "time": "2027-01-01T21:28:26+00:00",
+    "time": "2027-01-01T21:28:27+00:00",
     "region": "AMER",
     "severity": 2,
     "type": "SUPPLY CHAIN",
     "locations": [
-      "Windsor, Canada",
-      "Detroit, USA"
+      "Windsor, Ontario",
+      "Detroit, Michigan"
     ],
-    "operational_impact": "Trade tensions and potential border restrictions impacting the Gordie Howe International Bridge corridor could cause cross-border logistics delays.",
-    "second_order": "Potential transit delays for hardware and component shipments moving between the US and Canada.",
-    "ai_score": 7,
-    "gdelt": false
-  },
-  {
-    "title": "Cheniere Swings to Quarterly Loss as Iran War Hits LNG Derivative Contracts - EnergyNow.com",
-    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOU1lGbHV0bE05eTVGdXE1cXd6RlZ2MFltZ1hKOHFhandrNVJEektLb3o1VGt2LW56Mk4tYlZJU1dHQmRBYTRld1FLTFpKQ0lwa3FhckdEY0ZUSWIwVHFJU1BySTRodS1qeXBjbHBzNVVuckNnWmFEdkhtdTlLdjNCUXRJNENBelVGUVFGRXJ1eDJ2bDdtYUI0UndYV2xVV2NIeGNyZjlCX1NXZw?oc=5",
-    "snippet": "Ongoing conflict involving Iran impacts global energy markets and LNG contracts, potentially raising utility and operational costs for Dell facilities worldwide. | Escalation in energy costs may impact global logistics, freight surcharges, and power expenses at Dell manufacturing sites and offices.",
-    "body": "Cheniere Swings to Quarterly Loss as Iran War Hits LNG Derivative Contracts EnergyNow.com",
-    "source": "news.google.com",
-    "time": "2027-01-01T13:52:08+00:00",
-    "region": "Global",
-    "severity": 2,
-    "type": "SUPPLY CHAIN",
-    "locations": [
-      "Iran"
-    ],
-    "operational_impact": "Ongoing conflict involving Iran impacts global energy markets and LNG contracts, potentially raising utility and operational costs for Dell facilities worldwide.",
-    "second_order": "Escalation in energy costs may impact global logistics, freight surcharges, and power expenses at Dell manufacturing sites and offices.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Trump says ‘nothing imminent’ on Iran strikes as Tehran seeks regional talks",
-    "url": "https://www.japantimes.co.jp/news/2027/01/01/world/politics/trump-iran-strikes-talks/",
-    "snippet": "Geopolitical tensions regarding potential US strikes on Iran could escalate regional conflict. | Escalation in the Middle East could disrupt regional travel, air corridors, and employee safety for any personnel or operations in surrounding countries.",
-    "body": "Trump has repeatedly said he could resume strikes on Iran. At his Mar-a-Lago club on Wednesday, national security officials discussed options.",
-    "source": "japantimes.co.jp",
-    "time": "2027-01-01T03:22:00+00:00",
-    "region": "EMEA",
-    "severity": 2,
-    "type": "PHYSICAL SECURITY",
-    "locations": [
-      "Tehran, Iran"
-    ],
-    "operational_impact": "Geopolitical tensions regarding potential US strikes on Iran could escalate regional conflict.",
-    "second_order": "Escalation in the Middle East could disrupt regional travel, air corridors, and employee safety for any personnel or operations in surrounding countries.",
+    "operational_impact": "Escalating trade tensions between the US and Canada threatening cross-border logistics via key infrastructure like the Gordie Howe International Bridge.",
+    "second_order": "Potential customs delays or border slowdowns affecting cross-border hardware shipping and logistics between US and Canadian facilities.",
     "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "Update 382 – IAEA Director General Statement on Situation in Ukraine - International Atomic Energy Agency",
     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNU3c1cVpBYlVxYklySG9VY2tCWHFuOWxKajJhNkQyWWQ3S2pPRXRfYUpEUzZpa0lPNllkWWdUVEZfVmU0Ty0xU2FaVDVVazlhUWdQdFpESW5qVkg4TWZaM040a0t2dmEyY1VnRGdDVGtZejVqNEVxM245V3BsazdIRXdEeC15akZBZUo1NUw3Q3RFWmJPWmQ5TnBEV2NrbWtaVVFOcDN3M3RLMW9iaXhHbjBn?oc=5",
-    "snippet": "Ongoing nuclear safety concerns in Ukraine monitored for regional stability and safety of local personnel. | Continued conflict and nuclear plant status monitoring ensures situational awareness for any regional escalation affecting personnel in Eastern Europe.",
+    "snippet": "Ongoing armed conflict in Ukraine involving nuclear sites poses regional security risks to any local Dell operations or personnel. | Continued geopolitical instability in Ukraine presents potential regional supply chain disruptions and safety risks for any remaining personnel or contractors in the area.",
     "body": "Update 382 – IAEA Director General Statement on Situation in Ukraine International Atomic Energy Agency",
     "source": "news.google.com",
     "time": "2026-12-31T10:34:04+00:00",
@@ -142,15 +123,69 @@
     "locations": [
       "Ukraine"
     ],
-    "operational_impact": "Ongoing nuclear safety concerns in Ukraine monitored for regional stability and safety of local personnel.",
-    "second_order": "Continued conflict and nuclear plant status monitoring ensures situational awareness for any regional escalation affecting personnel in Eastern Europe.",
-    "ai_score": 4,
+    "operational_impact": "Ongoing armed conflict in Ukraine involving nuclear sites poses regional security risks to any local Dell operations or personnel.",
+    "second_order": "Continued geopolitical instability in Ukraine presents potential regional supply chain disruptions and safety risks for any remaining personnel or contractors in the area.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs - TheLayoff.com",
+    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9FeVdqOTY2SFFvNkRycEh3cVhwanFRbnpqVjhKWFZKRFJFd0RITTUtOGFNMnRFdmN4eFltNkthS0U4TFB4TWwxaC1saEQxTWRuNlpjZ2dZS2xtLWo0cVJiTWlCZ1FrUnVPNjJYcS1KbndkZw?oc=5",
+    "snippet": "Employee discussions and sentiment tracking regarding Dell layoffs and internal ranking. | Slight risk to internal employee engagement and brand reputation among current and prospective talent.",
+    "body": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs TheLayoff.com",
+    "source": "news.google.com",
+    "time": "2026-12-23T19:26:10+00:00",
+    "region": "Global",
+    "severity": 2,
+    "type": "INSIDER / LEAKS",
+    "locations": [
+      "Round Rock, USA"
+    ],
+    "operational_impact": "Employee discussions and sentiment tracking regarding Dell layoffs and internal ranking.",
+    "second_order": "Slight risk to internal employee engagement and brand reputation among current and prospective talent.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Dell has lost three generations - TheLayoff.com",
+    "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBYT0tOTG5iZHpHd0JrRVdqSFZXa0dZMG5hYzhCd3NnazNlYzczMUd6QmpORWpud2N4dF9HUzBXRTlsdmlaSmFGcGNpTHJvUQ?oc=5",
+    "snippet": "Discussions on employee retention and generational workforce loss at Dell. | Potential loss of institutional knowledge and negative internal sentiment affecting team cohesion.",
+    "body": "Dell has lost three generations TheLayoff.com",
+    "source": "news.google.com",
+    "time": "2025-04-15T07:00:00+00:00",
+    "region": "Global",
+    "severity": 2,
+    "type": "INSIDER / LEAKS",
+    "locations": [
+      "Round Rock, USA"
+    ],
+    "operational_impact": "Discussions on employee retention and generational workforce loss at Dell.",
+    "second_order": "Potential loss of institutional knowledge and negative internal sentiment affecting team cohesion.",
+    "ai_score": 6,
+    "gdelt": false
+  },
+  {
+    "title": "Active threads re. Dell Inc. Layoffs - TheLayoff.com",
+    "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1QOXBIUTAyVUI4eHoxMzRoTE41UzJTdi1vUE9EOVFRcHhyOFYydXdqRGVFbnBIeF9JWWEyUUVrZ1ZwSndHaWl4QVNDZlJOWS11R0VOWTRKVUh3SEFWcnc?oc=5",
+    "snippet": "Ongoing online forum tracking of active Dell layoff threads and workforce restructuring. | Heightened anxiety among employees could lead to decreased productivity or increased turnover.",
+    "body": "Active threads re. Dell Inc. Layoffs TheLayoff.com",
+    "source": "news.google.com",
+    "time": "2017-05-25T21:26:43+00:00",
+    "region": "Global",
+    "severity": 2,
+    "type": "INSIDER / LEAKS",
+    "locations": [
+      "Round Rock, USA"
+    ],
+    "operational_impact": "Ongoing online forum tracking of active Dell layoff threads and workforce restructuring.",
+    "second_order": "Heightened anxiety among employees could lead to decreased productivity or increased turnover.",
+    "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "Topics regarding layoffs at Dell Inc. - TheLayoff.com",
     "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE1Pd0pybkl3eE5GVHFDam5FMms3SWxhSlZFWGhuUmZqVHNQckNLaGdVSXlaUENtVE0ycV9uLUdoSGRXMk9Q?oc=5",
-    "snippet": "Discussions regarding potential layoffs at Dell may increase internal anxiety and present brand reputation risks. | Rumors or announcements of layoffs can lead to lowered workforce morale, potential insider threat risks, and increased scrutiny from media and employee advocacy groups.",
+    "snippet": "Discussion boards indicate ongoing employee concerns and sentiment regarding Dell workforce reductions. | Potential for internal morale impact, increased attrition, or minor insider risk due to restructuring uncertainty.",
     "body": "Topics regarding layoffs at Dell Inc. TheLayoff.com",
     "source": "news.google.com",
     "time": "2015-04-13T02:56:05+00:00",
@@ -160,76 +195,27 @@
     "locations": [
       "Round Rock, USA"
     ],
-    "operational_impact": "Discussions regarding potential layoffs at Dell may increase internal anxiety and present brand reputation risks.",
-    "second_order": "Rumors or announcements of layoffs can lead to lowered workforce morale, potential insider threat risks, and increased scrutiny from media and employee advocacy groups.",
-    "ai_score": 7,
+    "operational_impact": "Discussion boards indicate ongoing employee concerns and sentiment regarding Dell workforce reductions.",
+    "second_order": "Potential for internal morale impact, increased attrition, or minor insider risk due to restructuring uncertainty.",
+    "ai_score": 6,
     "gdelt": false
   },
   {
     "title": "TheLayoff.com - Layoffs Discussion Board - TheLayoff.com",
     "url": "https://news.google.com/rss/articles/CBMiP0FVX3lxTE5fd0gyTUNtQ0V0QVZxXzM2SkxOQlJWZnNrbHYxVWFWQWRsQjNWbWxsWlQ2QVJrRUczRVFZT0ZnMA?oc=5",
-    "snippet": "Online discussion boards hosting layoff speculation can impact employee sentiment and workforce stability. | Heightened employee speculation regarding organizational restructuring may lead to decreased productivity and retention concerns.",
+    "snippet": "General layoff discussion board activity concerning Dell employment stability.",
     "body": "TheLayoff.com - Layoffs Discussion Board TheLayoff.com",
     "source": "news.google.com",
     "time": "2015-04-13T01:51:13+00:00",
     "region": "Global",
-    "severity": 2,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Online discussion boards hosting layoff speculation can impact employee sentiment and workforce stability.",
-    "second_order": "Heightened employee speculation regarding organizational restructuring may lead to decreased productivity and retention concerns.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Trump says 'nothing imminent' on Iran strikes as Tehran seeks regional talks - Reuters",
-    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQaU9LTlZxU2dmdEZLRnZBTWJ2RlgwZ1R4YllhUzV5NjRVN0tiTVZucGc5NXhtNVpkRjhOay1TOGt2S0d2MmVrdnR4ZHBtU3Iwa1F4MFN4TGY0dEdVWVdSV0I0Snh6UWxFR3c0Z1c3QzQ2R3BuYVMyWjYwN05BQlRjaE1DWE93SzQwUE42NnFFWE41ZlFtNzhUTTR3X3lJbkN6ZGx5NG9zUm4?oc=5",
-    "snippet": "Geopolitical tensions involving Iran could pose travel security risks for executives or personnel traveling in the Middle East region. | Heightened tensions could lead to airspace restrictions or sudden changes in travel advisories affecting regional business travel.",
-    "body": "Trump says 'nothing imminent' on Iran strikes as Tehran seeks regional talks Reuters",
-    "source": "news.google.com",
-    "time": "2027-01-01T19:55:02+00:00",
-    "region": "EMEA",
     "severity": 1,
-    "type": "TRAVEL ADVISORY",
+    "type": "INSIDER / LEAKS",
     "locations": [
-      "Tehran, Iran",
-      "Washington, USA"
+      "Round Rock, USA"
     ],
-    "operational_impact": "Geopolitical tensions involving Iran could pose travel security risks for executives or personnel traveling in the Middle East region.",
-    "second_order": "Heightened tensions could lead to airspace restrictions or sudden changes in travel advisories affecting regional business travel.",
-    "ai_score": 4,
-    "gdelt": false
-  },
-  {
-    "title": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9FeVdqOTY2SFFvNkRycEh3cVhwanFRbnpqVjhKWFZKRFJFd0RITTUtOGFNMnRFdmN4eFltNkthS0U4TFB4TWwxaC1saEQxTWRuNlpjZ2dZS2xtLWo0cVJiTWlCZ1FrUnVPNjJYcS1KbndkZw?oc=5",
-    "snippet": "Discussion on TheLayoff.com regarding Dell Inc. layoffs points to potential internal morale impact or reputational rumblings. | May cause heightened employee anxiety or security inquiries regarding workforce restructuring, but no direct operational disruption.",
-    "body": "At least we're not No. 1 I guess - post regarding Dell Inc. layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2026-12-23T19:26:10+00:00",
-    "region": "Global",
-    "severity": 1,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Discussion on TheLayoff.com regarding Dell Inc. layoffs points to potential internal morale impact or reputational rumblings.",
-    "second_order": "May cause heightened employee anxiety or security inquiries regarding workforce restructuring, but no direct operational disruption.",
-    "ai_score": 6,
-    "gdelt": false
-  },
-  {
-    "title": "Active threads re. Dell Inc. Layoffs - TheLayoff.com",
-    "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1QOXBIUTAyVUI4eHoxMzRoTE41UzJTdi1vUE9EOVFRcHhyOFYydXdqRGVFbnBIeF9JWWEyUUVrZ1ZwSndHaWl4QVNDZlJOWS11R0VOWTRKVUh3SEFWcnc?oc=5",
-    "snippet": "Active online forums discussing Dell layoffs indicate ongoing employee and public interest in corporate restructuring. | Potential for minor internal security awareness needs if disgruntled individuals voice grievances, though no direct physical threat is indicated.",
-    "body": "Active threads re. Dell Inc. Layoffs TheLayoff.com",
-    "source": "news.google.com",
-    "time": "2017-05-25T21:26:43+00:00",
-    "region": "Global",
-    "severity": 1,
-    "type": "INSIDER / LEAKS",
-    "locations": [],
-    "operational_impact": "Active online forums discussing Dell layoffs indicate ongoing employee and public interest in corporate restructuring.",
-    "second_order": "Potential for minor internal security awareness needs if disgruntled individuals voice grievances, though no direct physical threat is indicated.",
-    "ai_score": 6,
+    "operational_impact": "General layoff discussion board activity concerning Dell employment stability.",
+    "second_order": "",
+    "ai_score": 5,
     "gdelt": false
   }
 ]
